@@ -31,10 +31,12 @@ from fastapi.responses import JSONResponse
 from config import settings
 
 # ── All routers ───────────────────────────────────────────────────────────────
+from providers.base             import ProviderError
 from routers.inference        import router as inference_router
 from routers.agents           import router as agents_router
 from routers.embeddings       import router as embeddings_router
 from routers.explainability   import router as explainability_router
+from routers.models           import router as models_router
 from routers.planner          import router as planner_router
 from routers.prompt_builder   import router as prompt_builder_router
 from routers.reasoning        import router as reasoning_router
@@ -120,6 +122,25 @@ async def add_process_time(request: Request, call_next) -> Response:
     return response
 
 # ── Exception handlers ────────────────────────────────────────────────────────
+@app.exception_handler(ProviderError)
+async def provider_error_handler(request: Request, exc: ProviderError) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", str(uuid.uuid4()))
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "success": False,
+            "error": exc.message,
+            "code": "PROVIDER_ERROR",
+            "reason": exc.reason,
+            "provider": exc.provider,
+            "model": exc.model,
+            "request_id": request_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        headers={"X-Request-Id": request_id},
+    )
+
+
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
     request_id = getattr(request.state, "request_id", str(uuid.uuid4()))
@@ -173,6 +194,7 @@ API = "/api/v1"
 
 app.include_router(inference_router,          prefix=API)
 app.include_router(agents_router,             prefix=API)
+app.include_router(models_router,             prefix=API)
 app.include_router(embeddings_router,         prefix=API)
 app.include_router(explainability_router,     prefix=API)
 app.include_router(planner_router,            prefix=API)

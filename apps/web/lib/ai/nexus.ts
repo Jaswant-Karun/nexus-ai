@@ -116,10 +116,17 @@ function recordAttempt(
  * @throws ProviderError if all models in the chain fail.
  */
 export async function chat(req: ChatRequest): Promise<ChatResponse> {
+  if (req.model !== "auto" && !getModel(req.model)) {
+    throw new ProviderError(
+      400,
+      `Unknown or unsupported model '${req.model}'. Choose 'auto' or a registered model ID.`,
+    );
+  }
+
   if (!anyProvidersConfigured()) {
     throw new ProviderError(
       503,
-      "No AI providers are configured. Add API keys to apps/web/.env.local (OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_AI_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY).",
+      "No AI providers are configured. Add API keys to .env.local (GOOGLE_AI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY) or enable Ollama.",
     );
   }
 
@@ -216,11 +223,19 @@ export async function chat(req: ChatRequest): Promise<ChatResponse> {
 export async function* streamChat(
   req: ChatRequest,
 ): AsyncGenerator<StreamChunk, void, unknown> {
+  if (req.model !== "auto" && !getModel(req.model)) {
+    yield {
+      type: "error",
+      error: `Unknown or unsupported model '${req.model}'. Choose 'auto' or a registered model ID.`,
+    };
+    return;
+  }
+
   if (!anyProvidersConfigured()) {
     yield {
       type: "error",
       error:
-        "No AI providers are configured. Add API keys to apps/web/.env.local.",
+        "No AI providers are configured. Add API keys to .env.local or enable Ollama.",
     };
     return;
   }

@@ -1,77 +1,62 @@
-"""Chain-of-Thought, Tree-of-Thought, and ReAct reasoning engine."""
+"""Chain-of-Thought, Tree-of-Thought, and ReAct reasoning engine via unified LLM gateway."""
 
 from __future__ import annotations
 
-import json
-import os
-from typing import Any
+from collections import Counter
 
-from openai import OpenAI
-
+from providers.client import complete
 from schemas.reasoning import (
-    ReasoningRequest, ReasoningResponse, ReasoningStep, ReasoningStrategy,
+    ReasoningRequest,
+    ReasoningResponse,
+    ReasoningStep,
+    ReasoningStrategy,
 )
 
-def _get_client() -> OpenAI:
-    from config import settings
-    return OpenAI(api_key=settings.openai_api_key or os.getenv("OPENAI_API_KEY", ""))
 
-
-def _cot(req: ReasoningRequest) -> tuple[list[ReasoningStep], str, int]:
+def _cot(req: ReasoningRequest) -> tuple[list[ReasoningStep], str, int, str]:
     """Standard chain-of-thought."""
     ctx = "\n".join(req.context) if req.context else ""
-    sys = (
+    sys_prompt = (
         "Think through this problem step by step. "
         "Label each step clearly: Step 1, Step 2, etc. "
         "End with a clear CONCLUSION."
     )
-    msgs: list[dict] = [{"role": "system", "content": sys}]
+    msgs: list[dict[str, str]] = [{"role": "system", "content": sys_prompt}]
     if ctx:
         msgs.append({"role": "system", "content": f"Context:\n{ctx}"})
     msgs.append({"role": "user", "content": req.question})
 
-    try:
-        resp   = _get_client().chat.completions.create(
-            model=req.model, messages=msgs, temperature=req.temperature)
-        raw    = resp.choices[0].message.content or ""
-        tokens = resp.usage.total_tokens if resp.usage else 0
-    except Exception as exc:
-        err_str = str(exc)
-        if "insufficient_quota" in err_str or "credit_balance_exhausted" in err_str or "invalid_api_key" in err_str:
-            raw = (
-                f"Step 1: Analyzed question '{req.question}'.\n"
-                f"Step 2: Note: OpenAI API key quota is limited/exhausted.\n"
-                f"CONCLUSION: Fallback reasoning step complete for '{req.question}'."
-            )
-            tokens = 0
-        else:
-            raise exc
+    resp = complete(
+        msgs,
+        model=req.model or "auto",
+        temperature=req.temperature,
+        task_type="reasoning",
+    )
+    raw = resp.content or ""
+    tokens = resp.total_tokens
 
     steps: list[ReasoningStep] = []
-    lines  = raw.split("\n")
+    lines = raw.split("\n")
     buffer = ""
     step_n = 0
     for line in lines:
         if line.lower().startswith("step ") or line.lower().startswith("conclusion"):
             if buffer and step_n > 0:
-                steps.append(ReasoningStep(step_number=step_n, type="thought",
-                                           content=buffer.strip()))
+                steps.append(ReasoningStep(step_number=step_n, type="thought", content=buffer.strip()))
             step_n += 1
-            buffer  = line
+            buffer = line
         else:
             buffer += " " + line
 
     if buffer:
         stype = "conclusion" if "conclusion" in buffer.lower() else "thought"
-        steps.append(ReasoningStep(step_number=step_n or 1, type=stype,
-                                   content=buffer.strip()))
+        steps.append(ReasoningStep(step_number=step_n or 1, type=stype, content=buffer.strip()))
 
-    final = next((s.content for s in reversed(steps)
-                  if s.type == "conclusion"), raw.strip()[-400:])
-    return steps, final, tokens
+    final = next((s.content for s in reversed(steps) if s.type == "conclusion"), raw.strip()[-400:])
+    return steps, final, tokens, resp.model
 
 
-def _react(req: ReasoningRequest) -> tuple[list[ReasoningStep], str, int]:
+def _react(req: ReasoningRequest) -> tuple[list[ReasoningStep], str, int, str]:
     """ReAct: Thought → Action → Observation loops."""
     system = (
         "You follow the ReAct pattern strictly:\n"
@@ -79,88 +64,69 @@ def _react(req: ReasoningRequest) -> tuple[list[ReasoningStep], str, int]:
         "...repeat up to 5 times...\nFinal Answer: <answer>"
     )
     ctx = "\n".join(req.context) if req.context else "No additional context."
-    try:
-        resp = _get_client().chat.completions.create(
-            model=req.model,
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "system", "content": f"Context:\n{ctx}"},
-                {"role": "user",   "content": req.question},
-            ],
-            temperature=req.temperature,
-        )
-        raw    = resp.choices[0].message.content or ""
-        tokens = resp.usage.total_tokens if resp.usage else 0
-    except Exception as exc:
-        err_str = str(exc)
-        if "insufficient_quota" in err_str or "credit_balance_exhausted" in err_str or "invalid_api_key" in err_str:
-            raw = (
-                f"Thought: Process question '{req.question}'\n"
-                f"Action: Lookup context\n"
-                f"Observation: OpenAI quota/key limited\n"
-                f"Final Answer: Fallback ReAct answer for '{req.question}'"
-            )
-            tokens = 0
-        else:
-            raise exc
+    resp = complete(
+        [
+            {"role": "system", "content": system},
+            {"role": "system", "content": f"Context:\n{ctx}"},
+            {"role": "user", "content": req.question},
+        ],
+        model=req.model or "auto",
+        temperature=req.temperature,
+        task_type="reasoning",
+    )
+    raw = resp.content or ""
+    tokens = resp.total_tokens
 
     steps: list[ReasoningStep] = []
-    i, n = 0, 0
+    n = 0
     for line in raw.split("\n"):
         line = line.strip()
         if not line:
             continue
         n += 1
         if line.startswith("Thought:"):
-            steps.append(ReasoningStep(step_number=n, type="thought",
-                                       content=line[8:].strip()))
+            steps.append(ReasoningStep(step_number=n, type="thought", content=line[8:].strip()))
         elif line.startswith("Action:"):
-            steps.append(ReasoningStep(step_number=n, type="action",
-                                       content=line[7:].strip()))
+            steps.append(ReasoningStep(step_number=n, type="action", content=line[7:].strip()))
         elif line.startswith("Observation:"):
-            steps.append(ReasoningStep(step_number=n, type="observation",
-                                       content=line[12:].strip()))
+            steps.append(ReasoningStep(step_number=n, type="observation", content=line[12:].strip()))
         elif line.startswith("Final Answer:"):
-            steps.append(ReasoningStep(step_number=n, type="conclusion",
-                                       content=line[13:].strip()))
+            steps.append(ReasoningStep(step_number=n, type="conclusion", content=line[13:].strip()))
 
-    final = next((s.content for s in reversed(steps)
-                  if s.type == "conclusion"), raw[-400:])
-    return steps, final, tokens
+    final = next((s.content for s in reversed(steps) if s.type == "conclusion"), raw[-400:])
+    return steps, final, tokens, resp.model
 
 
-def _self_consistency(req: ReasoningRequest) -> tuple[list[ReasoningStep], str, int, list[str]]:
+def _self_consistency(req: ReasoningRequest) -> tuple[list[ReasoningStep], str, int, list[str], str]:
     """Run N CoT passes, pick majority answer."""
     all_finals: list[str] = []
-    all_steps:  list[ReasoningStep] = []
+    all_steps: list[ReasoningStep] = []
     total_tokens = 0
+    used_model = req.model
 
-    for run in range(req.num_paths):
-        steps, final, tokens = _cot(req)
+    for _ in range(req.num_paths):
+        steps, final, tokens, used_model = _cot(req)
         all_steps.extend(steps)
         all_finals.append(final)
         total_tokens += tokens
 
-    # pick the most common final answer (by substring overlap)
-    from collections import Counter
     words = [f.split()[-1] if f.split() else "" for f in all_finals]
     majority = Counter(words).most_common(1)[0][0]
     best = next((f for f in all_finals if majority in f), all_finals[-1])
-    return all_steps, best, total_tokens, all_finals
+    return all_steps, best, total_tokens, all_finals, used_model
 
 
 def reason(req: ReasoningRequest) -> ReasoningResponse:
     alternatives: list[str] = []
-    confidence  = 0.85
+    confidence = 0.85
 
     if req.strategy == ReasoningStrategy.REACT:
-        steps, final, tokens = _react(req)
+        steps, final, tokens, used_model = _react(req)
     elif req.strategy == ReasoningStrategy.SELF_CONSISTENCY:
-        steps, final, tokens, alternatives = _self_consistency(req)
+        steps, final, tokens, alternatives, used_model = _self_consistency(req)
         confidence = min(0.99, 0.6 + 0.1 * req.num_paths)
     else:
-        # chain_of_thought / few_shot / zero_shot / tree_of_thought
-        steps, final, tokens = _cot(req)
+        steps, final, tokens, used_model = _cot(req)
 
     return ReasoningResponse(
         question=req.question,
@@ -169,6 +135,6 @@ def reason(req: ReasoningRequest) -> ReasoningResponse:
         final_answer=final,
         confidence=round(confidence, 3),
         tokens_used=tokens,
-        model=req.model,
+        model=used_model,
         alternative_answers=alternatives,
     )

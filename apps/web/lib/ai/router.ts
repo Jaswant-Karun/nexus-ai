@@ -17,42 +17,43 @@
  *   "Analyze this 100-page doc"  → longcontext → Gemini Pro / Claude
  */
 
-import type { ChatMessage, RouteDecision, TaskCategory } from "./types";
-import { getAvailableModels, getModel } from "./config";
+import type { ChatMessage, ProviderId, RouteDecision, TaskCategory } from "./types";
+import { getAvailableModels, getConfiguredProviderPriority, getModel } from "./config";
 
 // ─── Category → preferred model chain ─────────────────────────────────────────
-// primary first, then fallbacks.  The router filters this to available models.
+// primary first, then fallbacks. The router filters this to verified available models
+// and respects AI_PRIMARY_PROVIDER / AI_FALLBACK_PROVIDERS overrides.
 
 const ROUTE_MAP: Record<TaskCategory, { primary: string; fallbacks: string[] }> = {
   // Ultra-capable code synthesis with multi-model fallbacks
   coding: {
     primary: "gemini-2.5-pro",
-    fallbacks: ["claude-sonnet", "gpt-5", "deepseek-reasoner"],
+    fallbacks: ["claude-sonnet", "gpt-5", "deepseek-reasoner", "llama3.2"],
   },
   // Real-time & fast web information
   realtime: {
     primary: "gemini-2.5-flash",
-    fallbacks: ["gemini-2.5-pro", "grok", "gpt-5"],
+    fallbacks: ["gemini-2.5-pro", "grok", "gpt-5", "llama3.2"],
   },
   // Massive 1M+ context window
   longcontext: {
     primary: "gemini-2.5-pro",
-    fallbacks: ["claude-sonnet", "claude-opus", "gpt-5"],
+    fallbacks: ["claude-sonnet", "claude-opus", "gpt-5", "llama3.2"],
   },
   // Deep multi-step analytical reasoning
   reasoning: {
     primary: "gemini-2.5-pro",
-    fallbacks: ["deepseek-reasoner", "claude-sonnet", "gpt-5"],
+    fallbacks: ["deepseek-reasoner", "claude-sonnet", "gpt-5", "llama3.2"],
   },
   // Creative writing & synthesis
   creative: {
     primary: "gemini-2.5-pro",
-    fallbacks: ["claude-opus", "gpt-5", "claude-sonnet"],
+    fallbacks: ["claude-opus", "gpt-5", "claude-sonnet", "llama3.2"],
   },
   // Ultra-fast, cost-efficient default
   general: {
     primary: "gemini-2.5-flash",
-    fallbacks: ["gpt-5-mini", "deepseek-chat", "claude-sonnet"],
+    fallbacks: ["gpt-5-mini", "deepseek-chat", "claude-sonnet", "llama3.2"],
   },
 };
 
@@ -132,8 +133,26 @@ export function classifyTask(
  * orchestrator can produce a clear "no providers configured" error.
  */
 function filterToAvailable(modelIds: string[]): { ids: string[]; availableCount: number } {
-  const availableSet = new Set(getAvailableModels().map((m) => m.id));
-  const filtered = modelIds.filter((id) => availableSet.has(id));
+  const available = getAvailableModels();
+  const availableSet = new Set(available.map((m) => m.id));
+  const priority = getConfiguredProviderPriority();
+  const hasExplicitPrimary = Boolean(process.env.AI_PRIMARY_PROVIDER?.trim());
+
+  const combined = [...modelIds];
+  for (const m of available) {
+    if (!combined.includes(m.id)) combined.push(m.id);
+  }
+
+  let filtered = combined.filter((id) => availableSet.has(id));
+  if (hasExplicitPrimary && filtered.length > 1) {
+    const rank = new Map<ProviderId, number>(priority.map((p, idx) => [p, idx]));
+    filtered = [...filtered].sort((a, b) => {
+      const ma = getModel(a);
+      const mb = getModel(b);
+      return (rank.get(ma?.provider ?? "ollama") ?? 99) - (rank.get(mb?.provider ?? "ollama") ?? 99);
+    });
+  }
+
   return {
     ids: filtered.length ? filtered : modelIds,
     availableCount: filtered.length,
@@ -176,17 +195,14 @@ export function buildFallbackChain(modelId: string): string[] {
   const available = getAvailableModels();
   if (available.length === 0) return [modelId];
 
-  // Start with the selected model.
   const chain: string[] = [modelId];
+  const tierOrder: Record<string, number> = { flagship: 0, reasoning: 1, fast: 2, local: 3 };
 
-  // Prefer same-tier models from different providers, then any available model.
   const candidates = available
     .filter((m) => m.id !== modelId && m.provider !== selected.provider)
     .sort((a, b) => {
-      // Prefer same tier, then flagships, then fast.
-      const tierOrder = { flagship: 0, reasoning: 1, fast: 2 };
-      const aTier = a.tier === selected.tier ? -1 : tierOrder[a.tier];
-      const bTier = b.tier === selected.tier ? -1 : tierOrder[b.tier];
+      const aTier = a.tier === selected.tier ? -1 : (tierOrder[a.tier] ?? 9);
+      const bTier = b.tier === selected.tier ? -1 : (tierOrder[b.tier] ?? 9);
       return aTier - bTier;
     });
 
