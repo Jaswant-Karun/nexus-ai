@@ -205,10 +205,15 @@ class ApiConfig {
   static String get modelsCatalogUrl => '$webApiBaseUrl/api/models';
   static String get aiModelsCatalogUrl => '$aiServiceBaseUrl/api/v1/models';
   static String get gatewayAgentsListUrl => '$gatewayBaseUrl/api/v1/agents';
+  static String get gatewayAgentsRegistryUrl => '$gatewayBaseUrl/api/v1/agents/registry';
   static String get gatewayAgentsRunUrl => '$gatewayBaseUrl/api/v1/agents/run';
+  static String get gatewayAgentsExecutionsUrl => '$gatewayBaseUrl/api/v1/agents/executions';
+  static String gatewayAgentDetailUrl(String type) => '$gatewayBaseUrl/api/v1/agents/$type';
   static String get agentsListUrl => '$webApiBaseUrl/api/agents/catalog';
   static String get directAgentsListUrl => '$aiServiceBaseUrl/api/v1/agents/list';
-  static String get agentsRunUrl => '$webApiBaseUrl/api/ai/api/v1/agents/run';
+  static String get agentsRunUrl => '$webApiBaseUrl/api/agents/run';
+  static String get agentsExecutionsUrl => '$webApiBaseUrl/api/agents/executions';
+  static String agentDetailUrl(String type) => '$webApiBaseUrl/api/agents/registry/$type';
   static String get webAgentsUrl => '$webApiBaseUrl/api/agents';
   static String get orchestrationPlanUrl => '$webApiBaseUrl/api/orchestration/plan';
   static String get orchestrationExecuteUrl => '$webApiBaseUrl/api/orchestration/execute';

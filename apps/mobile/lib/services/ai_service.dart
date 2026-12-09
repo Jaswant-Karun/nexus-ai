@@ -127,39 +127,165 @@ class AiService {
     );
   }
 
-  /// Execute an individual Python agent via authenticated proxy (`POST /api/ai/api/v1/agents/run`).
+  /// Execute an individual Python specialist agent via authenticated Web BFF with Gateway fallback.
   Future<Map<String, dynamic>> runAgent({
     required String agentType,
     required String task,
     String context = '',
+    List<String> documents = const [],
+    String model = 'auto',
+    double? temperature,
+    double? timeoutSeconds,
   }) async {
     final cleanTask = task.trim();
-    if (cleanTask.length < 3) {
-      throw const AiServiceException('Task must be at least 3 characters.');
+    if (cleanTask.isEmpty) {
+      throw const AiServiceException('Task cannot be empty.');
     }
 
-    try {
-      final data = await ApiService.instance.post(
-        ApiConfig.agentsRunUrl,
-        body: {
-          'agent_type': agentType,
-          'task': cleanTask,
-          'context': context.trim(),
-        },
-        timeout: const Duration(seconds: 60),
-      );
-      if (data is Map<String, dynamic>) {
-        if (data['data'] is Map<String, dynamic> && data['answer'] == null) {
-          return data['data'] as Map<String, dynamic>;
+    final payload = <String, dynamic>{
+      'agent_type': agentType,
+      'task': cleanTask,
+      'context': context.trim(),
+      if (documents.isNotEmpty) 'documents': documents,
+      'model': model.trim().isEmpty ? 'auto' : model.trim(),
+      if (temperature != null) 'temperature': temperature,
+      if (timeoutSeconds != null) 'timeout_seconds': timeoutSeconds,
+    };
+
+    ApiException? lastErr;
+    for (final url in [ApiConfig.agentsRunUrl, ApiConfig.gatewayAgentsRunUrl]) {
+      try {
+        final data = await ApiService.instance.post(
+          url,
+          body: payload,
+          timeout: const Duration(seconds: 60),
+        );
+        if (data is Map<String, dynamic>) {
+          if (data['data'] is Map<String, dynamic> && data['answer'] == null) {
+            return data['data'] as Map<String, dynamic>;
+          }
+          return data;
         }
-        return data;
+      } on ApiException catch (err) {
+        lastErr = err;
+        if (err.statusCode != null && err.statusCode != 502 && err.statusCode != 503 && err.statusCode != 404) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
+        }
       }
-      throw const AiServiceException('Invalid agent execution response.');
-    } on ApiException catch (err) {
-      throw AiServiceException(err.message, statusCode: err.statusCode);
-    } catch (err) {
-      throw AiServiceException('Agent service unavailable: $err');
     }
+
+    throw AiServiceException(
+      lastErr?.message ?? 'Agent service unavailable.',
+      statusCode: lastErr?.statusCode ?? 503,
+    );
+  }
+
+  /// Fetch detail specification, metrics, and recent executions for a single registered agent.
+  Future<Map<String, dynamic>> getAgentDetail(String agentType) async {
+    await ApiConfig.init();
+    final encoded = Uri.encodeComponent(agentType.trim().toLowerCase());
+    ApiException? lastErr;
+    for (final url in [
+      ApiConfig.agentDetailUrl(encoded),
+      ApiConfig.gatewayAgentDetailUrl(encoded),
+    ]) {
+      try {
+        final data = await ApiService.instance.get(url, timeout: const Duration(seconds: 10));
+        if (data is Map<String, dynamic>) {
+          if (data['data'] is Map<String, dynamic> && data['agent'] == null) {
+            return data['data'] as Map<String, dynamic>;
+          }
+          return data;
+        }
+      } on ApiException catch (err) {
+        lastErr = err;
+        if (err.statusCode == 401 || err.statusCode == 403 || err.statusCode == 404) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
+        }
+      }
+    }
+    throw AiServiceException(
+      lastErr?.message ?? 'Unable to load agent details.',
+      statusCode: lastErr?.statusCode ?? 503,
+    );
+  }
+
+  /// Persist runtime configuration overrides (`enabled`, `default_model`, `temperature`, `timeout_seconds`, `max_retries`).
+  Future<Map<String, dynamic>> updateAgentConfig(
+    String agentType,
+    Map<String, dynamic> patch,
+  ) async {
+    await ApiConfig.init();
+    final encoded = Uri.encodeComponent(agentType.trim().toLowerCase());
+    ApiException? lastErr;
+    for (final url in [
+      ApiConfig.agentDetailUrl(encoded),
+      ApiConfig.gatewayAgentDetailUrl(encoded),
+    ]) {
+      try {
+        final data = await ApiService.instance.patch(
+          url,
+          body: patch,
+          timeout: const Duration(seconds: 10),
+        );
+        if (data is Map<String, dynamic>) {
+          if (data['data'] is Map<String, dynamic> && data['agent'] == null) {
+            return data['data'] as Map<String, dynamic>;
+          }
+          return data;
+        }
+      } on ApiException catch (err) {
+        lastErr = err;
+        if (err.statusCode == 401 || err.statusCode == 403 || err.statusCode == 404) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
+        }
+      }
+    }
+    throw AiServiceException(
+      lastErr?.message ?? 'Unable to update agent configuration.',
+      statusCode: lastErr?.statusCode ?? 503,
+    );
+  }
+
+  /// Fetch persisted agent execution history and aggregated performance metrics.
+  Future<Map<String, dynamic>> fetchAgentExecutions({
+    String? agentType,
+    String? status,
+    int limit = 50,
+  }) async {
+    await ApiConfig.init();
+    final qp = <String, String>{'limit': limit.toString()};
+    if (agentType != null && agentType.trim().isNotEmpty) {
+      qp['agent_type'] = agentType.trim().toLowerCase();
+    }
+    if (status != null && status.trim().isNotEmpty) {
+      qp['status'] = status.trim().toLowerCase();
+    }
+    final query = Uri(queryParameters: qp).query;
+    ApiException? lastErr;
+    for (final base in [
+      ApiConfig.agentsExecutionsUrl,
+      ApiConfig.gatewayAgentsExecutionsUrl,
+    ]) {
+      try {
+        final data = await ApiService.instance.get('$base?$query', timeout: const Duration(seconds: 10));
+        if (data is Map<String, dynamic>) {
+          if (data['data'] is Map<String, dynamic> && data['executions'] == null) {
+            return data['data'] as Map<String, dynamic>;
+          }
+          return data;
+        }
+      } on ApiException catch (err) {
+        lastErr = err;
+        if (err.statusCode == 401 || err.statusCode == 403) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
+        }
+      }
+    }
+    throw AiServiceException(
+      lastErr?.message ?? 'Unable to fetch agent executions.',
+      statusCode: lastErr?.statusCode ?? 503,
+    );
   }
 
   Future<Map<String, dynamic>> _postOrchestration(

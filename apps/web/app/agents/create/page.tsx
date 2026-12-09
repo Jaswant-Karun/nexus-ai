@@ -31,12 +31,13 @@ export default function CreateAgentPage() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
-  const [model, setModel] = useState('gpt-4o');
+  const [model, setModel] = useState('auto');
   const [temperature, setTemperature] = useState(0.3);
   const [systemPrompt, setSystemPrompt] = useState('');
   const [memoryType, setMemoryType] = useState('vector');
   const [tools, setTools] = useState<string[]>(['Web Search', 'Code Execution']);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const availableTools = [
     'Web Search',
@@ -55,13 +56,38 @@ export default function CreateAgentPage() {
     }
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setTimeout(() => {
+    setSaveError(null);
+    try {
+      const res = await fetch('/api/agents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          description: role.trim(),
+          config: {
+            model,
+            temperature,
+            systemPrompt,
+            memoryType,
+            tools,
+          },
+        }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSaveError(payload?.error || `Failed to create agent (HTTP ${res.status})`);
+        setSaving(false);
+        return;
+      }
+      const createdId = payload?.data?.id;
+      router.push(createdId ? `/agents/${createdId}` : '/agents');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Network error creating agent');
       setSaving(false);
-      router.push('/agents');
-    }, 800);
+    }
   };
 
   return (
@@ -109,10 +135,11 @@ export default function CreateAgentPage() {
                 onChange={(e) => setModel(e.target.value)}
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:border-indigo-500 outline-none"
               >
-                <option value="gpt-4o">OpenAI GPT-4o (Reasoning & Consensus)</option>
-                <option value="claude-3-5-sonnet">Claude 3.5 Sonnet (Analysis & Code)</option>
-                <option value="gemini-1-5-pro">Google Gemini 1.5 Pro (Long Context)</option>
-                <option value="deepseek-v3">DeepSeek V3 (Cost Efficiency)</option>
+                <option value="auto">Automatic Provider Selection (Recommended)</option>
+                <option value="gemini-2.5-flash">Google Gemini 2.5 Flash</option>
+                <option value="claude-3-5-sonnet">Anthropic Claude 3.5 Sonnet</option>
+                <option value="gpt-4o">OpenAI GPT-4o</option>
+                <option value="deepseek-chat">DeepSeek Chat</option>
               </select>
             </div>
           </div>
@@ -209,6 +236,12 @@ export default function CreateAgentPage() {
             ))}
           </div>
         </div>
+
+        {saveError && (
+          <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200">
+            {saveError}
+          </div>
+        )}
 
         {/* Submit */}
         <button
