@@ -158,6 +158,81 @@ class ApiService {
     }
   }
 
+  Future<dynamic> patch(
+    String url, {
+    Object? body,
+    Duration timeout = const Duration(seconds: 15),
+    bool retryOnUnauthorized = true,
+  }) async {
+    return _sendJsonMethod(
+      'PATCH',
+      url,
+      body: body,
+      timeout: timeout,
+      retryOnUnauthorized: retryOnUnauthorized,
+    );
+  }
+
+  Future<dynamic> delete(
+    String url, {
+    Object? body,
+    Duration timeout = const Duration(seconds: 15),
+    bool retryOnUnauthorized = true,
+  }) async {
+    return _sendJsonMethod(
+      'DELETE',
+      url,
+      body: body,
+      timeout: timeout,
+      retryOnUnauthorized: retryOnUnauthorized,
+    );
+  }
+
+  Future<dynamic> _sendJsonMethod(
+    String method,
+    String url, {
+    Object? body,
+    required Duration timeout,
+    required bool retryOnUnauthorized,
+  }) async {
+    await ApiConfig.init();
+    final requestId = generateRequestId();
+    try {
+      final uri = Uri.parse(url);
+      final req = http.Request(method, uri)
+        ..headers.addAll(buildHeaders(null, requestId));
+      if (body != null) {
+        req.body = jsonEncode(body);
+      }
+      final streamed = await _client.send(req).timeout(timeout);
+      final res = await http.Response.fromStream(streamed);
+
+      if (res.statusCode == 401 && retryOnUnauthorized) {
+        final refreshed = await AuthService.instance.refreshSession();
+        if (refreshed) {
+          return await _sendJsonMethod(
+            method,
+            url,
+            body: body,
+            timeout: timeout,
+            retryOnUnauthorized: false,
+          );
+        }
+      }
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        if (res.body.isEmpty) return null;
+        return jsonDecode(res.body);
+      }
+      throw _parseErrorResponse(res, 'Request failed (HTTP ${res.statusCode})');
+    } on ApiException {
+      rethrow;
+    } on TimeoutException {
+      throw ApiException('Request timed out after ${timeout.inSeconds}s.', statusCode: 504, code: 'TIMEOUT', requestId: requestId);
+    } catch (err) {
+      throw ApiException('Service unavailable ($url): $err', statusCode: 503, code: 'UNAVAILABLE', requestId: requestId);
+    }
+  }
+
   /// System-wide health probe checking Web BFF first, then Gateway/Core Backend.
   Future<bool> checkBackendHealth() async {
     await ApiConfig.init();

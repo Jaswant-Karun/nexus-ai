@@ -223,7 +223,7 @@ class ChatService {
         final refreshed = await AuthService.instance.refreshSession();
         if (refreshed) {
           streamClient.close();
-          return streamWorkspaceChat(
+          return await streamWorkspaceChat(
             conversationId: conversationId,
             model: model,
             messages: messages,

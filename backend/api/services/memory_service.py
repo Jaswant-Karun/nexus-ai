@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -61,7 +62,7 @@ def store_memory(request: MemoryCreateRequest) -> MemoryItem:
 		importance=request.importance,
 		created_at=datetime.now(UTC).isoformat(),
 	)
-	with _connect() as conn:
+	with closing(_connect()) as conn:
 		conn.execute(
 			"INSERT INTO memories (id, content, scope, namespace, importance, created_at) VALUES (?, ?, ?, ?, ?, ?)",
 			(item.id, item.content, item.scope, item.namespace, item.importance, item.created_at),
@@ -71,7 +72,7 @@ def store_memory(request: MemoryCreateRequest) -> MemoryItem:
 
 
 def list_memories(namespace: str, scope: str | None = None) -> list[MemoryItem]:
-	with _connect() as conn:
+	with closing(_connect()) as conn:
 		if scope is None:
 			rows = conn.execute(
 				"SELECT id, content, scope, namespace, importance, created_at FROM memories WHERE namespace = ? ORDER BY rowid DESC",
@@ -99,14 +100,14 @@ def search_memories(request: MemorySearchRequest) -> list[MemoryItem]:
 
 
 def delete_memory(memory_id: str) -> bool:
-	with _connect() as conn:
+	with closing(_connect()) as conn:
 		cur = conn.execute("DELETE FROM memories WHERE id = ?", (memory_id,))
 		conn.commit()
 		return cur.rowcount > 0
 
 
 def clear_memories(namespace: str, scope: str | None = None) -> int:
-	with _connect() as conn:
+	with closing(_connect()) as conn:
 		if scope is None:
 			cur = conn.execute("DELETE FROM memories WHERE namespace = ?", (namespace,))
 		else:

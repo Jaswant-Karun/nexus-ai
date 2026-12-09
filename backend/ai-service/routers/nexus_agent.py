@@ -185,7 +185,8 @@ async def nexus_chat_stream(req: NexusChatRequest):
             )
 
             # 1. Emit concise execution status metadata (no fake delays)
-            yield f"data: {json.dumps({'type': 'status', 'status': f'Completed synthesis ({result.get(\"domain\", \"general\")})'})}\n\n"
+            domain_label = result.get("domain", "general")
+            yield f"data: {json.dumps({'type': 'status', 'status': f'Completed synthesis ({domain_label})'})}\n\n"
 
             # 2. Deliver answer payload cleanly without artificial word sleeps
             answer: str = result.get("answer", "")

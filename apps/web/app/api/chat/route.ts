@@ -282,7 +282,7 @@ export async function POST(req: NextRequest) {
                 model: resolvedModel,
                 provider: resolvedProvider ?? null,
                 tokensUsed: totalTokens || null,
-                citations: citations.length > 0 ? citations : undefined,
+                citations: citations.length > 0 ? JSON.parse(JSON.stringify(citations)) : undefined,
                 statusNotes: statusNotes.length > 0 ? statusNotes : undefined,
               },
               select: { id: true },
@@ -354,7 +354,7 @@ export async function POST(req: NextRequest) {
         model: response.model,
         provider: response.provider,
         tokensUsed: response.usage?.totalTokens ?? null,
-        citations: citations.length > 0 ? citations : undefined,
+        citations: citations.length > 0 ? JSON.parse(JSON.stringify(citations)) : undefined,
       },
       select: { id: true },
     });

@@ -117,6 +117,9 @@ describe("NEXUS AI Conversational Workspace", () => {
     else process.env.OLLAMA_DISABLED = savedOllamaDisabled;
 
     const { prisma } = await import("../../apps/web/lib/prisma");
+    if (orgId) {
+      await prisma.storageFile.deleteMany({ where: { organizationId: orgId } });
+    }
     if (userAId || userBId) {
       await prisma.user.deleteMany({ where: { id: { in: [userAId, userBId] } } });
     }

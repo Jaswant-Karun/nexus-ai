@@ -396,7 +396,7 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
         }
       }
 
-      StreakService.instance.recordActivity();
+      StreakService.recordDailyVisit();
       if (convId != null) {
         _loadConversations();
       }
