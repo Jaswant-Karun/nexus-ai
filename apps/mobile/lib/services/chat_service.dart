@@ -16,6 +16,7 @@ class ChatService {
     required String sessionId,
     required List<Map<String, String>> history,
     required void Function(Map<String, dynamic> event) onEvent,
+    String model = 'auto',
     Duration timeout = const Duration(seconds: 25),
     bool retryOnUnauthorized = true,
   }) async {
@@ -35,7 +36,7 @@ class ChatService {
         'message': message,
         'session_id': sessionId,
         'history': history,
-        'model': 'llama3.2',
+        'model': model.isNotEmpty ? model : 'auto',
       });
 
     final response = await _client.send(request).timeout(timeout);
@@ -48,6 +49,7 @@ class ChatService {
           sessionId: sessionId,
           history: history,
           onEvent: onEvent,
+          model: model,
           timeout: timeout,
           retryOnUnauthorized: false,
         );
@@ -119,14 +121,17 @@ class ChatService {
 
     final StringBuffer fullResponse = StringBuffer();
     String? capturedModel;
+    String? streamError;
+    final requestedModel = (selectedModel == null || selectedModel.isEmpty) ? 'auto' : selectedModel;
 
-    // 2. Primary: Next.js NEXUS Agent local stream over LAN/Host with lean 2.8s timeout
+    // 2. Primary: Next.js NEXUS Agent multi-model SSE stream
     try {
       await streamNexusMessage(
         message: message,
         sessionId: sessionId,
         history: history,
-        timeout: const Duration(seconds: 8),
+        model: requestedModel,
+        timeout: const Duration(seconds: 20),
         onEvent: (event) {
           final type = event['type'];
           if (type == 'thinking' && event['steps'] is List) {
@@ -138,6 +143,8 @@ class ChatService {
             final delta = event['content'] as String;
             fullResponse.write(delta);
             onDelta?.call(delta);
+          } else if (type == 'error' && event['error'] is String) {
+            streamError = event['error'] as String;
           } else if (type == 'done') {
             if (event['sample_id'] is String) {
               onSampleIdResolved?.call(event['sample_id'] as String);
@@ -156,15 +163,25 @@ class ChatService {
 
       final result = fullResponse.toString().trim();
       if (result.isNotEmpty) {
-        onSourceResolved?.call(capturedModel ?? 'Llama 3.2 (Server Live)');
+        onSourceResolved?.call(capturedModel ?? 'NEXUS Multi-Model ($requestedModel)');
         return result;
       }
-    } catch (_) {
-      // Server unreachable within 2.8s, attempt short Ollama check or fallback immediately
+      if (streamError != null) {
+        throw Exception(streamError);
+      }
+    } catch (err) {
+      if (streamError != null) {
+        rethrow;
+      }
+      // Server unreachable; fall through to local Ollama (for auto/llama) or On-Device ML
     }
 
-    // 3. Fast Ollama check (1.8s timeout max)
-    try {
+    // 3. Fast Ollama check (1.8s timeout max) only when Auto or local Llama is requested
+    final allowLocalOllama = requestedModel == 'auto' ||
+        requestedModel.toLowerCase().contains('llama') ||
+        requestedModel.toLowerCase().contains('ollama');
+    if (allowLocalOllama) {
+      try {
       final ollamaUri = Uri.parse(ApiConfig.ollamaChatUrl);
       final res = await _client.post(
         ollamaUri,
@@ -194,6 +211,7 @@ class ChatService {
       }
     } catch (_) {
       // Fall through to on-device ML engine
+    }
     }
 
     // 4. Robust On-Device Machine Learning Engine (Zero Latency • 100% Offline • Zero Network Required)

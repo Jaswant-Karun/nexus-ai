@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/api_config.dart';
 import '../../core/local_ml_engine.dart';
+import '../../services/ai_service.dart';
 import '../../services/chat_service.dart';
 import '../../services/streak_service.dart';
 
@@ -25,18 +26,16 @@ class _ChatScreenPageState extends State<ChatScreenPage> with AutomaticKeepAlive
   final _chatService = ChatService();
   final _sessionId = 'mobile-${DateTime.now().millisecondsSinceEpoch}';
 
-  String _selectedModel = 'Llama 3.2';
+  String _selectedModel = 'auto';
   bool _showReasoning = true;
   bool _serverOnline = false;
   bool _forceOfflineMode = false;
   String _serverStatusText = 'Checking server...';
   int? _serverLatencyMs;
 
-  final _models = [
-    'Llama 3.2',
-    'NEXUS ML-Core',
-    'Code Architect',
-    'Reasoning Agent',
+  List<Map<String, String>> _modelOptions = [
+    {'id': 'auto', 'label': 'Nexus Auto'},
+    {'id': 'NEXUS ML-Core', 'label': 'On-Device ML'},
   ];
 
   final _starters = [
@@ -109,6 +108,39 @@ Ask anything or tap a prompt suggestion below to begin!''',
     } catch (_) {}
   }
 
+  Future<void> _loadModelCatalog() async {
+    try {
+      final catalog = await AiService.instance.getModelCatalog();
+      final providers = (catalog['providers'] as List?) ?? const [];
+      final verified = <Map<String, String>>[
+        {'id': 'auto', 'label': 'Nexus Auto'},
+      ];
+      for (final rawProv in providers) {
+        if (rawProv is! Map) continue;
+        if (rawProv['available'] != true) continue;
+        final provModels = (rawProv['models'] as List?) ?? const [];
+        for (final rawModel in provModels) {
+          if (rawModel is! Map) continue;
+          final id = (rawModel['id'] ?? '').toString().trim();
+          final name = (rawModel['name'] ?? id).toString().trim();
+          if (id.isNotEmpty && !verified.any((m) => m['id'] == id)) {
+            verified.add({'id': id, 'label': name});
+          }
+        }
+      }
+      verified.add({'id': 'NEXUS ML-Core', 'label': 'On-Device ML'});
+      if (!mounted) return;
+      setState(() {
+        _modelOptions = verified;
+        if (!verified.any((m) => m['id'] == _selectedModel)) {
+          _selectedModel = 'auto';
+        }
+      });
+    } catch (_) {
+      // Keep safe Auto + On-Device options when catalog endpoint is unreachable
+    }
+  }
+
   Future<void> _checkServerStatus() async {
     final res = await ApiConfig.testConnection();
     if (!mounted) return;
@@ -118,13 +150,16 @@ Ask anything or tap a prompt suggestion below to begin!''',
       if (_forceOfflineMode) {
         _serverStatusText = '⚡ On-Device ML (Fast • 100% Offline)';
       } else if (_serverOnline) {
-        final model = res['model'] ?? 'Llama 3.2';
+        final model = res['model'] ?? 'Multi-Model Auto';
         _serverStatusText = 'Server Online (${_serverLatencyMs}ms • $model)';
       } else {
         _serverStatusText = '⚡ On-Device ML (Autonomous Offline)';
         _selectedModel = 'NEXUS ML-Core';
       }
     });
+    if (_serverOnline) {
+      await _loadModelCatalog();
+    }
   }
 
   @override
@@ -182,7 +217,9 @@ Ask anything or tap a prompt suggestion below to begin!''',
     final forceOffline = _forceOfflineMode || _selectedModel == 'NEXUS ML-Core';
     final initialModelLabel = forceOffline
         ? 'NEXUS ML-Core (On-Device)'
-        : (_serverOnline ? 'Llama 3.2 (Live)' : 'NEXUS Agent (Connecting...)');
+        : (_serverOnline
+            ? (_selectedModel == 'auto' ? 'Nexus Auto (Live)' : '$_selectedModel (Live)')
+            : 'NEXUS Agent (Connecting...)');
     final userMsg = _ChatMessage(text, true);
     final assistantMsg = _ChatMessage('', false, model: initialModelLabel);
 
@@ -698,14 +735,16 @@ Ask anything or tap a prompt suggestion below to begin!''',
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: _models.map((m) {
-                    final isSelected = m == _selectedModel;
+                  children: _modelOptions.map((option) {
+                    final id = option['id'] ?? 'auto';
+                    final label = option['label'] ?? id;
+                    final isSelected = id == _selectedModel;
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(m),
+                        label: Text(label),
                         selected: isSelected,
-                        onSelected: (_) => setState(() => _selectedModel = m),
+                        onSelected: (_) => setState(() => _selectedModel = id),
                         selectedColor: _blue,
                         labelStyle: TextStyle(
                           fontSize: 11.5,
