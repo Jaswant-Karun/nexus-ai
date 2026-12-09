@@ -393,7 +393,15 @@ def resolve_task_route(
 
     available_candidates = [m for m in candidates if m.provider in available_providers]
     ordered = sorted(available_candidates, key=_sort_key)
-    chain = tuple(m.id for m in ordered[:4])
+
+    # Pick the highest-ranked model per provider so fallback advances across providers cleanly
+    seen_providers: set[str] = set()
+    per_provider: list[str] = []
+    for m in ordered:
+        if m.provider not in seen_providers:
+            seen_providers.add(m.provider)
+            per_provider.append(m.id)
+    chain = tuple(per_provider)
 
     return TaskRouteDecision(
         task_type=normalized_task,

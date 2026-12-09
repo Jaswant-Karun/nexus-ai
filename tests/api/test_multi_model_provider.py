@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import sys
@@ -11,7 +12,12 @@ from unittest.mock import patch
 import httpx
 from fastapi.testclient import TestClient
 
-AI_SVC_ROOT = str(Path(__file__).parents[2] / "backend" / "ai-service")
+ROOT = Path(__file__).parents[2]
+AI_SVC_ROOT = str(ROOT / "backend" / "ai-service")
+CONFLICTING_ROOTS = {
+    str(ROOT / "backend" / "api"),
+    str(ROOT / "backend" / "gateway"),
+}
 _COLLIDING_PREFIXES = (
     "main",
     "config",
@@ -59,7 +65,10 @@ class MultiModelProviderPythonTests(unittest.TestCase):
             if any(mod_name == p or mod_name.startswith(f"{p}.") for p in _COLLIDING_PREFIXES):
                 cls._saved_modules[mod_name] = sys.modules.pop(mod_name)
 
-        sys.path = [AI_SVC_ROOT] + [p for p in sys.path if p != AI_SVC_ROOT]
+        sys.path = [AI_SVC_ROOT] + [
+            p for p in sys.path if p != AI_SVC_ROOT and p not in CONFLICTING_ROOTS
+        ]
+        importlib.invalidate_caches()
 
         import main as ai_main
         from providers.base import ProviderError
@@ -70,7 +79,7 @@ class MultiModelProviderPythonTests(unittest.TestCase):
             stream_complete,
         )
         from providers.usage import get_usage_tracker
-        from schemas.planner import PlannerRequest
+        from schemas.planner import PlanRequest
         from schemas.prompt_builder import OptimizePromptRequest
         from schemas.reasoning import ReasoningRequest
         from schemas.summarizer import SummarizeRequest
@@ -82,7 +91,7 @@ class MultiModelProviderPythonTests(unittest.TestCase):
         cls.embed_texts = staticmethod(embed_texts)
         cls.stream_complete = staticmethod(stream_complete)
         cls.get_usage_tracker = staticmethod(get_usage_tracker)
-        cls.PlannerRequest = PlannerRequest
+        cls.PlanRequest = PlanRequest
         cls.OptimizePromptRequest = OptimizePromptRequest
         cls.ReasoningRequest = ReasoningRequest
         cls.SummarizeRequest = SummarizeRequest
@@ -99,10 +108,12 @@ class MultiModelProviderPythonTests(unittest.TestCase):
                 sys.modules.pop(mod_name, None)
         sys.modules.update(cls._saved_modules)
         sys.path = cls._saved_sys_path
+        importlib.invalidate_caches()
 
     def setUp(self) -> None:
-        # Ensure ai-service modules are active for patched sub-imports during each test
-        sys.path = [AI_SVC_ROOT] + [p for p in sys.path if p != AI_SVC_ROOT]
+        sys.path = [AI_SVC_ROOT] + [
+            p for p in sys.path if p != AI_SVC_ROOT and p not in CONFLICTING_ROOTS
+        ]
         sys.modules.update(self._ai_modules)
         self._client = TestClient(self.app)
 
@@ -136,19 +147,21 @@ class MultiModelProviderPythonTests(unittest.TestCase):
                 want_json = payload.get("generationConfig", {}).get("responseMimeType") == "application/json"
                 if want_json:
                     text = json.dumps({
-                        "goal": "Smart irrigation",
-                        "summary": "Modular plan",
-                        "tasks": [
+                        "strategy": "Modular agricultural IoT plan",
+                        "reasoning": "Sensor feedback lowers water usage",
+                        "subtasks": [
                             {
                                 "id": "t1",
                                 "title": "Soil sensors",
                                 "description": "Deploy moisture probes",
                                 "priority": "high",
-                                "estimated_hours": 4.0,
                                 "depends_on": [],
-                                "agent": "research",
+                                "agent_role": "researcher",
+                                "estimated_tokens": 500,
+                                "tools_required": ["web_search"],
                             }
                         ],
+                        "execution_order": ["t1"],
                         "optimized_prompt": "Be precise: smart irrigation.",
                         "improvements": ["Added clarity"],
                     })
@@ -186,34 +199,38 @@ class MultiModelProviderPythonTests(unittest.TestCase):
                 model="gemini-2.5-pro",
             )
             self.assertEqual(json_res.provider, "gemini")
-            self.assertIn("tasks", parsed)
+            self.assertIn("subtasks", parsed)
 
-            stream_deltas = [c.delta for c in self.stream_complete([{"role": "user", "content": "stream"}], model="auto") if c.delta]
+            stream_deltas = [
+                c.content
+                for c in self.stream_complete([{"role": "user", "content": "stream"}], model="auto")
+                if c.type == "delta" and c.content
+            ]
             self.assertEqual("".join(stream_deltas), "Hello Gemini!")
 
             emb = self.embed_texts(["soil sensor"], model="auto")
             self.assertEqual(emb.provider, "gemini")
             self.assertEqual(emb.dimensions, 4)
 
-            from planner.task_planner import generate_plan
+            from planner.task_planner import create_plan
             from prompt_builder.builder import optimize_prompt
-            from reasoning.engine import analyze_problem
+            from reasoning.engine import reason
             from summarizer.summarize import summarize
 
-            plan = generate_plan(self.PlannerRequest(goal="Low-cost smart irrigation", detail_level="standard"))
-            self.assertGreaterEqual(len(plan.tasks), 1)
+            plan_res = create_plan(self.PlanRequest(goal="Low-cost smart irrigation", model="auto"))
+            self.assertGreaterEqual(len(plan_res.plan.subtasks), 1)
             opt = optimize_prompt(
                 self.OptimizePromptRequest(
                     prompt="help farmers",
                     task="agri",
-                    optimize_for="clarity",
+                    optimize_for="accuracy",
                     target_model="auto",
                 )
             )
             self.assertIn("smart irrigation", opt.optimized_prompt.lower())
-            reasoning = analyze_problem(self.ReasoningRequest(query="Evaluate drip irrigation viability"))
-            self.assertEqual(reasoning.analysis, "Gemini response content")
-            summ = summarize(self.SummarizeRequest(text="Long document about moisture sensors. " * 5))
+            reasoning_res = reason(self.ReasoningRequest(question="Evaluate drip irrigation viability", model="auto"))
+            self.assertEqual(reasoning_res.final_answer, "Gemini response content")
+            summ = summarize(self.SummarizeRequest(text="Long document about moisture sensors. " * 5, model="auto"))
             self.assertEqual(summ.summary, "Gemini response content")
 
     def test_openai_only_configuration(self) -> None:
@@ -318,7 +335,7 @@ class MultiModelProviderPythonTests(unittest.TestCase):
             models_res = self._client.get("/api/v1/models")
             self.assertEqual(models_res.status_code, 200)
             self.assertNotIn(secret, models_res.text)
-            ollama = next(p for p in models_res.json()["providers"] if p["provider"] == "ollama")
+            ollama = next(p for p in models_res.json()["providers"] if p["id"] == "ollama")
             self.assertFalse(ollama["available"])
 
 
