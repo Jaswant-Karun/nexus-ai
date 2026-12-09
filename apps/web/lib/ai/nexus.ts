@@ -123,7 +123,7 @@ export async function chat(req: ChatRequest): Promise<ChatResponse> {
     );
   }
 
-  const { chain, category } = resolveChain(req.model, req.messages);
+  const { chain, category, reason } = resolveChain(req.model, req.messages);
 
   let lastError: Error | null = null;
 

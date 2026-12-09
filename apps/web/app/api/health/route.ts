@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getConfiguredProviders } from "@/lib/ai/config";
+import { getProviders } from "@/lib/ai/config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,7 +48,9 @@ export async function GET() {
     probeService(`${AI_BASE.replace(/\/$/, "")}/health`),
   ]);
 
-  const providers = getConfiguredProviders();
+  const providers = getProviders()
+    .filter((provider) => provider.available)
+    .map((provider) => provider.id);
   const isHealthy = database.status === "ready";
 
   return NextResponse.json(

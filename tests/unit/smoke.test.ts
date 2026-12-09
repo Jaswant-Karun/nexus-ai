@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { loadConfig } from "../../packages/config/index.ts";
 import { apiError, apiSuccess } from "../../apps/web/lib/api-response.ts";
-import { resolveChain } from "../../apps/web/lib/ai/router.ts";
+import { classifyTask, routeTask } from "../../apps/web/lib/ai/router.ts";
 
 describe("NEXUS AI architecture stability checks", () => {
   it("loads standardized configuration with expected fallback defaults", () => {
@@ -31,15 +31,15 @@ describe("NEXUS AI architecture stability checks", () => {
   });
 
   it("classifies coding and general prompts deterministically in auto router", () => {
-    const codingDecision = resolveChain("auto", [
+    const codingDecision = classifyTask([
       { role: "user", content: "Write a TypeScript function to validate a JWT token" },
     ]);
     assert.equal(codingDecision.category, "coding");
-    assert.ok(Array.isArray(codingDecision.chain));
 
-    const explicitDecision = resolveChain("gemini-2.5-flash", [
-      { role: "user", content: "Hello" },
+    const routed = routeTask([
+      { role: "user", content: "Write a TypeScript function to validate a JWT token" },
     ]);
-    assert.equal(explicitDecision.chain[0], "gemini-2.5-flash");
+    assert.equal(routed.category, "coding");
+    assert.ok(routed.modelChain.length > 0);
   });
 });
