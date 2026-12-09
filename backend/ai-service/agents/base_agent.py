@@ -8,7 +8,8 @@ import uuid
 from abc import ABC, abstractmethod
 from typing import Any
 
-from openai import OpenAI
+from providers.base import ProviderError
+from providers.client import complete as gateway_complete
 
 from schemas.agent import (
     AgentConfig, AgentMessage, AgentRunRequest, AgentRunResponse, AgentStep,
@@ -377,11 +378,8 @@ class BaseAgent(ABC):
     """Abstract base for every NEXUS AI agent."""
 
     def __init__(self, config: AgentConfig) -> None:
-        from config import settings
         self.config    = config
         self.agent_id  = config.agent_id or f"agent_{uuid.uuid4().hex[:8]}"
-        api_key        = settings.openai_api_key or os.getenv("OPENAI_API_KEY", "")
-        self._client   = OpenAI(api_key=api_key) if api_key else None
         self._history: list[AgentMessage] = []
         self._steps:   list[AgentStep]    = []
         self._tokens   = 0
@@ -392,21 +390,20 @@ class BaseAgent(ABC):
 
     # ── Shared utilities ───────────────────────────────────────
     def _call_llm(self, messages: list[dict], temperature: float | None = None) -> tuple[str, int]:
-        """Call OpenAI if configured; otherwise use Nexus Local Engine without API keys."""
-        if self._client is not None:
-            try:
-                resp = self._client.chat.completions.create(
-                    model=self.config.model,
-                    messages=messages,
-                    temperature=temperature if temperature is not None else self.config.temperature,
-                    max_tokens=2048,
-                )
-                content = resp.choices[0].message.content or ""
-                tokens  = resp.usage.total_tokens if resp.usage else 0
-                self._tokens += tokens
-                return content, tokens
-            except Exception:
-                pass  # Fall back to Nexus Local Engine seamlessly
+        """Route through the unified multi-provider gateway; fall back cleanly if unconfigured."""
+        try:
+            resp = gateway_complete(
+                messages=messages,
+                model=self.config.model or "auto",
+                task_type="reasoning",
+                temperature=temperature if temperature is not None else self.config.temperature,
+                max_tokens=2048,
+            )
+            tokens = resp.usage.total_tokens
+            self._tokens += tokens
+            return resp.content, tokens
+        except ProviderError:
+            pass  # Fall back to Nexus Local Engine when no cloud/local provider is available
 
         # Default API-key-free engine
         user_task = messages[-1]["content"] if messages else "Task"

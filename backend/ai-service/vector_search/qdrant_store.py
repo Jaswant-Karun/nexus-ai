@@ -31,18 +31,19 @@ def _embed(texts: list[str], model: str) -> list[list[float]]:
 def index_documents(req: IndexRequest) -> IndexResponse:
     from qdrant_client.models import Distance, PointStruct, VectorParams
 
-    q   = _get_qdrant()
-    ids = req.ids or [str(uuid.uuid4()) for _ in req.documents]
+    q       = _get_qdrant()
+    ids     = req.ids or [str(uuid.uuid4()) for _ in req.documents]
+    vectors = _embed(req.documents, req.embed_model)
+    dim     = len(vectors[0]) if vectors and vectors[0] else 1536
 
-    # Ensure collection exists
+    # Ensure collection exists with matching vector dimension
     existing = [c.name for c in q.get_collections().collections]
     if req.collection not in existing:
         q.create_collection(
             collection_name=req.collection,
-            vectors_config=VectorParams(size=1536, distance=Distance.COSINE),
+            vectors_config=VectorParams(size=dim, distance=Distance.COSINE),
         )
 
-    vectors = _embed(req.documents, req.embed_model)
     metadata_list = req.metadata or [{}] * len(req.documents)
 
     points = [

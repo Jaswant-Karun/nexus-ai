@@ -1,34 +1,41 @@
 from __future__ import annotations
 
-from hashlib import sha256
-
+from providers.base import ProviderError
+from providers.client import complete as gateway_complete, embed_texts as gateway_embed_texts
 from schemas.generation import EmbeddingRequest, EmbeddingResponse, GenerationRequest, GenerationResponse
 
 
 def build_generation_response(request: GenerationRequest) -> GenerationResponse:
-    answer = request.prompt.strip()
+    messages: list[dict[str, str]] = []
     if request.context:
-      context_summary = "; ".join(request.context[:3])
-      answer = f"{answer} | context: {context_summary}"
+        messages.append({
+            "role": "system",
+            "content": "Context:\n" + "\n".join(request.context[:5]),
+        })
+    messages.append({"role": "user", "content": request.prompt.strip()})
 
-    token_count = max(12, len(request.prompt.split()) * 2)
-    confidence = min(0.98, 0.72 + len(request.context) * 0.04)
-
+    resp = gateway_complete(
+        messages=messages,
+        model=request.model or "auto",
+        task_type="general",
+        temperature=0.3,
+        max_tokens=1024,
+    )
+    confidence = min(0.98, 0.78 + len(request.context) * 0.04)
     return GenerationResponse(
-        model=request.model,
-        answer=answer,
-        tokens_used=token_count,
+        model=resp.model,
+        answer=resp.content,
+        tokens_used=resp.usage.total_tokens,
         confidence=round(confidence, 2),
-        source="nexus-ai-service",
+        source=f"nexus-ai-service:{resp.provider}",
     )
 
 
 def build_embedding_response(request: EmbeddingRequest) -> EmbeddingResponse:
-    digest = sha256(request.text.encode("utf-8")).digest()
-    vector = [round(byte / 255.0, 4) for byte in digest[:12]]
-
+    res = gateway_embed_texts([request.text], model=request.model or "auto")
+    vector = res.embeddings[0] if res.embeddings else []
     return EmbeddingResponse(
-        model=request.model,
+        model=res.model,
         vector=vector,
         dimensions=len(vector),
     )
