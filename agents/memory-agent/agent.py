@@ -34,7 +34,12 @@ class MemoryAgent:
         self.long_term.append(item)
 
     def recall(self, query: str, top_k: int = 5, memory_type: str | None = None) -> list[dict]:
-        all_items = list(self.working) + self.long_term
+        seen_ids: set[str] = set()
+        all_items: list[MemoryItem] = []
+        for item in list(self.working) + self.long_term:
+            if item.id not in seen_ids:
+                seen_ids.add(item.id)
+                all_items.append(item)
         if memory_type: all_items = [m for m in all_items if m.memory_type == memory_type]
         q_words = set(query.lower().split())
         scored  = [(len(q_words & set(m.content.lower().split())) / max(len(q_words),1) * 0.6 + m.importance * 0.4, m)
