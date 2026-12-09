@@ -4,7 +4,6 @@
  */
 
 const N8N_BASE_URL = process.env.N8N_WEBHOOK_URL || "http://localhost:5678/webhook";
-const N8N_API_URL = process.env.N8N_API_URL || "http://localhost:5678/api/v1";
 
 function getN8nHealthUrl(): string {
   if (process.env.N8N_HEALTH_URL) return process.env.N8N_HEALTH_URL;

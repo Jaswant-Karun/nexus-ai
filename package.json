@@ -9,9 +9,11 @@
     "ai:dev": "cd backend/ai-service && python -m uvicorn main:app --host 0.0.0.0 --port 8001 --reload",
     "ai:start": "cd backend/ai-service && python -m uvicorn main:app --host 0.0.0.0 --port 8001",
     "lint": "turbo run lint",
-    "test": "pnpm test:python",
+    "test": "pnpm test:ts && pnpm test:python",
+    "test:ts": "node --import ./apps/web/node_modules/tsx/dist/loader.mjs --test tests/unit/*.test.ts",
     "test:chatbot": "tsx scripts/test-chatbot.ts",
     "test:python": "python -m unittest discover -s tests/api -p \"test_*.py\"",
+    "db:validate": "pnpm --filter @nexus-ai/web db:validate",
     "typecheck": "pnpm --filter @nexus-ai/web typecheck && pnpm --filter @nexus-ai/admin typecheck"
   },
   "devDependencies": {

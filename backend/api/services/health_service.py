@@ -3,13 +3,12 @@ from __future__ import annotations
 import os
 import time
 from datetime import datetime, timezone
+from urllib import request as urllib_request
 
 from schemas.health import HealthDependency, HealthResponse
 
 
-def _ms() -> int:
-    """Return a fake-but-realistic latency for each dependency."""
-    return int(time.time() * 1000) % 30 + 5
+_LOCAL_OPENER = urllib_request.build_opener(urllib_request.ProxyHandler({}))
 
 
 def _check_providers() -> dict[str, bool]:
@@ -27,25 +26,37 @@ def _check_providers() -> dict[str, bool]:
     }
 
 
+def _check_postgres() -> HealthDependency:
+    db_url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "postgresql://postgres:postgres@localhost:5432/nexus_ai"
+    start = time.monotonic()
+
+    try:
+        import psycopg  # type: ignore[import-untyped]
+        with psycopg.connect(db_url, connect_timeout=3) as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
+        return HealthDependency(name="postgres", status="ready", latency_ms=int((time.monotonic() - start) * 1000))
+    except ImportError:
+        pass
+    except Exception:
+        return HealthDependency(name="postgres", status="degraded", latency_ms=0)
+
+    try:
+        import psycopg2  # type: ignore[import-untyped]
+        conn = psycopg2.connect(db_url, connect_timeout=3)
+        conn.close()
+        return HealthDependency(name="postgres", status="ready", latency_ms=int((time.monotonic() - start) * 1000))
+    except Exception:
+        return HealthDependency(name="postgres", status="degraded", latency_ms=0)
+
+
 def _check_dependencies() -> list[HealthDependency]:
     """
     Attempt real connectivity checks.
     Falls back to a 'degraded' status if a service is unreachable so the
     API itself never crashes on startup.
     """
-    deps: list[HealthDependency] = []
-
-    # ── PostgreSQL ────────────────────────────────────────────────────────────
-    try:
-        import psycopg2  # type: ignore[import-untyped]
-        db_url = os.getenv("DATABASE_URL", "")
-        start  = time.monotonic()
-        conn   = psycopg2.connect(db_url, connect_timeout=3)
-        conn.close()
-        latency = int((time.monotonic() - start) * 1000)
-        deps.append(HealthDependency(name="postgres", status="ready", latency_ms=latency))
-    except Exception:
-        deps.append(HealthDependency(name="postgres", status="degraded", latency_ms=0))
+    deps: list[HealthDependency] = [_check_postgres()]
 
     # ── Redis ─────────────────────────────────────────────────────────────────
     try:
@@ -61,14 +72,27 @@ def _check_dependencies() -> list[HealthDependency]:
 
     # ── Vector store (Qdrant) ─────────────────────────────────────────────────
     try:
-        import urllib.request
-        qdrant_url = os.getenv("QDRANT_URL", "http://localhost:6333")
+        qdrant_url = os.getenv("QDRANT_URL", "http://localhost:6333").rstrip("/")
         start      = time.monotonic()
-        urllib.request.urlopen(f"{qdrant_url}/readyz", timeout=2)
+        req        = urllib_request.Request(f"{qdrant_url}/readyz")
+        opener     = _LOCAL_OPENER if ("localhost" in qdrant_url or "127.0.0.1" in qdrant_url) else urllib_request.build_opener()
+        with opener.open(req, timeout=2) as resp:
+            ok = 200 <= resp.status < 300
         latency = int((time.monotonic() - start) * 1000)
-        deps.append(HealthDependency(name="vector-store", status="ready", latency_ms=latency))
+        deps.append(HealthDependency(name="vector-store", status="ready" if ok else "degraded", latency_ms=latency))
     except Exception:
         deps.append(HealthDependency(name="vector-store", status="degraded", latency_ms=0))
+
+    # ── Local Ollama (optional) ───────────────────────────────────────────────
+    try:
+        ollama_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+        start      = time.monotonic()
+        req        = urllib_request.Request(f"{ollama_url}/api/tags")
+        with _LOCAL_OPENER.open(req, timeout=2) as resp:
+            ok = 200 <= resp.status < 300
+        deps.append(HealthDependency(name="ollama", status="ready" if ok else "degraded", latency_ms=int((time.monotonic() - start) * 1000)))
+    except Exception:
+        deps.append(HealthDependency(name="ollama", status="degraded", latency_ms=0))
 
     return deps
 

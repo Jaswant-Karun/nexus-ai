@@ -165,22 +165,24 @@ class _ApiSettingsScreenState extends State<ApiSettingsScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    ActionChip(
-                      avatar: const Icon(Icons.public_rounded, size: 14, color: _blue),
-                      label: const Text('Any Network • Global Cloud', style: TextStyle(fontWeight: FontWeight.bold)),
-                      backgroundColor: _blue.withValues(alpha: 0.1),
-                      side: const BorderSide(color: _blue),
-                      onPressed: () {
-                        setState(() => _hostController.text = ApiConfig.defaultPublicHost);
-                      },
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.wifi_rounded, size: 14),
-                      label: Text('Local Wi-Fi (${ApiConfig.defaultLanIp})'),
-                      onPressed: () {
-                        setState(() => _hostController.text = ApiConfig.defaultLanIp);
-                      },
-                    ),
+                    if (ApiConfig.defaultPublicHost.isNotEmpty)
+                      ActionChip(
+                        avatar: const Icon(Icons.public_rounded, size: 14, color: _blue),
+                        label: const Text('Public Host', style: TextStyle(fontWeight: FontWeight.bold)),
+                        backgroundColor: _blue.withValues(alpha: 0.1),
+                        side: const BorderSide(color: _blue),
+                        onPressed: () {
+                          setState(() => _hostController.text = ApiConfig.defaultPublicHost);
+                        },
+                      ),
+                    if (ApiConfig.defaultLanIp.isNotEmpty)
+                      ActionChip(
+                        avatar: const Icon(Icons.wifi_rounded, size: 14),
+                        label: Text('Local Wi-Fi (${ApiConfig.defaultLanIp})'),
+                        onPressed: () {
+                          setState(() => _hostController.text = ApiConfig.defaultLanIp);
+                        },
+                      ),
                     ActionChip(
                       avatar: const Icon(Icons.phone_android_rounded, size: 14),
                       label: const Text('Emulator (10.0.2.2)'),

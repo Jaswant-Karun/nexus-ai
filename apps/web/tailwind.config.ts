@@ -5,7 +5,8 @@ const config: Config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "../../packages/ui/**/*.{js,ts,jsx,tsx,mdx}",
+    "../../packages/ui/index.ts",
+    "../../packages/ui/{buttons,cards,charts,chatbot,common,forms,icons,markdown,modals,navbar,sidebar,tables,workflow-builder}/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {

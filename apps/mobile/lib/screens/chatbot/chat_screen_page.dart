@@ -390,16 +390,17 @@ Ask anything or tap a prompt suggestion below to begin!''',
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _presetChip(
-                        label: 'Wi-Fi LAN (${ApiConfig.defaultLanIp})',
-                        onTap: () {
-                          setModalState(() {
-                            hostController.text = ApiConfig.defaultLanIp;
-                            testResult = null;
-                          });
-                        },
-                        isSelected: hostController.text.trim() == ApiConfig.defaultLanIp,
-                      ),
+                      if (ApiConfig.defaultLanIp.isNotEmpty)
+                        _presetChip(
+                          label: 'Wi-Fi LAN (${ApiConfig.defaultLanIp})',
+                          onTap: () {
+                            setModalState(() {
+                              hostController.text = ApiConfig.defaultLanIp;
+                              testResult = null;
+                            });
+                          },
+                          isSelected: hostController.text.trim() == ApiConfig.defaultLanIp,
+                        ),
                       _presetChip(
                         label: 'USB Cable (localhost)',
                         onTap: () {

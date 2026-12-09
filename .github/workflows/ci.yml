@@ -37,8 +37,11 @@ jobs:
           "pydantic>=2.8,<3.0"
           "uvicorn[standard]>=0.30,<1.0"
 
-      - name: Run Python tests
-        run: pnpm test:python
+      - name: Validate Prisma schema
+        run: pnpm db:validate
+
+      - name: Run TypeScript & Python tests
+        run: pnpm test
 
       - name: Typecheck workspace applications
         run: pnpm typecheck

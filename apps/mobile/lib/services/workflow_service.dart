@@ -100,8 +100,7 @@ class WorkflowService {
               uri,
               headers: {'Content-Type': 'application/json'},
               body: jsonEncode({
-                'task': goal ?? 'Orchestrate pipeline: $workflowName',
-                'domain': 'software',
+                'problem': goal ?? 'Orchestrate pipeline: $workflowName',
               }),
             )
             .timeout(const Duration(seconds: 20));
@@ -109,10 +108,12 @@ class WorkflowService {
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body);
           final duration = DateTime.now().difference(startTime).inMilliseconds;
+          final exec = data['execution'];
+          final summary = exec is Map ? exec['final_output'] : null;
           return WorkflowExecutionResult(
             success: true,
             workflow: workflowName,
-            output: data['synthesis'] ?? jsonEncode(data),
+            output: summary?.toString() ?? jsonEncode(data),
             engine: 'fastapi-backend',
             durationMs: duration,
             executedAt: DateTime.now().toIso8601String(),

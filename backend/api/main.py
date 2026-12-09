@@ -25,8 +25,9 @@ for _candidate in [
                             os.environ[_k.strip()] = _v.strip()
         break
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from routers.health import router as health_router
 from routers.orchestration import router as orchestration_router
@@ -48,6 +49,14 @@ app.add_middleware(
 	allow_methods=["*"],
 	allow_headers=["*"],
 )
+
+
+@app.exception_handler(Exception)
+async def global_error_handler(_request: Request, exc: Exception) -> JSONResponse:
+	return JSONResponse(
+		status_code=500,
+		content={"success": False, "error": "Internal server error", "detail": str(exc)},
+	)
 
 app.include_router(health_router, prefix="/v1")
 app.include_router(orchestration_router, prefix="/v1")

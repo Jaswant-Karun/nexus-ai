@@ -38,26 +38,7 @@ class TokenService {
   TokenService._();
   static final TokenService instance = TokenService._();
 
-  final List<ApiToken> _localCache = [
-    const ApiToken(
-      id: 'tok_prod_01',
-      name: 'Production Mobile Client',
-      prefix: 'nx_live_99fa****************',
-      secret: 'nx_live_99fa84c20e11894b9aa102848c',
-      scope: 'Full Access (Read/Write)',
-      created: 'Today, 10:24 AM',
-      lastUsed: '4 mins ago',
-    ),
-    const ApiToken(
-      id: 'tok_stage_02',
-      name: 'Agent Automation Runner',
-      prefix: 'nx_test_41ca****************',
-      secret: 'nx_test_41ca27b878201a09d37449a11',
-      scope: 'Agent Dispatch Only',
-      created: 'Yesterday, 3:15 PM',
-      lastUsed: '1 hour ago',
-    ),
-  ];
+  final List<ApiToken> _localCache = [];
 
   Future<List<ApiToken>> getTokens() async {
     try {

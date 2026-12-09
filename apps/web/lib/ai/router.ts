@@ -17,7 +17,7 @@
  *   "Analyze this 100-page doc"  → longcontext → Gemini Pro / Claude
  */
 
-import type { ChatMessage, ModelDef, RouteDecision, TaskCategory } from "./types";
+import type { ChatMessage, RouteDecision, TaskCategory } from "./types";
 import { getAvailableModels, getModel } from "./config";
 
 // ─── Category → preferred model chain ─────────────────────────────────────────

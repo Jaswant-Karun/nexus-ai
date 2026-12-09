@@ -144,11 +144,30 @@ async def root() -> dict:
 
 @app.get("/health", tags=["Health"])
 async def health() -> dict:
-    """Service health check — verifies config and provider availability."""
+    """Service health check — verifies config, provider availability, Qdrant, and Ollama."""
+    import urllib.request
+
+    local_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def _probe(url: str) -> str:
+        try:
+            req = urllib.request.Request(url)
+            opener = local_opener if ("localhost" in url or "127.0.0.1" in url) else urllib.request.build_opener()
+            with opener.open(req, timeout=2) as resp:
+                return "ready" if 200 <= resp.status < 300 else "degraded"
+        except Exception:
+            return "degraded"
+
+    qdrant_status = _probe(f"{settings.qdrant_url.rstrip('/')}/readyz")
+    ollama_base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+    ollama_status = _probe(f"{ollama_base}/api/tags")
+
     checks = {
         "openai":    bool(settings.openai_api_key),
         "anthropic": bool(settings.anthropic_api_key),
         "google":    bool(settings.google_ai_api_key),
+        "deepseek":  bool(os.getenv("DEEPSEEK_API_KEY", "").strip()),
+        "xai":       bool(os.getenv("XAI_API_KEY", "").strip()),
         "qdrant_url": settings.qdrant_url,
     }
     return {
@@ -156,6 +175,10 @@ async def health() -> dict:
         "service":   settings.app_name,
         "version":   settings.app_version,
         "providers": checks,
+        "dependencies": {
+            "qdrant": qdrant_status,
+            "ollama": ollama_status,
+        },
         "modules": [
             "agents", "embeddings", "vector_search", "planner",
             "reasoning", "summarizer", "explainability",

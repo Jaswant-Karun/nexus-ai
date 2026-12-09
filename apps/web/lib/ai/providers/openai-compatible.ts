@@ -10,13 +10,10 @@
  */
 
 import type {
-  ChatMessage,
   ChatRequest,
   ChatResponse,
-  ProviderId,
   StreamChunk,
   TokenUsage,
-  ToolCall,
   ToolDefinition,
 } from "../types";
 import { ProviderError, wrapFetchError } from "../errors";

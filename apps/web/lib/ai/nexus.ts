@@ -123,7 +123,7 @@ export async function chat(req: ChatRequest): Promise<ChatResponse> {
     );
   }
 
-  const { chain, category, reason } = resolveChain(req.model, req.messages);
+  const { chain, category } = resolveChain(req.model, req.messages);
 
   let lastError: Error | null = null;
 
@@ -225,7 +225,7 @@ export async function* streamChat(
     return;
   }
 
-  const { chain, category, reason } = resolveChain(req.model, req.messages);
+  const { chain, category } = resolveChain(req.model, req.messages);
   let hasStreamed = false;
   let lastError: Error | null = null;
 
