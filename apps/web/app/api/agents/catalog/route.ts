@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/agents/catalog
- * Returns the live Python specialist agent catalog directly from the FastAPI AI Service.
+ * Returns the live Python specialist agent registry with capabilities, policies, and metrics.
  */
 export async function GET(req: NextRequest) {
   const requestId = resolveRequestId(req);
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
   return proxyToUpstream({
     service: "ai-service",
-    path: "/api/v1/agents/list",
+    path: "/api/v1/agents/registry",
     req,
     user: auth.user,
     method: "GET",

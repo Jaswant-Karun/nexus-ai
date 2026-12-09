@@ -1,365 +1,302 @@
 """
-Router — Agent orchestration endpoints.
-Wires the FastAPI service to the real Python agents in /agents/.
-Each agent uses Gemini 2.5 Flash (primary) with OpenAI/Anthropic fallback.
+Router — Agent Registry, Execution & Telemetry endpoints.
+Wires FastAPI cleanly to the canonical 13 specialized NEXUS AI agents in /agents/.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import sys
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/agents", tags=["Agents"])
 
-# ── Resolve the agents/ directory ────────────────────────────────────────────
-# backend/ai-service/routers/ → up 3 levels → project root → agents/
-_PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
-_AGENTS_DIR   = _PROJECT_ROOT / "agents"
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+_AGENTS_DIR = _PROJECT_ROOT / "agents"
+if str(_AGENTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_AGENTS_DIR))
 
-sys.path.insert(0, str(_AGENTS_DIR))   # so `from shared.llm_client import ...` works
-
-
-# Module-level singleton so memory agent retains stored items across requests
-_memory_agent = None
-
-
-def _get_memory_agent(mod):
-    global _memory_agent
-    if _memory_agent is None:
-        _memory_agent = mod.MemoryAgent()
-    return _memory_agent
+from shared.contracts import AgentConfigPatch, AgentInput  # noqa: E402
+from shared.llm_client import provider_info  # noqa: E402
+from shared.registry import (  # noqa: E402
+    execute_registered_agent,
+    get_registered_agent,
+    get_recent_executions,
+    list_registered_agents,
+    update_agent_config,
+)
+from shared.store import get_agent_metrics  # noqa: E402
 
 
-def _load_agent(agent_name: str):
-    """Dynamically load an agent module from agents/<agent_name>/agent.py"""
-    agent_path = _AGENTS_DIR / agent_name / "agent.py"
-    if not agent_path.exists():
-        raise ImportError(f"Agent not found: {agent_path}")
-    module_name = agent_name.replace("-", "_")
-    spec   = importlib.util.spec_from_file_location(module_name, str(agent_path))
-    module = importlib.util.module_from_spec(spec)           # type: ignore[arg-type]
-    spec.loader.exec_module(module)                           # type: ignore[union-attr]
-    return module
-
-
-# ── Schemas ───────────────────────────────────────────────────────────────────
 class AgentRunRequest(BaseModel):
-    agent_type:   str   = Field(default="analytics", min_length=1, max_length=64)
-    task:         str   = Field(min_length=3, max_length=10000)
-    context:      str   = Field(default="", max_length=12000)
-    documents:    list[str]      = Field(default_factory=list)
-    data:         dict[str, Any] = Field(default_factory=dict)
-    model:        str   = "gpt-4o"        # mapped to active provider internally
-    temperature:  float = Field(default=0.4, ge=0.0, le=2.0)
-    strategy:     str   = "chain_of_thought"
-    top_k:        int   = Field(default=5, ge=1, le=50)
-    max_steps:    int   = Field(default=8, ge=1, le=20)
+    agent_type: str = Field(default="analytics", min_length=1, max_length=64)
+    task: str = Field(min_length=1, max_length=25_000)
+    context: str = Field(default="", max_length=25_000)
+    documents: list[str] = Field(default_factory=list)
+    data: dict[str, Any] = Field(default_factory=dict)
+    model: str = "auto"
+    temperature: float | None = Field(default=None, ge=0.0, le=2.0)
+    strategy: str = "chain_of_thought"
+    top_k: int = Field(default=5, ge=1, le=50)
+    max_steps: int = Field(default=8, ge=1, le=25)
+    timeout_seconds: float | None = Field(default=None, ge=0.5, le=300.0)
+    max_retries: int | None = Field(default=None, ge=0, le=5)
 
 
 class AgentRunResponse(BaseModel):
-    agent:        str
-    agent_type:   str
-    task:         str
-    answer:       str
-    extra:        dict[str, Any] = Field(default_factory=dict)
-    tokens_used:  int
-    model_used:   str
-    success:      bool
+    execution_id: str
+    agent: str
+    agent_type: str
+    version: str = "2.0.0"
+    task: str
+    status: str
+    answer: str
+    extra: dict[str, Any] = Field(default_factory=dict)
+    data: dict[str, Any] = Field(default_factory=dict)
+    tokens_used: int = 0
+    cost_usd: float = 0.0
+    duration_ms: float = 0.0
+    retries: int = 0
+    fallback_used: bool = False
+    model_used: str = ""
+    provider_used: str = ""
+    success: bool
+    error: str | None = None
+    logs: list[dict[str, Any]] = Field(default_factory=list)
+    timestamp: str
 
 
-# ── Agent type → folder name mapping ─────────────────────────────────────────
-_AGENT_MAP: dict[str, str] = {
-    "analytics":      "analytics-agent",
-    "code":           "code-agent",
-    "critic":         "critic-agent",
-    "knowledge":      "knowledge-agent",
-    "memory":         "memory-agent",
-    "planner":        "planner-agent",
-    "reasoning":      "reasoning-agent",
-    "recommendation": "recommendation-agent",
-    "report":         "report-agent",
-    "research":       "research-agent",
-    "search":         "search-agent",
-    "summarizer":     "summarizer-agent",
-    "validator":      "validator-agent",
-}
+def _safe_provider_info() -> dict[str, Any]:
+    try:
+        return provider_info()
+    except Exception:
+        return {"active_provider": "none", "active_model": "unconfigured"}
 
 
-# ── Endpoint ──────────────────────────────────────────────────────────────────
-@router.post("/run", response_model=AgentRunResponse,
-             summary="Run a NEXUS AI agent by type")
-def run_agent(req: AgentRunRequest) -> AgentRunResponse:
-    """
-    Run any of the 13 NEXUS AI agents.
+def _parse_permissions(raw: str | None, role: str | None) -> list[str]:
+    if raw and raw.strip():
+        return [p.strip() for p in raw.split(",") if p.strip()]
+    normalized = (role or "").strip().upper()
+    if normalized in ("VIEWER", "GUEST"):
+        return ["agent:read"]
+    return []
 
-    Agent types:
-    - **analytics**      — data insights, KPI analysis, SQL generation
-    - **code**           — code generation, review, debug, refactor
-    - **critic**         — quality scoring (accuracy/clarity/safety 1-10)
-    - **knowledge**      — RAG Q&A with citations from documents
-    - **memory**         — store/recall short & long-term memories
-    - **planner**        — decompose goals into ordered subtasks
-    - **reasoning**      — Chain-of-Thought, ReAct, Self-Consistency
-    - **recommendation** — semantic embedding-based item ranking
-    - **report**         — structured business report generation
-    - **research**       — deep research synthesis with follow-ups
-    - **search**         — hybrid BM25 + semantic document search
-    - **summarizer**     — stuff / map-reduce / refine summarisation
-    - **validator**      — factual validation, JSON schema, safety check
 
-    All agents use **Gemini 2.5 Flash** (primary) with automatic
-    fallback to Anthropic / OpenAI when credits are available.
-    """
-    agent_folder = _AGENT_MAP.get(req.agent_type)
-    if not agent_folder:
+@router.post("/run", response_model=AgentRunResponse, summary="Execute any registered NEXUS AI agent")
+def run_agent(
+    req: AgentRunRequest,
+    x_user_id: str | None = Header(default=None, alias="x-user-id"),
+    x_org_id: str | None = Header(default=None, alias="x-org-id"),
+    x_user_role: str | None = Header(default=None, alias="x-user-role"),
+    x_user_permissions: str | None = Header(default=None, alias="x-user-permissions"),
+) -> AgentRunResponse:
+    agent_type = req.agent_type.strip().lower()
+    if not get_registered_agent(agent_type):
+        all_types = [a["type"] for a in list_registered_agents(include_metrics=False)]
         raise HTTPException(
             status_code=400,
-            detail=f"Unknown agent type '{req.agent_type}'. "
-                   f"Valid: {sorted(_AGENT_MAP.keys())}"
+            detail=f"Unknown agent type '{req.agent_type}'. Valid: {sorted(all_types)}",
         )
 
-    try:
-        mod = _load_agent(agent_folder)
-    except ImportError as exc:
-        raise HTTPException(status_code=500,
-                            detail=f"Failed to load agent: {exc}") from exc
-
-    try:
-        # ── Call the appropriate agent method based on type ──────────────────
-        if req.agent_type == "analytics":
-            result = mod.run(req.task, req.data or None)
-
-        elif req.agent_type == "code":
-            lang = req.data.get("language", "python")
-            result = mod.run(req.task, str(lang))
-
-        elif req.agent_type == "critic":
-            result = mod.run(req.task, req.context)
-
-        elif req.agent_type == "knowledge":
-            docs = req.documents or (list(req.data.values()) if req.data else [])
-            result = mod.run(req.task, docs)
-
-        elif req.agent_type == "memory":
-            # Memory agent: store if context given, else recall
-            ma = _get_memory_agent(mod)
-            if req.context:
-                mem_id = ma.store(req.context, importance=0.7)
-                result = {"answer": f"Stored memory: '{req.context}' (id: {mem_id})",
-                          "tokens_used": 0}
-            else:
-                recalled = ma.recall(req.task, top_k=5)
-                answer   = "\n".join(f"- [{r['type']}] {r['content']}" for r in recalled) or "No memories found."
-                result   = {"answer": answer, "memories": recalled, "tokens_used": 0}
-
-        elif req.agent_type == "planner":
-            result = mod.run(req.task, req.context, max_steps=req.max_steps)
-
-        elif req.agent_type == "reasoning":
-            ctx    = [req.context] if req.context else None
-            result = mod.run(req.task, strategy=req.strategy, context=ctx)
-
-        elif req.agent_type == "recommendation":
-            items = req.documents or list(req.data.keys())
-            result = mod.run(req.task, items, top_k=req.top_k)
-
-        elif req.agent_type == "report":
-            result = mod.run(req.task, req.data or req.context)
-
-        elif req.agent_type == "research":
-            srcs = [{"content": d, "title": f"Source {i+1}"}
-                    for i, d in enumerate(req.documents)] if req.documents else None
-            result = mod.run(req.task, srcs, depth=req.data.get("depth", "standard"))
-
-        elif req.agent_type == "search":
-            docs = req.documents or []
-            result = mod.run(req.task, docs, top_k=req.top_k)
-
-        elif req.agent_type == "summarizer":
-            result = mod.run(req.task, max_words=int(req.data.get("max_words", 200)))
-
-        elif req.agent_type == "validator":
-            result = mod.run(req.task, req.context)
-
-        else:
-            raise HTTPException(status_code=400, detail=f"No handler for '{req.agent_type}'")
-
-    except HTTPException:
-        raise
-    except Exception as exc:
-        msg = str(exc)
-        lowered = msg.lower()
-        if any(tok in lowered for tok in ("api key", "no ai provider", "unavailable", "connection", "timeout", "ollama")):
-            raise HTTPException(status_code=503, detail=f"AI provider unavailable: {msg}") from exc
-        raise HTTPException(status_code=500, detail=msg) from exc
-
-    # ── Normalise response ────────────────────────────────────────────────────
-    answer = ""
-    for key in ("answer", "summary", "research", "review", "code",
-                "comparison", "feedback", "content"):
-        val = result.get(key, "")
-        if val:
-            answer = str(val)
-            break
-
-    # For planner — show subtasks as readable text
-    if req.agent_type == "planner" and not answer:
-        subtasks = result.get("subtasks", [])
-        if subtasks:
-            lines = [f"{i+1}. [{t.get('agent_role','?').upper()}] {t.get('title','')} — {t.get('description','')}"
-                     for i, t in enumerate(subtasks)]
-            answer = "Execution Plan:\n" + "\n".join(lines)
-
-    # For recommendations — format as readable list
-    if req.agent_type == "recommendation":
-        recs = result.get("recommendations", [])
-        if recs:
-            answer = "\n".join(f"{r['rank']}. {r['text']} (score: {r['score']:.3f})" for r in recs)
-
-    # Determine which model was actually used
-    from shared.llm_client import provider_info
-    pinfo      = provider_info()
-    model_used = pinfo["active_model"]
-
-    return AgentRunResponse(
-        agent=agent_folder,
-        agent_type=req.agent_type,
+    caller_perms = _parse_permissions(x_user_permissions, x_user_role)
+    agent_input = AgentInput(
         task=req.task,
-        answer=answer,
-        extra={k: v for k, v in result.items()
-               if k not in ("answer","summary","research","review","code","comparison","feedback","content")},
-        tokens_used=result.get("tokens_used", 0),
-        model_used=model_used,
-        success=bool(answer),
+        context=req.context,
+        documents=req.documents,
+        data=req.data,
+        model=req.model or "auto",
+        temperature=req.temperature,
+        strategy=req.strategy,
+        top_k=req.top_k,
+        max_steps=req.max_steps,
+        timeout_seconds=req.timeout_seconds,
+        max_retries=req.max_retries,
+        caller_permissions=caller_perms,
+        raise_on_error=False,
+    )
+
+    res = execute_registered_agent(
+        agent_type,
+        agent_input,
+        user_id=x_user_id,
+        org_id=x_org_id,
+        persist=True,
+    )
+
+    if res.status == "forbidden":
+        raise HTTPException(status_code=403, detail=res.error or "Permission denied")
+    if res.status == "disabled":
+        raise HTTPException(status_code=409, detail=res.error or "Agent is currently disabled")
+    if res.status == "timeout":
+        raise HTTPException(status_code=504, detail=res.error or "Agent execution timed out")
+    if not res.success:
+        err = res.error or "Agent execution failed"
+        lowered = err.lower()
+        if any(
+            tok in lowered
+            for tok in (
+                "api key",
+                "no ai provider",
+                "not configured",
+                "missing_credentials",
+                "unavailable",
+                "connection",
+                "ollama",
+                "rate limit",
+            )
+        ):
+            raise HTTPException(status_code=503, detail=f"AI provider unavailable: {err}")
+        raise HTTPException(status_code=500, detail=err)
+
+    extra = {
+        k: v
+        for k, v in res.data.items()
+        if k not in ("answer", "summary", "research", "review", "code", "comparison", "feedback", "content")
+    }
+    return AgentRunResponse(
+        execution_id=res.execution_id,
+        agent=res.agent,
+        agent_type=res.agent_type,
+        version=res.version,
+        task=res.task,
+        status=res.status,
+        answer=res.answer,
+        extra=extra,
+        data=res.data,
+        tokens_used=res.tokens_used,
+        cost_usd=res.cost_usd,
+        duration_ms=res.duration_ms,
+        retries=res.retries,
+        fallback_used=res.fallback_used,
+        model_used=res.model_used,
+        provider_used=res.provider_used,
+        success=res.success,
+        error=res.error,
+        logs=[entry.model_dump() for entry in res.logs],
+        timestamp=res.timestamp,
     )
 
 
-@router.get("/list", summary="List all available agents with descriptions")
-def list_agents() -> dict:
-    try:
-        from shared.llm_client import provider_info
-        pinfo = provider_info()
-    except Exception:
-        pinfo = {"active_provider": "none", "active_model": "unconfigured"}
+@router.get("/registry", summary="Canonical metadata, capabilities, policies, and metrics for all agents")
+def get_registry() -> dict[str, Any]:
+    pinfo = _safe_provider_info()
+    agents = list_registered_agents(include_metrics=True)
+    summary = get_agent_metrics()
     return {
-        "active_provider": pinfo["active_provider"],
-        "active_model":    pinfo["active_model"],
-        "total":           13,
-        "agents": [
-            {
-                "type":        "analytics",
-                "name":        "Data Analyst Agent",
-                "description": "Analyses data, generates statistical insights, detects anomalies, writes SQL queries",
-                "icon":        "📊",
-                "use_in":      ["/chat", "/analytics"],
-                "example_task": "What are the top 3 insights from: Revenue +28%, Churn 5%, NPS 72?",
-            },
-            {
-                "type":        "code",
-                "name":        "Code Assistant Agent",
-                "description": "Generates, reviews, debugs, and refactors code in Python, TypeScript, SQL, Go",
-                "icon":        "💻",
-                "use_in":      ["/chat"],
-                "example_task": "Write a Python function to parse JSON and handle errors gracefully",
-            },
-            {
-                "type":        "critic",
-                "name":        "Code Reviewer Agent",
-                "description": "Scores content 1-10 on accuracy, completeness, clarity, safety, actionability",
-                "icon":        "🔎",
-                "use_in":      ["/chat"],
-                "example_task": "Review this API design and rate it",
-            },
-            {
-                "type":        "knowledge",
-                "name":        "Knowledge Agent",
-                "description": "Answers questions grounded strictly in provided documents with inline citations",
-                "icon":        "📚",
-                "use_in":      ["/workspace", "/chat"],
-                "example_task": "What does this document say about authentication?",
-            },
-            {
-                "type":        "memory",
-                "name":        "Memory Agent",
-                "description": "Stores and recalls short-term and long-term memories for multi-turn sessions",
-                "icon":        "🧠",
-                "use_in":      ["/chat"],
-                "example_task": "Remember that the user prefers Python over TypeScript",
-            },
-            {
-                "type":        "planner",
-                "name":        "Task Planner Agent",
-                "description": "Decomposes complex goals into ordered subtasks with dependencies and agent roles",
-                "icon":        "📋",
-                "use_in":      ["/workflow", "/chat"],
-                "example_task": "Plan how to build a customer support chatbot with RAG",
-            },
-            {
-                "type":        "reasoning",
-                "name":        "Reasoning Agent",
-                "description": "Applies Chain-of-Thought, ReAct, or Self-Consistency reasoning to answer questions",
-                "icon":        "🤔",
-                "use_in":      ["/chat", "/storage/ai"],
-                "example_task": "Should we use monolith or microservices for a startup?",
-            },
-            {
-                "type":        "recommendation",
-                "name":        "Recommendation Agent",
-                "description": "Ranks items by semantic similarity to a query using embedding-based scoring",
-                "icon":        "⭐",
-                "use_in":      ["/chat"],
-                "example_task": "Recommend the most relevant feature for an AI platform user",
-            },
-            {
-                "type":        "report",
-                "name":        "Report Generator Agent",
-                "description": "Creates structured business reports with Executive Summary, Analysis, and Recommendations",
-                "icon":        "📄",
-                "use_in":      ["/chat", "/analytics"],
-                "example_task": "Write a Q3 performance report from this data",
-            },
-            {
-                "type":        "research",
-                "name":        "Research Agent",
-                "description": "Deep research synthesis from multiple sources with follow-up questions and citations",
-                "icon":        "🔍",
-                "use_in":      ["/chat", "/workspace"],
-                "example_task": "Research the latest trends in LLM fine-tuning",
-            },
-            {
-                "type":        "search",
-                "name":        "Smart Search Agent",
-                "description": "Hybrid BM25 + semantic search over documents with synthesised answers",
-                "icon":        "🔎",
-                "use_in":      ["/storage/search", "/workspace"],
-                "example_task": "Find all mentions of RAG in these documents",
-            },
-            {
-                "type":        "summarizer",
-                "name":        "Summarizer Agent",
-                "description": "Summarises text using stuff, map-reduce, or refine strategies with keyword extraction",
-                "icon":        "✍️",
-                "use_in":      ["/workspace", "/storage/ai", "/chat"],
-                "example_task": "Summarise this 50-page document in 200 words",
-            },
-            {
-                "type":        "validator",
-                "name":        "Validator Agent",
-                "description": "Validates content for factual accuracy, hallucinations, safety, and schema compliance",
-                "icon":        "✅",
-                "use_in":      ["/chat"],
-                "example_task": "Check if this product description is accurate and safe",
-            },
-        ],
+        "active_provider": pinfo.get("active_provider", "none"),
+        "active_model": pinfo.get("active_model", "unconfigured"),
+        "total": len(agents),
+        "agents": agents,
+        "summary_metrics": summary,
     }
 
 
-@router.get("/roles", summary="Legacy — same as /list")
-def list_roles() -> dict:
-    return list_agents()
+@router.get("/list", summary="List all registered agents with metadata and live metrics")
+def list_agents() -> dict[str, Any]:
+    return get_registry()
+
+
+@router.get("/roles", summary="Legacy alias for /list")
+def list_roles() -> dict[str, Any]:
+    return get_registry()
+
+
+@router.get("/executions", summary="List persisted agent execution history")
+def list_agent_executions(
+    agent_type: str | None = Query(default=None),
+    status: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    x_org_id: str | None = Header(default=None, alias="x-org-id"),
+) -> dict[str, Any]:
+    executions = get_recent_executions(
+        agent_type=agent_type.strip().lower() if agent_type else None,
+        status=status.strip().lower() if status else None,
+        limit=limit,
+        org_id=x_org_id if os.getenv("ENFORCE_EXECUTION_ORG_FILTER") == "1" else None,
+    )
+    metrics = get_agent_metrics(agent_type.strip().lower() if agent_type else None)
+    return {
+        "total": len(executions),
+        "executions": executions,
+        "metrics": metrics,
+    }
+
+
+@router.get("/metrics", summary="Aggregated execution metrics across registered agents")
+def agent_metrics(agent_type: str | None = Query(default=None)) -> dict[str, Any]:
+    return get_agent_metrics(agent_type.strip().lower() if agent_type else None)
+
+
+@router.get("/logs", summary="Structured execution log stream across registered agents")
+def agent_logs(
+    agent_type: str | None = Query(default=None),
+    level: str | None = Query(default=None),
+    limit: int = Query(default=100, ge=1, le=300),
+) -> dict[str, Any]:
+    executions = get_recent_executions(
+        agent_type=agent_type.strip().lower() if agent_type else None,
+        limit=50,
+    )
+    flattened: list[dict[str, Any]] = []
+    target_level = level.strip().upper() if level else None
+    for ex in executions:
+        for entry in ex.get("logs", []):
+            if target_level and str(entry.get("level", "")).upper() != target_level:
+                continue
+            flattened.append(
+                {
+                    **entry,
+                    "execution_id": ex.get("execution_id"),
+                    "agent": ex.get("agent"),
+                    "status": ex.get("status"),
+                    "duration_ms": ex.get("duration_ms"),
+                    "model_used": ex.get("model_used"),
+                }
+            )
+    flattened.sort(key=lambda x: str(x.get("timestamp", "")), reverse=True)
+    return {"total": len(flattened[:limit]), "logs": flattened[:limit]}
+
+
+@router.get("/{agent_type}", summary="Inspect single registered agent spec, metrics, and recent runs")
+def get_agent_detail(agent_type: str) -> dict[str, Any]:
+    clean_type = agent_type.strip().lower()
+    spec = get_registered_agent(clean_type)
+    if not spec:
+        raise HTTPException(status_code=404, detail=f"Agent '{agent_type}' is not registered")
+    metrics = get_agent_metrics(clean_type)
+    by_agent = metrics.get("by_agent", [])
+    recent = get_recent_executions(agent_type=clean_type, limit=25)
+    return {
+        "agent": spec.model_dump(),
+        "metrics": by_agent[0] if by_agent else {
+            "agent_type": clean_type,
+            "total_runs": 0,
+            "success_runs": 0,
+            "failed_runs": 0,
+            "total_tokens": 0,
+            "total_cost_usd": 0.0,
+            "avg_duration_ms": 0.0,
+            "success_rate": 0.0,
+            "last_run_at": None,
+        },
+        "recent_executions": recent,
+    }
+
+
+@router.patch("/{agent_type}", summary="Update configuration overrides for a registered agent")
+def patch_agent_config(
+    agent_type: str,
+    patch: AgentConfigPatch,
+    x_user_role: str | None = Header(default=None, alias="x-user-role"),
+) -> dict[str, Any]:
+    if (x_user_role or "").strip().upper() in ("VIEWER", "GUEST"):
+        raise HTTPException(status_code=403, detail="Read-only role cannot modify agent configuration")
+    clean_type = agent_type.strip().lower()
+    updated = update_agent_config(clean_type, patch)
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Agent '{agent_type}' is not registered")
+    return {"agent": updated.model_dump()}

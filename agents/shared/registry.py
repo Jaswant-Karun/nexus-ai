@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -372,11 +373,18 @@ def _load_agent_module(folder: str):
     if not agent_path.exists():
         raise ImportError(f"Agent implementation missing at {agent_path}")
     module_name = f"nexus_specialist_{folder.replace('-', '_')}"
+    if module_name in sys.modules:
+        return sys.modules[module_name]
     spec = importlib.util.spec_from_file_location(module_name, str(agent_path))
     if spec is None or spec.loader is None:
         raise ImportError(f"Unable to build module spec for {agent_path}")
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    sys.modules[module_name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except Exception:
+        sys.modules.pop(module_name, None)
+        raise
     return mod
 
 

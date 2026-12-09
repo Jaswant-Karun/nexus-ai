@@ -201,15 +201,17 @@ async def lifespan(_app: FastAPI):
 # ── Pydantic Request & Response Models ────────────────────────────────────────
 class AgentRunPayload(BaseModel):
     agent_type: str = Field(min_length=1, max_length=64)
-    task: str = Field(min_length=3, max_length=10000)
-    context: str = Field(default="", max_length=12000)
+    task: str = Field(min_length=1, max_length=25000)
+    context: str = Field(default="", max_length=25000)
     documents: list[str] = Field(default_factory=list, max_length=25)
     data: dict[str, Any] = Field(default_factory=dict)
     model: str = Field(default="auto", min_length=1, max_length=100)
-    temperature: float = Field(default=0.4, ge=0.0, le=2.0)
+    temperature: float | None = Field(default=None, ge=0.0, le=2.0)
     strategy: str = Field(default="chain_of_thought", max_length=64)
     top_k: int = Field(default=5, ge=1, le=50)
-    max_steps: int = Field(default=8, ge=1, le=20)
+    max_steps: int = Field(default=8, ge=1, le=25)
+    timeout_seconds: float | None = Field(default=None, ge=0.5, le=300.0)
+    max_retries: int | None = Field(default=None, ge=0, le=5)
 
 
 class OrchestrationPayload(BaseModel):
@@ -794,7 +796,7 @@ async def run_agent(
         target_url=f"{settings.ai_service_url}/api/v1/agents/run",
         request=request,
         principal=principal,
-        json_body=payload.model_dump(),
+        json_body=payload.model_dump(exclude_none=True),
         timeout_s=settings.ai_timeout_s,
     )
     if upstream.status_code >= 400:
@@ -802,6 +804,128 @@ async def run_agent(
         detail = err_body.get("detail") or err_body.get("error") or upstream.text
         raise HTTPException(status_code=upstream.status_code, detail=str(detail))
 
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "ai-service"})
+
+
+@app.get("/api/v1/agents/registry", tags=["Agents"])
+async def agent_registry(
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    request_id = getattr(request.state, "request_id", "")
+    upstream = await _forward_with_retry(
+        service_name="ai-service",
+        target_url=f"{settings.ai_service_url}/api/v1/agents/registry",
+        request=request,
+        principal=principal,
+        timeout_s=settings.default_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "ai-service"})
+
+
+@app.get("/api/v1/agents/executions", tags=["Agents"])
+async def agent_executions(
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    request_id = getattr(request.state, "request_id", "")
+    qs = f"?{request.url.query}" if request.url.query else ""
+    upstream = await _forward_with_retry(
+        service_name="ai-service",
+        target_url=f"{settings.ai_service_url}/api/v1/agents/executions{qs}",
+        request=request,
+        principal=principal,
+        timeout_s=settings.default_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "ai-service"})
+
+
+@app.get("/api/v1/agents/metrics", tags=["Agents"])
+async def agent_metrics_endpoint(
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    request_id = getattr(request.state, "request_id", "")
+    qs = f"?{request.url.query}" if request.url.query else ""
+    upstream = await _forward_with_retry(
+        service_name="ai-service",
+        target_url=f"{settings.ai_service_url}/api/v1/agents/metrics{qs}",
+        request=request,
+        principal=principal,
+        timeout_s=settings.default_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "ai-service"})
+
+
+@app.get("/api/v1/agents/logs", tags=["Agents"])
+async def agent_logs_endpoint(
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    request_id = getattr(request.state, "request_id", "")
+    qs = f"?{request.url.query}" if request.url.query else ""
+    upstream = await _forward_with_retry(
+        service_name="ai-service",
+        target_url=f"{settings.ai_service_url}/api/v1/agents/logs{qs}",
+        request=request,
+        principal=principal,
+        timeout_s=settings.default_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "ai-service"})
+
+
+@app.get("/api/v1/agents/{agent_type}", tags=["Agents"])
+async def get_agent_detail_gateway(
+    agent_type: str,
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    request_id = getattr(request.state, "request_id", "")
+    upstream = await _forward_with_retry(
+        service_name="ai-service",
+        target_url=f"{settings.ai_service_url}/api/v1/agents/{agent_type}",
+        request=request,
+        principal=principal,
+        timeout_s=settings.default_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "ai-service"})
+
+
+@app.patch("/api/v1/agents/{agent_type}", tags=["Agents"])
+async def patch_agent_config_gateway(
+    agent_type: str,
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    request_id = getattr(request.state, "request_id", "")
+    require_roles(principal, {"ADMIN", "MEMBER", "SYSTEM"})
+    body = await request.json()
+    upstream = await _forward_with_retry(
+        service_name="ai-service",
+        target_url=f"{settings.ai_service_url}/api/v1/agents/{agent_type}",
+        request=request,
+        principal=principal,
+        json_body=body,
+        timeout_s=settings.default_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
     return _success_payload(request_id, upstream.json(), meta={"upstream": "ai-service"})
 
 
