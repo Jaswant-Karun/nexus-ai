@@ -134,8 +134,8 @@ class MultiModelProviderPythonTests(unittest.TestCase):
     def test_gemini_only_configuration_and_modules(self) -> None:
         def handler(request: httpx.Request) -> httpx.Response:
             url = str(request.url)
-            if ":embedContent" in url:
-                return httpx.Response(200, json={"embedding": {"values": [0.1, 0.2, 0.3, 0.4]}})
+            if ":batchEmbedContents" in url:
+                return httpx.Response(200, json={"embeddings": [{"values": [0.1, 0.2, 0.3, 0.4]}]})
             if ":streamGenerateContent" in url:
                 sse_body = (
                     'data: {"candidates":[{"content":{"parts":[{"text":"Hello "}]}}]}\n\n'
@@ -304,7 +304,7 @@ class MultiModelProviderPythonTests(unittest.TestCase):
             self.assertEqual(calls[-1], "openai")
 
             usage = self.get_usage_tracker().get_summary()
-            self.assertGreaterEqual(usage["total_calls"], 1)
+            self.assertGreaterEqual(usage["totals"]["requests"], 1)
 
     def test_timeout_without_fallback_returns_408(self) -> None:
         def handler(request: httpx.Request) -> httpx.Response:

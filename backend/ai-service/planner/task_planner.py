@@ -84,7 +84,7 @@ def create_plan(req: PlanRequest) -> PlanResponse:
         strategy=data.get("strategy", ""),
         subtasks=subtasks,
         execution_order=data.get("execution_order", [s.id for s in subtasks]),
-        total_estimated_tokens=total_tok,
+        estimated_total_tokens=total_tok,
         reasoning=data.get("reasoning", ""),
     )
     return PlanResponse(plan=plan, model=resp.model, tokens_used=resp.total_tokens)

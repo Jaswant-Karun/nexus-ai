@@ -16,12 +16,11 @@ type ServiceProviderHealth = {
   models?: string[];
 };
 
-type UsageModelStats = {
-  calls: number;
-  success_calls?: number;
-  error_calls?: number;
-  prompt_tokens?: number;
-  completion_tokens?: number;
+type UsageProviderStats = {
+  provider: string;
+  requests: number;
+  success_count: number;
+  failure_count: number;
   total_tokens: number;
   cost_usd: number;
   avg_latency_ms?: number;
@@ -32,10 +31,14 @@ type AiServiceHealthResponse = {
   priority: string[];
   providers: ServiceProviderHealth[];
   usage?: {
-    total_calls?: number;
-    total_tokens?: number;
-    total_cost_usd?: number;
-    by_model?: Record<string, UsageModelStats>;
+    totals?: {
+      requests?: number;
+      success_count?: number;
+      failure_count?: number;
+      total_tokens?: number;
+      cost_usd?: number;
+    };
+    by_provider?: UsageProviderStats[];
   };
 };
 
@@ -123,7 +126,7 @@ export default function AdminAiModelsPage() {
   const priority = aiHealth?.priority ?? webCatalog?.priority ?? [];
   const pythonProviders = aiHealth?.providers ?? [];
   const webProviders = webCatalog?.providers ?? [];
-  const usageEntries = Object.entries(aiHealth?.usage?.by_model ?? {});
+  const usageProviders = aiHealth?.usage?.by_provider ?? [];
 
   return (
     <main className="min-h-screen bg-[#090b12] p-4 text-slate-100 sm:p-6 lg:p-8">
@@ -203,10 +206,10 @@ export default function AdminAiModelsPage() {
               <div className="rounded-2xl border border-white/10 bg-[#111521] p-5">
                 <p className="text-xs text-slate-400">AI Service Token Spend</p>
                 <p className="mt-2 text-2xl font-bold text-white">
-                  ${(aiHealth?.usage?.total_cost_usd ?? 0).toFixed(4)}
+                  ${(aiHealth?.usage?.totals?.cost_usd ?? 0).toFixed(4)}
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
-                  {(aiHealth?.usage?.total_tokens ?? 0).toLocaleString()} tokens ({aiHealth?.usage?.total_calls ?? 0} calls)
+                  {(aiHealth?.usage?.totals?.total_tokens ?? 0).toLocaleString()} tokens ({aiHealth?.usage?.totals?.requests ?? 0} calls)
                 </p>
               </div>
             </section>
@@ -291,15 +294,15 @@ export default function AdminAiModelsPage() {
             )}
 
             {/* Usage Telemetry */}
-            {usageEntries.length > 0 && (
+            {usageProviders.length > 0 && (
               <section className="rounded-2xl border border-white/10 bg-[#111521] p-5">
-                <h2 className="mb-3 text-lg font-bold text-white">Per-Model Usage Telemetry</h2>
+                <h2 className="mb-3 text-lg font-bold text-white">Per-Provider Usage Telemetry</h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {usageEntries.map(([key, stats]) => (
-                    <div key={key} className="rounded-xl border border-white/10 bg-black/25 p-4 text-xs">
-                      <div className="font-semibold text-white">{key}</div>
+                  {usageProviders.map((stats) => (
+                    <div key={stats.provider} className="rounded-xl border border-white/10 bg-black/25 p-4 text-xs">
+                      <div className="font-semibold capitalize text-white">{stats.provider}</div>
                       <div className="mt-2 grid grid-cols-2 gap-1.5 text-slate-300">
-                        <div>Calls: {stats.calls}</div>
+                        <div>Calls: {stats.requests}</div>
                         <div>Tokens: {stats.total_tokens.toLocaleString()}</div>
                         <div>Cost: ${stats.cost_usd.toFixed(5)}</div>
                         <div>Avg: {stats.avg_latency_ms ?? 0} ms</div>

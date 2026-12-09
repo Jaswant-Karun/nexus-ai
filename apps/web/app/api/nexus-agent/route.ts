@@ -293,7 +293,7 @@ export async function POST(req: NextRequest) {
 
       let fullResponse = "";
       let modelUsed = registeredModel?.id ?? "Llama 3.2";
-      let providerUsed = registeredModel?.provider ?? "ollama";
+      let providerUsed: string = registeredModel?.provider ?? "ollama";
       let totalTokens = 0;
 
       try {
