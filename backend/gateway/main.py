@@ -201,7 +201,7 @@ async def lifespan(_app: FastAPI):
 # ── Pydantic Request & Response Models ────────────────────────────────────────
 class AgentRunPayload(BaseModel):
     agent_type: str = Field(min_length=1, max_length=64)
-    task: str = Field(min_length=1, max_length=25000)
+    task: str = Field(min_length=3, max_length=25000)
     context: str = Field(default="", max_length=25000)
     documents: list[str] = Field(default_factory=list, max_length=25)
     data: dict[str, Any] = Field(default_factory=dict)

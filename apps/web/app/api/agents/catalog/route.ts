@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
   return proxyToUpstream({
     service: "ai-service",
-    path: "/api/v1/agents/registry",
+    path: "/api/v1/agents/list",
     req,
     user: auth.user,
     method: "GET",
