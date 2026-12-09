@@ -1,20 +1,16 @@
-"""Agent behaviour simulation — multi-step environment simulation with GPT-4o."""
+"""Agent behaviour simulation — multi-step environment simulation via unified LLM gateway."""
 
 from __future__ import annotations
 
 import json
-import os
-import uuid
 
-from openai import OpenAI
-
+from providers.client import complete_json
 from schemas.simulation import (
-    SimulationEvent, SimulationRequest, SimulationResponse, WhatIfRequest,
+    SimulationEvent,
+    SimulationRequest,
+    SimulationResponse,
+    WhatIfRequest,
 )
-
-def _get_client() -> OpenAI:
-    from config import settings
-    return OpenAI(api_key=settings.openai_api_key or os.getenv("OPENAI_API_KEY", ""))
 
 _SYSTEM = """You are a simulation engine for NEXUS AI.
 Simulate a multi-agent scenario step by step.
@@ -42,39 +38,27 @@ def simulate(req: SimulationRequest) -> SimulationResponse:
         f"Simulate {req.num_steps} steps."
     )
 
-    try:
-        resp   = _get_client().chat.completions.create(
-            model=req.model,
-            messages=[
-                {"role": "system", "content": _SYSTEM},
-                {"role": "user",   "content": user_msg},
-            ],
-            temperature=0.3,
-            response_format={"type": "json_object"},
-        )
-        raw    = resp.choices[0].message.content or "{}"
-        tokens = resp.usage.total_tokens if resp.usage else 0
-    except Exception as exc:
-        err_str = str(exc)
-        if "insufficient_quota" in err_str or "credit_balance_exhausted" in err_str or "invalid_api_key" in err_str:
-            raw = json.dumps({
-                "events": [
-                    {"step": 1, "agent_id": "a1", "action": "Initialize simulation", "outcome": "Success", "state_delta": {"status": "started"}},
-                    {"step": 2, "agent_id": "a2", "action": "Process scenario steps", "outcome": "Success (Offline mode)", "state_delta": {"status": "completed"}}
-                ],
-                "final_state": {"status": "completed", "mode": "fallback"},
-                "analysis": f"Simulation of scenario '{req.scenario.name}' completed in fallback mode."
-            })
-            raise exc
-    data   = json.loads(raw)
+    data, resp = complete_json(
+        [
+            {"role": "system", "content": _SYSTEM},
+            {"role": "user", "content": user_msg},
+        ],
+        model=req.model or "auto",
+        temperature=0.3,
+        task_type="planning",
+    )
+    if not isinstance(data, dict):
+        data = {}
 
     events = [
         SimulationEvent(
-            step=e["step"], agent_id=e.get("agent_id", "unknown"),
-            action=e.get("action", ""), outcome=e.get("outcome", ""),
+            step=e.get("step", i + 1),
+            agent_id=e.get("agent_id", "unknown"),
+            action=e.get("action", ""),
+            outcome=e.get("outcome", ""),
             state_delta=e.get("state_delta", {}),
         )
-        for e in data.get("events", [])
+        for i, e in enumerate(data.get("events", []))
     ]
 
     return SimulationResponse(
@@ -82,8 +66,8 @@ def simulate(req: SimulationRequest) -> SimulationResponse:
         events=events,
         final_state=data.get("final_state", {}),
         analysis=data.get("analysis", ""),
-        tokens_used=tokens,
-        model=req.model,
+        tokens_used=resp.total_tokens,
+        model=resp.model,
     )
 
 
@@ -92,6 +76,9 @@ def what_if(req: WhatIfRequest) -> SimulationResponse:
     modified.initial_state.update(req.what_if_changes)
     modified.name = f"{req.base_scenario.name} [What-If]"
     sim_req = SimulationRequest(
-        scenario=modified, agents=[], num_steps=5, model=req.model
+        scenario=modified,
+        agents=[],
+        num_steps=5,
+        model=req.model,
     )
     return simulate(sim_req)

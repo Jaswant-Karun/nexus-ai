@@ -6,14 +6,12 @@ import os
 import uuid
 from typing import Any
 
-from openai import OpenAI
-
+from providers.client import embed_texts as gateway_embed_texts
 from schemas.vector_search import (
     DeleteRequest, HybridSearchRequest, IndexRequest, IndexResponse,
     SearchHit, SearchRequest, SearchResponse,
 )
 
-_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY", ""))
 _QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 _QDRANT_KEY = os.getenv("QDRANT_API_KEY", "")
 
@@ -26,8 +24,8 @@ def _get_qdrant():
 
 
 def _embed(texts: list[str], model: str) -> list[list[float]]:
-    resp = _client.embeddings.create(model=model, input=texts)
-    return [d.embedding for d in resp.data]
+    res = gateway_embed_texts(texts, model=model or "auto")
+    return res.embeddings
 
 
 def index_documents(req: IndexRequest) -> IndexResponse:

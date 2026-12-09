@@ -5,7 +5,9 @@ from __future__ import annotations
 import os
 
 from jinja2 import BaseLoader, Environment, TemplateSyntaxError
-from openai import OpenAI
+
+from providers.base import ProviderError
+from providers.client import complete_json as gateway_complete_json
 
 from schemas.prompt_builder import (
     BuildPromptRequest, BuildPromptResponse,
@@ -114,11 +116,6 @@ def build_prompt(req: BuildPromptRequest) -> BuildPromptResponse:
     )
 
 
-def _get_client() -> OpenAI:
-    from config import settings
-    return OpenAI(api_key=settings.openai_api_key or os.getenv("OPENAI_API_KEY", ""))
-
-
 def optimize_prompt(req: OptimizePromptRequest) -> OptimizePromptResponse:
     system = (
         f"You are a prompt engineering expert. Optimise the given prompt for "
@@ -126,32 +123,34 @@ def optimize_prompt(req: OptimizePromptRequest) -> OptimizePromptResponse:
         f"Task context: {req.task}\n"
         "Return JSON: {\"optimized_prompt\": \"...\", \"improvements\": [\"...\"]}"
     )
+    resolved_model = req.target_model or "auto"
     try:
-        resp = _get_client().chat.completions.create(
-            model="gpt-4o-mini",
+        data, resp = gateway_complete_json(
             messages=[
                 {"role": "system", "content": system},
-                {"role": "user",   "content": f"Original prompt:\n{req.prompt}"},
+                {"role": "user", "content": f"Original prompt:\n{req.prompt}"},
             ],
+            model=resolved_model,
+            task_type="creative",
             temperature=0.2,
-            response_format={"type": "json_object"},
+            max_tokens=1200,
         )
-        import json
-        data = json.loads(resp.choices[0].message.content or "{}")
-    except Exception as exc:
-        err_str = str(exc)
-        if "insufficient_quota" in err_str or "credit_balance_exhausted" in err_str or "invalid_api_key" in err_str:
-            data = {
-                "optimized_prompt": f"System: Process clearly.\n\nTask: {req.prompt}",
-                "improvements": ["Added explicit system instruction prefix", "Structured input formatting"]
-            }
-        else:
-            raise exc
-    opt  = data.get("optimized_prompt", req.prompt)
+        used_model = resp.model
+    except ProviderError:
+        data = {
+            "optimized_prompt": f"System: Process clearly.\n\nTask: {req.prompt}",
+            "improvements": [
+                "Added explicit system instruction prefix",
+                "Structured input formatting",
+            ],
+        }
+        used_model = resolved_model
+    opt = data.get("optimized_prompt", req.prompt) if isinstance(data, dict) else req.prompt
+    improvements = data.get("improvements", []) if isinstance(data, dict) else []
     return OptimizePromptResponse(
         original_prompt=req.prompt,
         optimized_prompt=opt,
-        improvements=data.get("improvements", []),
+        improvements=improvements,
         token_reduction=max(0, _count_tokens(req.prompt) - _count_tokens(opt)),
-        model=req.target_model,
+        model=used_model,
     )
