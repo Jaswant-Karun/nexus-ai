@@ -117,6 +117,9 @@ export abstract class OpenAICompatibleProvider extends BaseProvider {
       stream: false,
     };
     if (req.maxTokens) body.max_tokens = req.maxTokens;
+    if (req.responseFormat === "json" && (this.id === "openai" || this.id === "deepseek" || this.id === "ollama")) {
+      body.response_format = { type: "json_object" };
+    }
     const tools = this.toOpenAITools(req.tools);
     if (tools) body.tools = tools;
 
@@ -126,7 +129,7 @@ export abstract class OpenAICompatibleProvider extends BaseProvider {
         method: "POST",
         headers: this.headers(),
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(req.timeoutMs ?? 120_000),
       });
     } catch (err) {
       throw wrapFetchError(err);
@@ -188,7 +191,7 @@ export abstract class OpenAICompatibleProvider extends BaseProvider {
         method: "POST",
         headers: this.headers(),
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(req.timeoutMs ?? 120_000),
       });
     } catch (err) {
       throw wrapFetchError(err);

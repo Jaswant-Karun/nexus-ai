@@ -61,8 +61,14 @@ interface GeminiToolDef {
 export class GeminiProvider extends BaseProvider {
   readonly id: ProviderId = "gemini";
   readonly name = "Gemini";
-  protected apiKey = process.env.GOOGLE_AI_API_KEY ?? "";
-  protected baseUrl = "https://generativelanguage.googleapis.com/v1beta";
+
+  protected get apiKey(): string {
+    return (process.env.GOOGLE_AI_API_KEY ?? "").trim();
+  }
+
+  protected get baseUrl(): string {
+    return "https://generativelanguage.googleapis.com/v1beta";
+  }
 
   private toGeminiContents(
     req: ChatRequest,
@@ -129,12 +135,17 @@ export class GeminiProvider extends BaseProvider {
   ): { url: string; body: Record<string, unknown> } {
     const { systemInstruction, contents } = this.toGeminiContents(req);
 
+    const generationConfig: Record<string, unknown> = {
+      temperature: req.temperature ?? 0.7,
+      maxOutputTokens: req.maxTokens ?? 8192,
+    };
+    if (req.responseFormat === "json") {
+      generationConfig.responseMimeType = "application/json";
+    }
+
     const body: Record<string, unknown> = {
       contents,
-      generationConfig: {
-        temperature: req.temperature ?? 0.7,
-        maxOutputTokens: req.maxTokens ?? 8192,
-      },
+      generationConfig,
     };
     if (systemInstruction) body.systemInstruction = systemInstruction;
     const tools = this.toGeminiTools(req.tools);
@@ -198,7 +209,7 @@ export class GeminiProvider extends BaseProvider {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(req.timeoutMs ?? 120_000),
       });
     } catch (err) {
       throw wrapFetchError(err);
@@ -244,7 +255,7 @@ export class GeminiProvider extends BaseProvider {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(req.timeoutMs ?? 120_000),
       });
     } catch (err) {
       throw wrapFetchError(err);

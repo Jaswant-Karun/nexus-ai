@@ -52,6 +52,8 @@ export interface ChatRequest {
   messages: ChatMessage[];
   temperature?: number;
   maxTokens?: number;
+  responseFormat?: "text" | "json";
+  timeoutMs?: number;
   tools?: ToolDefinition[];
   stream?: boolean;
   systemPrompt?: string;
@@ -75,9 +77,9 @@ export interface ChatResponse {
 
 // ─── Providers & Models ────────────────────────────────────────────────────────
 
-export type ProviderId = "openai" | "anthropic" | "gemini" | "grok" | "deepseek";
+export type ProviderId = "openai" | "anthropic" | "gemini" | "grok" | "deepseek" | "ollama";
 
-export type ModelTier = "flagship" | "fast" | "reasoning";
+export type ModelTier = "flagship" | "fast" | "reasoning" | "local";
 
 export interface ModelDef {
   /** Stable id used in the UI and API, e.g. "gpt-5". */
@@ -92,6 +94,8 @@ export interface ModelDef {
   costPer1kOut: number; // USD
   capabilities: string[];
   tier: ModelTier;
+  supportsJson?: boolean;
+  supportsStreaming?: boolean;
 }
 
 export interface ProviderInfo {
@@ -99,8 +103,9 @@ export interface ProviderInfo {
   name: string;
   envKey: string;
   baseUrl: string;
-  /** true when an API key is present in the environment. */
+  /** true when credentials or verified local runtime are present. */
   available: boolean;
+  requiresApiKey?: boolean;
   models: ModelDef[];
 }
 

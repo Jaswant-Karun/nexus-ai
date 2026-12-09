@@ -226,7 +226,36 @@ export const PROVIDER_CONFIGS: ProviderConfig[] = [
       ),
     ],
   },
+  {
+    id: "ollama",
+    name: "Ollama Local",
+    envKey: "OLLAMA_BASE_URL",
+    baseUrl: process.env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434",
+    models: [
+      model(
+        "llama3.2",
+        "Llama 3.2 (Local Ollama)",
+        "ollama",
+        process.env.OLLAMA_MODEL ?? "llama3.2",
+        128_000,
+        0,
+        0,
+        ["chat", "local", "json"],
+        "local",
+      ),
+    ],
+  },
 ];
+
+function isProviderConfigured(p: ProviderConfig): boolean {
+  if (p.id === "ollama") {
+    if (process.env.OLLAMA_DISABLED === "true" || process.env.OLLAMA_DISABLED === "1") {
+      return false;
+    }
+    return process.env.OLLAMA_ENABLED === "true" || process.env.OLLAMA_ENABLED === "1";
+  }
+  return Boolean(process.env[p.envKey]?.trim());
+}
 
 // ─── Accessors ────────────────────────────────────────────────────────────────
 
@@ -235,10 +264,33 @@ export function getProviders(): ProviderInfo[] {
     id: p.id,
     name: p.name,
     envKey: p.envKey,
-    baseUrl: p.baseUrl,
-    available: !!process.env[p.envKey],
-    models: p.models,
+    baseUrl: p.id === "ollama" ? (process.env.OLLAMA_BASE_URL ?? p.baseUrl) : p.baseUrl,
+    available: isProviderConfigured(p),
+    requiresApiKey: p.id !== "ollama",
+    models: p.models.map((m) => ({ ...m, supportsJson: true, supportsStreaming: true })),
   }));
+}
+
+export function getConfiguredProviderPriority(): ProviderId[] {
+  const defaultOrder: ProviderId[] = ["gemini", "anthropic", "openai", "deepseek", "grok", "ollama"];
+  const primary = (process.env.AI_PRIMARY_PROVIDER ?? "").trim().toLowerCase() as ProviderId;
+  const fallbackRaw = (process.env.AI_FALLBACK_PROVIDERS ?? "").trim().toLowerCase();
+  const order: ProviderId[] = [];
+  if (primary && defaultOrder.includes(primary)) {
+    order.push(primary);
+  }
+  if (fallbackRaw) {
+    for (const part of fallbackRaw.split(",")) {
+      const pid = part.trim() as ProviderId;
+      if (defaultOrder.includes(pid) && !order.includes(pid)) {
+        order.push(pid);
+      }
+    }
+  }
+  for (const pid of defaultOrder) {
+    if (!order.includes(pid)) order.push(pid);
+  }
+  return order;
 }
 
 export function getAllModels(): ModelDef[] {
@@ -269,10 +321,10 @@ export function getApiKey(provider: ProviderId): string | undefined {
   return p ? process.env[p.envKey] : undefined;
 }
 
-/** Models whose provider has an API key configured. */
+/** Models whose provider is verified configured/available. */
 export function getAvailableModels(): ModelDef[] {
   return getAllModels().filter((m) => {
     const p = getProviderConfig(m.provider);
-    return p ? !!process.env[p.envKey] : false;
+    return p ? isProviderConfigured(p) : false;
   });
 }

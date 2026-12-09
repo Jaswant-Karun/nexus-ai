@@ -67,8 +67,14 @@ interface AnthropicToolDef {
 export class AnthropicProvider extends BaseProvider {
   readonly id: ProviderId = "anthropic";
   readonly name = "Anthropic";
-  protected apiKey = process.env.ANTHROPIC_API_KEY ?? "";
-  protected baseUrl = "https://api.anthropic.com/v1";
+
+  protected get apiKey(): string {
+    return (process.env.ANTHROPIC_API_KEY ?? "").trim();
+  }
+
+  protected get baseUrl(): string {
+    return "https://api.anthropic.com/v1";
+  }
 
   private headers(): Record<string, string> {
     return {
@@ -135,7 +141,11 @@ export class AnthropicProvider extends BaseProvider {
       max_tokens: req.maxTokens ?? 4096,
       temperature: req.temperature ?? 0.7,
     };
-    if (system) body.system = system;
+    const effectiveSystem =
+      req.responseFormat === "json"
+        ? `${system ? `${system}\n\n` : ""}Respond ONLY with valid JSON. Do not include markdown fences.`
+        : system;
+    if (effectiveSystem) body.system = effectiveSystem;
     const tools = this.toAnthropicTools(req.tools);
     if (tools) body.tools = tools;
 
@@ -145,7 +155,7 @@ export class AnthropicProvider extends BaseProvider {
         method: "POST",
         headers: this.headers(),
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(req.timeoutMs ?? 120_000),
       });
     } catch (err) {
       throw wrapFetchError(err);
@@ -213,7 +223,11 @@ export class AnthropicProvider extends BaseProvider {
       temperature: req.temperature ?? 0.7,
       stream: true,
     };
-    if (system) body.system = system;
+    const effectiveSystem =
+      req.responseFormat === "json"
+        ? `${system ? `${system}\n\n` : ""}Respond ONLY with valid JSON. Do not include markdown fences.`
+        : system;
+    if (effectiveSystem) body.system = effectiveSystem;
     const tools = this.toAnthropicTools(req.tools);
     if (tools) body.tools = tools;
 
@@ -223,7 +237,7 @@ export class AnthropicProvider extends BaseProvider {
         method: "POST",
         headers: this.headers(),
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(req.timeoutMs ?? 120_000),
       });
     } catch (err) {
       throw wrapFetchError(err);
