@@ -1,51 +1,57 @@
-import 'dart:convert';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'environment.dart';
 
 class ApiConfig {
   const ApiConfig._();
 
   static const String _prefKeyHost = 'nexus_custom_server_host';
+  static const String _prefKeyEnv = 'nexus_target_environment';
+  static const String _prefKeyStagingUrl = 'nexus_staging_base_url';
+  static const String _prefKeyProductionUrl = 'nexus_production_base_url';
 
-  /// Optional public HTTPS host injected via --dart-define=NEXUS_PUBLIC_HOST=...
-  static const String defaultPublicHost = String.fromEnvironment('NEXUS_PUBLIC_HOST');
-
-  /// Optional LAN IP injected via --dart-define=NEXUS_API_HOST=...
-  static const String defaultLanIp = String.fromEnvironment('NEXUS_API_HOST');
-
-  /// Android Emulator loopback
+  /// Android Emulator loopback host.
   static const String defaultEmulatorIp = '10.0.2.2';
 
-  /// USB Debugging / Localhost
+  /// USB ADB reverse / local loopback host.
   static const String defaultLocalhost = 'localhost';
 
   static String get _fallbackDefaultHost {
-    if (defaultPublicHost.isNotEmpty) return defaultPublicHost;
-    if (defaultLanIp.isNotEmpty) return defaultLanIp;
     if (!kIsWeb && Platform.isAndroid) return defaultEmulatorIp;
     return defaultLocalhost;
   }
 
-  /// Active server host (persisted via SharedPreferences or configured at build time)
-  static String _activeHost = defaultPublicHost.isNotEmpty ? defaultPublicHost : defaultLocalhost;
+  static NexusEnvironment _environment = EnvironmentConfig.compileTimeEnvironment;
+  static String _activeHost = defaultLocalhost;
+  static String _stagingBaseUrl = EnvironmentConfig.stagingBaseUrlDefine;
+  static String _productionBaseUrl = EnvironmentConfig.productionBaseUrlDefine;
   static bool _initialized = false;
 
-  /// Check whether a given host is a public domain or an internal IP/localhost
-  static bool isPublicHost(String host) {
-    if (host.isEmpty) return false;
-    return host.contains('.') && !RegExp(r'^\d+\.\d+\.\d+\.\d+$').hasMatch(host);
-  }
-
-  /// Initialize config from SharedPreferences if available
+  /// Initialize persisted environment and host configuration.
   static Future<void> init() async {
     if (_initialized) return;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getString(_prefKeyHost);
-      if (saved != null && saved.trim().isNotEmpty) {
-        _activeHost = _cleanHost(saved);
+      final savedEnv = prefs.getString(_prefKeyEnv);
+      if (savedEnv != null && savedEnv.isNotEmpty) {
+        _environment = EnvironmentConfig.parseEnvironment(savedEnv);
+      }
+
+      final savedStaging = prefs.getString(_prefKeyStagingUrl);
+      if (savedStaging != null && savedStaging.trim().isNotEmpty) {
+        _stagingBaseUrl = _normalizeBaseUrl(savedStaging);
+      }
+
+      final savedProd = prefs.getString(_prefKeyProductionUrl);
+      if (savedProd != null && savedProd.trim().isNotEmpty) {
+        _productionBaseUrl = _normalizeBaseUrl(savedProd);
+      }
+
+      final savedHost = prefs.getString(_prefKeyHost);
+      if (savedHost != null && savedHost.trim().isNotEmpty) {
+        _activeHost = _cleanHost(savedHost);
       } else {
         _activeHost = _fallbackDefaultHost;
       }
@@ -56,11 +62,58 @@ class ApiConfig {
     }
   }
 
+  static NexusEnvironment get currentEnvironment => _environment;
   static String get currentHost => _activeHost;
+  static String get stagingBaseUrl => _stagingBaseUrl;
+  static String get productionBaseUrl => _productionBaseUrl;
 
-  /// Sets and persists a custom server host / IP (e.g. "nexus-ai-karun.loca.lt", "192.168.1.36")
+  static Future<void> setEnvironment(
+    NexusEnvironment env, {
+    String? customBaseUrl,
+  }) async {
+    _environment = env;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefKeyEnv, env.name);
+      if (customBaseUrl != null && customBaseUrl.trim().isNotEmpty) {
+        final normalized = _normalizeBaseUrl(customBaseUrl);
+        if (env == NexusEnvironment.staging) {
+          _stagingBaseUrl = normalized;
+          await prefs.setString(_prefKeyStagingUrl, normalized);
+        } else if (env == NexusEnvironment.production) {
+          _productionBaseUrl = normalized;
+          await prefs.setString(_prefKeyProductionUrl, normalized);
+        } else {
+          await setHost(normalized);
+        }
+      }
+    } catch (_) {}
+  }
+
+  /// Sets and persists a custom server host or domain (e.g. "localhost", "10.0.2.2", "api.nexus.example.com").
   static Future<void> setHost(String host) async {
-    final cleaned = _cleanHost(host);
+    final trimmed = host.trim();
+    if (trimmed.isEmpty) return;
+
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      final uri = Uri.tryParse(trimmed);
+      if (uri != null && uri.host.isNotEmpty) {
+        if (_environment == NexusEnvironment.staging) {
+          _stagingBaseUrl = _normalizeBaseUrl(trimmed);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_prefKeyStagingUrl, _stagingBaseUrl);
+          return;
+        }
+        if (_environment == NexusEnvironment.production) {
+          _productionBaseUrl = _normalizeBaseUrl(trimmed);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_prefKeyProductionUrl, _productionBaseUrl);
+          return;
+        }
+      }
+    }
+
+    final cleaned = _cleanHost(trimmed);
     if (cleaned.isEmpty) return;
     _activeHost = cleaned;
     try {
@@ -69,49 +122,68 @@ class ApiConfig {
     } catch (_) {}
   }
 
+  static bool isDomainHost(String host) {
+    if (host.isEmpty || host == defaultLocalhost) return false;
+    return host.contains('.') && !RegExp(r'^\d+\.\d+\.\d+\.\d+$').hasMatch(host);
+  }
+
   static String _cleanHost(String raw) {
     var h = raw.trim();
     h = h.replaceAll('http://', '').replaceAll('https://', '');
-    if (h.contains('/')) {
-      h = h.split('/').first;
-    }
-    // Remove port if present, as different services use different ports or cloud tunnels
-    if (h.contains(':')) {
-      h = h.split(':').first;
-    }
+    if (h.contains('/')) h = h.split('/').first;
+    if (h.contains(':')) h = h.split(':').first;
     return h.trim().isEmpty ? _fallbackDefaultHost : h.trim();
   }
 
-  // Base URLs
-  static String get webApiBaseUrl {
-    if (isPublicHost(_activeHost)) {
-      return 'https://$_activeHost';
+  static String _normalizeBaseUrl(String raw) {
+    final trimmed = raw.trim().replaceAll(RegExp(r'/+$'), '');
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
     }
-    return 'http://$_activeHost:3000';
+    return isDomainHost(trimmed) ? 'https://$trimmed' : 'http://$trimmed:3000';
+  }
+
+  static String _envOverrideOr(String defineVal, String fallback) {
+    if (defineVal.isNotEmpty) return defineVal.replaceAll(RegExp(r'/+$'), '');
+    if (_environment == NexusEnvironment.staging && _stagingBaseUrl.isNotEmpty) {
+      return _stagingBaseUrl;
+    }
+    if (_environment == NexusEnvironment.production && _productionBaseUrl.isNotEmpty) {
+      return _productionBaseUrl;
+    }
+    return fallback;
+  }
+
+  // Canonical Service Base URLs
+  static String get webApiBaseUrl {
+    final fallback = isDomainHost(_activeHost) ? 'https://$_activeHost' : 'http://$_activeHost:3000';
+    return _envOverrideOr(EnvironmentConfig.webUrlDefine, fallback);
+  }
+
+  static String get gatewayBaseUrl {
+    final fallback = isDomainHost(_activeHost) ? 'https://$_activeHost' : 'http://$_activeHost:8080';
+    return _envOverrideOr(EnvironmentConfig.gatewayUrlDefine, fallback);
   }
 
   static String get backendBaseUrl {
-    if (isPublicHost(_activeHost)) {
-      return 'https://$_activeHost';
-    }
-    return 'http://$_activeHost:8000';
+    final fallback = isDomainHost(_activeHost) ? 'https://$_activeHost' : 'http://$_activeHost:8000';
+    return _envOverrideOr(EnvironmentConfig.apiUrlDefine, fallback);
   }
 
   static String get aiServiceBaseUrl {
-    if (isPublicHost(_activeHost)) {
-      return 'https://$_activeHost/api/ai';
-    }
-    return 'http://$_activeHost:8001';
+    final fallback = isDomainHost(_activeHost) ? 'https://$_activeHost/api/ai' : 'http://$_activeHost:8001';
+    return _envOverrideOr(EnvironmentConfig.aiUrlDefine, fallback);
   }
 
   static String get ollamaBaseUrl {
-    if (isPublicHost(_activeHost)) {
-      return 'https://$_activeHost';
+    if (EnvironmentConfig.ollamaUrlDefine.isNotEmpty) {
+      return EnvironmentConfig.ollamaUrlDefine.replaceAll(RegExp(r'/+$'), '');
     }
+    if (isDomainHost(_activeHost)) return 'https://$_activeHost';
     return 'http://$_activeHost:11434';
   }
 
-  // Auth & Token endpoints
+  // Auth & Token endpoints (canonical Next.js Auth BFF)
   static String get loginUrl => '$webApiBaseUrl/api/auth/login';
   static String get registerUrl => '$webApiBaseUrl/api/auth/register';
   static String get refreshUrl => '$webApiBaseUrl/api/auth/refresh';
@@ -123,16 +195,22 @@ class ApiConfig {
   static String get otpVerifyUrl => '$webApiBaseUrl/api/auth/otp/verify';
   static String get verifyEmailUrl => '$webApiBaseUrl/api/auth/verify-email';
   static String get tokensUrl => '$webApiBaseUrl/api/tokens';
-  static String get backendTokensUrl => '$backendBaseUrl/v1/tokens';
+  static String get backendTokensUrl => '$gatewayBaseUrl/api/v1/tokens';
 
-  // AI & Workflows endpoints
+  // AI, Agents, Models & Orchestration endpoints (via Gateway / Web BFF)
+  static String get webHealthUrl => '$webApiBaseUrl/api/health';
+  static String get gatewayHealthUrl => '$gatewayBaseUrl/health';
+  static String get backendHealthUrl => '$backendBaseUrl/v1/health';
   static String get modelsListUrl => '$backendBaseUrl/v1/models';
-  static String get agentsListUrl => '$aiServiceBaseUrl/api/v1/agents/list';
-  static String get agentsRunUrl => '$aiServiceBaseUrl/api/v1/agents/run';
+  static String get gatewayAgentsListUrl => '$gatewayBaseUrl/api/v1/agents';
+  static String get gatewayAgentsRunUrl => '$gatewayBaseUrl/api/v1/agents/run';
+  static String get agentsListUrl => '$webApiBaseUrl/api/agents/catalog';
+  static String get directAgentsListUrl => '$aiServiceBaseUrl/api/v1/agents/list';
+  static String get agentsRunUrl => '$webApiBaseUrl/api/ai/api/v1/agents/run';
   static String get webAgentsUrl => '$webApiBaseUrl/api/agents';
-  static String get orchestrationPlanUrl => '$backendBaseUrl/v1/orchestration/plan';
-  static String get orchestrationExecuteUrl => '$backendBaseUrl/v1/orchestration/execute';
-  static String get orchestrationReportUrl => '$backendBaseUrl/v1/orchestration/report';
+  static String get orchestrationPlanUrl => '$webApiBaseUrl/api/orchestration/plan';
+  static String get orchestrationExecuteUrl => '$webApiBaseUrl/api/orchestration/execute';
+  static String get orchestrationReportUrl => '$webApiBaseUrl/api/orchestration/report';
   static String get nexusAgentStreamUrl => '$webApiBaseUrl/api/nexus-agent';
   static String get feedbackUrl => '$webApiBaseUrl/api/nexus-agent/feedback';
   static String get exportTrainingDataUrl => '$webApiBaseUrl/api/nexus-agent/export-training-data';
@@ -140,19 +218,16 @@ class ApiConfig {
   static String get ollamaChatUrl => '$ollamaBaseUrl/api/chat';
   static String get workflowsUrl => '$webApiBaseUrl/api/workflows';
   static String get n8nWorkflowsUrl => '$webApiBaseUrl/api/workflows/n8n';
-  static String get backendOrchestrationUrl => '$backendBaseUrl/v1/orchestration/execute';
+  static String get backendOrchestrationUrl => '$webApiBaseUrl/api/orchestration/execute';
   static String get knowledgeUrl => '$webApiBaseUrl/api/knowledge';
   static String get profileUrl => '$webApiBaseUrl/api/profile';
-  static String get backendHealthUrl => '$backendBaseUrl/v1/health';
 
-  /// Probe connection to test server reachability and latency with intelligent cross-network fallback probing
+  /// Probe connectivity against Web API Gateway, FastAPI Gateway, and Core Backend.
   static Future<Map<String, dynamic>> testConnection([String? candidateHost]) async {
-    final targets = candidateHost != null
+    final targets = candidateHost != null && candidateHost.trim().isNotEmpty
         ? [_cleanHost(candidateHost)]
         : ArraySet([
             _activeHost,
-            if (defaultPublicHost.isNotEmpty) defaultPublicHost,
-            if (defaultLanIp.isNotEmpty) defaultLanIp,
             defaultEmulatorIp,
             defaultLocalhost,
           ]);
@@ -160,49 +235,55 @@ class ApiConfig {
     final stopwatch = Stopwatch()..start();
 
     for (final host in targets) {
-      final base = isPublicHost(host) ? 'https://$host' : 'http://$host:3000';
-
-      // 1. Try Next.js NEXUS Agent endpoint first
+      final webBase = isDomainHost(host) ? 'https://$host' : 'http://$host:3000';
       try {
-        final uri = Uri.parse('$base/api/nexus-agent');
-        final res = await http.get(
-          uri,
-          headers: {'bypass-tunnel-reminder': 'true'},
-        ).timeout(const Duration(milliseconds: 2800));
-
-        if (res.statusCode == 200) {
+        final res = await http
+            .get(Uri.parse('$webBase/api/health'))
+            .timeout(const Duration(milliseconds: 2800));
+        if (res.statusCode == 200 || res.statusCode == 503) {
           stopwatch.stop();
-          String model = 'Llama 3.2';
-          try {
-            final data = jsonDecode(res.body);
-            if (data['model'] != null) model = data['model'].toString();
-          } catch (_) {}
-
           if (host != _activeHost) {
             await setHost(host);
           }
-
-          final isCloud = isPublicHost(host);
-          final label = isCloud ? 'Cloud (Any Network • 4G/5G/External Wi-Fi)' : 'Local Wi-Fi ($host:3000)';
-
           return {
-            'success': true,
-            'type': 'nextjs_agent',
+            'success': res.statusCode == 200,
+            'type': 'web_bff',
             'host': host,
-            'isCloud': isCloud,
-            'model': model,
+            'environment': _environment.name,
             'latencyMs': stopwatch.elapsedMilliseconds,
-            'message': 'Connected to NEXUS Agent ($model) via $label',
+            'message': res.statusCode == 200
+                ? 'Connected to NEXUS Web BFF ($webBase)'
+                : 'NEXUS Web reachable at $webBase (some dependencies degraded)',
           };
         }
       } catch (_) {}
 
-      // 2. Try FastAPI Backend (port 8000) only for IP addresses
-      if (!isPublicHost(host)) {
-        try {
-          final uri = Uri.parse('http://$host:8000/v1/health');
-          final res = await http.get(uri).timeout(const Duration(milliseconds: 1800));
+      final gwBase = isDomainHost(host) ? 'https://$host' : 'http://$host:8080';
+      try {
+        final res = await http
+            .get(Uri.parse('$gwBase/health'))
+            .timeout(const Duration(milliseconds: 2200));
+        if (res.statusCode == 200) {
+          stopwatch.stop();
+          if (host != _activeHost) {
+            await setHost(host);
+          }
+          return {
+            'success': true,
+            'type': 'api_gateway',
+            'host': host,
+            'environment': _environment.name,
+            'latencyMs': stopwatch.elapsedMilliseconds,
+            'message': 'Connected to NEXUS API Gateway ($gwBase)',
+          };
+        }
+      } catch (_) {}
 
+      if (!isDomainHost(host)) {
+        try {
+          final res = await http
+              .get(Uri.parse('http://$host:8000/v1/health'))
+              .timeout(const Duration(milliseconds: 1800));
           if (res.statusCode == 200) {
             stopwatch.stop();
             if (host != _activeHost) {
@@ -210,12 +291,11 @@ class ApiConfig {
             }
             return {
               'success': true,
-              'type': 'fastapi_backend',
+              'type': 'core_api',
               'host': host,
-              'isCloud': false,
-              'model': 'FastAPI Gateway',
+              'environment': _environment.name,
               'latencyMs': stopwatch.elapsedMilliseconds,
-              'message': 'Connected to FastAPI Backend on $host:8000',
+              'message': 'Connected to FastAPI Core API ($host:8000)',
             };
           }
         } catch (_) {}
@@ -225,8 +305,9 @@ class ApiConfig {
     stopwatch.stop();
     return {
       'success': false,
+      'environment': _environment.name,
       'latencyMs': stopwatch.elapsedMilliseconds,
-      'message': 'Cannot reach server at $_activeHost. (On-Device ML engine active • 100% Offline)',
+      'message': 'Cannot reach NEXUS backend for host $_activeHost (${_environment.name}).',
     };
   }
 

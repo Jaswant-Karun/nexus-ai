@@ -50,16 +50,16 @@ def _load_agent(agent_name: str):
 
 # ── Schemas ───────────────────────────────────────────────────────────────────
 class AgentRunRequest(BaseModel):
-    agent_type:   str   = "analytics"
-    task:         str
-    context:      str   = ""
+    agent_type:   str   = Field(default="analytics", min_length=1, max_length=64)
+    task:         str   = Field(min_length=3, max_length=10000)
+    context:      str   = Field(default="", max_length=12000)
     documents:    list[str]      = Field(default_factory=list)
     data:         dict[str, Any] = Field(default_factory=dict)
-    model:        str   = "gpt-4o"        # mapped to Gemini internally
-    temperature:  float = 0.4
+    model:        str   = "gpt-4o"        # mapped to active provider internally
+    temperature:  float = Field(default=0.4, ge=0.0, le=2.0)
     strategy:     str   = "chain_of_thought"
-    top_k:        int   = 5
-    max_steps:    int   = 8
+    top_k:        int   = Field(default=5, ge=1, le=50)
+    max_steps:    int   = Field(default=8, ge=1, le=20)
 
 
 class AgentRunResponse(BaseModel):
@@ -193,7 +193,11 @@ def run_agent(req: AgentRunRequest) -> AgentRunResponse:
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        msg = str(exc)
+        lowered = msg.lower()
+        if any(tok in lowered for tok in ("api key", "no ai provider", "unavailable", "connection", "timeout", "ollama")):
+            raise HTTPException(status_code=503, detail=f"AI provider unavailable: {msg}") from exc
+        raise HTTPException(status_code=500, detail=msg) from exc
 
     # ── Normalise response ────────────────────────────────────────────────────
     answer = ""
@@ -238,11 +242,15 @@ def run_agent(req: AgentRunRequest) -> AgentRunResponse:
 
 @router.get("/list", summary="List all available agents with descriptions")
 def list_agents() -> dict:
-    from shared.llm_client import provider_info
-    pinfo = provider_info()
+    try:
+        from shared.llm_client import provider_info
+        pinfo = provider_info()
+    except Exception:
+        pinfo = {"active_provider": "none", "active_model": "unconfigured"}
     return {
         "active_provider": pinfo["active_provider"],
         "active_model":    pinfo["active_model"],
+        "total":           13,
         "agents": [
             {
                 "type":        "analytics",

@@ -307,15 +307,27 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
                                     ),
                                   );
 
-                                  final result = await WorkflowService.instance.triggerWorkflow(
-                                    workflowId: wf['id'] as String,
-                                    workflowName: wf['name'] as String,
-                                    useN8n: _preferN8n,
-                                  );
+                                  try {
+                                    final result = await WorkflowService.instance.triggerWorkflow(
+                                      workflowId: wf['id'] as String,
+                                      workflowName: wf['name'] as String,
+                                      useN8n: _preferN8n,
+                                    );
 
-                                  if (mounted) {
-                                    setState(() => _isExecuting = false);
-                                    _showResultModal(result, isDark);
+                                    if (mounted) {
+                                      setState(() => _isExecuting = false);
+                                      _showResultModal(result, isDark);
+                                    }
+                                  } catch (err) {
+                                    if (mounted) {
+                                      setState(() => _isExecuting = false);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(err.toString()),
+                                          backgroundColor: const Color(0xffef4444),
+                                        ),
+                                      );
+                                    }
                                   }
                                 },
                           child: _isExecuting

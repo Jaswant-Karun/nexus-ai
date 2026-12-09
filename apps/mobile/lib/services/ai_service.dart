@@ -1,7 +1,5 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
-import 'auth_service.dart';
+import 'api_service.dart';
 
 class AiServiceException implements Exception {
   final String message;
@@ -14,97 +12,78 @@ class AiServiceException implements Exception {
 }
 
 class AiService {
-  AiService._({http.Client? client}) : _client = client ?? http.Client();
+  AiService._();
   static final AiService instance = AiService._();
 
-  final http.Client _client;
-
-  Map<String, String> _headers() {
-    final headers = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-    final token = AuthService.instance.token;
-    if (token != null && token.isNotEmpty) {
-      headers['Authorization'] = 'Bearer $token';
-    }
-    return headers;
-  }
-
-  /// Fetch configured model providers from FastAPI Core API (`GET /v1/models`).
+  /// Fetch configured model providers from Core API (`GET /v1/models`).
   Future<List<Map<String, dynamic>>> getAvailableModels() async {
     try {
-      final res = await _client
-          .get(Uri.parse(ApiConfig.modelsListUrl), headers: _headers())
-          .timeout(const Duration(seconds: 8));
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        if (data is List) {
-          return data.cast<Map<String, dynamic>>();
-        }
-      }
-      throw AiServiceException(
-        'Failed to load models (HTTP ${res.statusCode}).',
-        statusCode: res.statusCode,
+      final data = await ApiService.instance.get(
+        ApiConfig.modelsListUrl,
+        timeout: const Duration(seconds: 8),
       );
-    } on AiServiceException {
-      rethrow;
+      if (data is List) {
+        return data.cast<Map<String, dynamic>>();
+      }
+      if (data is Map<String, dynamic> && data['data'] is List) {
+        return (data['data'] as List).cast<Map<String, dynamic>>();
+      }
+      return [];
+    } on ApiException catch (err) {
+      throw AiServiceException(err.message, statusCode: err.statusCode);
     } catch (err) {
-      throw AiServiceException('Cannot reach model service at ${ApiConfig.backendBaseUrl}: $err');
+      throw AiServiceException('Cannot reach model service: $err');
     }
   }
 
-  /// Fetch real autonomous agents from FastAPI AI Service (`/api/v1/agents/list`)
-  /// or Web BFF (`/api/agents`).
+  /// Fetch real autonomous agents from canonical Web BFF (`/api/agents/catalog`)
+  /// or FastAPI Gateway (`/api/v1/agents`) or organization database (`/api/agents`).
   Future<Map<String, dynamic>> fetchAgents() async {
-    try {
-      final res = await _client
-          .get(Uri.parse(ApiConfig.agentsListUrl), headers: _headers())
-          .timeout(const Duration(seconds: 8));
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        if (data is Map<String, dynamic> && data['agents'] is List) {
-          return {
-            'source': 'ai-service',
-            'active_provider': data['active_provider'] ?? 'auto',
-            'active_model': data['active_model'] ?? '',
-            'agents': (data['agents'] as List).cast<Map<String, dynamic>>(),
-          };
+    await ApiConfig.init();
+    final candidates = <String>[
+      ApiConfig.agentsListUrl,
+      ApiConfig.gatewayAgentsListUrl,
+      ApiConfig.webAgentsUrl,
+    ];
+
+    ApiException? lastApiErr;
+    for (final url in candidates) {
+      try {
+        final data = await ApiService.instance.get(url, timeout: const Duration(seconds: 8));
+        if (data is Map<String, dynamic>) {
+          if (data['agents'] is List) {
+            return {
+              'source': url.contains(':8080') ? 'gateway' : 'ai-service',
+              'active_provider': data['active_provider'] ?? 'auto',
+              'active_model': data['active_model'] ?? '',
+              'agents': (data['agents'] as List).cast<Map<String, dynamic>>(),
+            };
+          }
+          if (data['data'] is List) {
+            final meta = data['meta'] as Map<String, dynamic>?;
+            return {
+              'source': url.contains('/v1/agents') ? 'gateway' : 'web-db',
+              'active_provider': meta?['active_provider'] ?? 'configured',
+              'active_model': meta?['active_model'] ?? 'multi-model',
+              'agents': (data['data'] as List).cast<Map<String, dynamic>>(),
+            };
+          }
+        }
+      } on ApiException catch (err) {
+        lastApiErr = err;
+        if (err.statusCode == 401 || err.statusCode == 403) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
         }
       }
-    } catch (_) {
-      // Try Web BFF fallback if AI service port isn't exposed directly
     }
 
-    try {
-      final webRes = await _client
-          .get(Uri.parse(ApiConfig.webAgentsUrl), headers: _headers())
-          .timeout(const Duration(seconds: 8));
-      if (webRes.statusCode == 200) {
-        final data = jsonDecode(webRes.body);
-        if (data is Map<String, dynamic> && data['data'] is List) {
-          return {
-            'source': 'web-db',
-            'active_provider': 'configured',
-            'active_model': 'multi-model',
-            'agents': (data['data'] as List).cast<Map<String, dynamic>>(),
-          };
-        }
-      }
-      throw AiServiceException(
-        'Agent registry returned HTTP ${webRes.statusCode}.',
-        statusCode: webRes.statusCode,
-      );
-    } on AiServiceException {
-      rethrow;
-    } catch (err) {
-      throw AiServiceException(
-        'Unable to reach NEXUS AI agent registry. Verify server host in API Settings ($err).',
-      );
-    }
+    throw AiServiceException(
+      lastApiErr?.message ?? 'Unable to reach NEXUS AI agent registry. Check Backend Settings.',
+      statusCode: lastApiErr?.statusCode ?? 503,
+    );
   }
 
-  /// Execute an individual Python agent (`POST /api/v1/agents/run`).
+  /// Execute an individual Python agent via authenticated proxy (`POST /api/ai/api/v1/agents/run`).
   Future<Map<String, dynamic>> runAgent({
     required String agentType,
     required String task,
@@ -116,29 +95,24 @@ class AiService {
     }
 
     try {
-      final res = await _client
-          .post(
-            Uri.parse(ApiConfig.agentsRunUrl),
-            headers: _headers(),
-            body: jsonEncode({
-              'agent_type': agentType,
-              'task': cleanTask,
-              'context': context.trim(),
-            }),
-          )
-          .timeout(const Duration(seconds: 60));
-
-      final data = jsonDecode(res.body);
-      if (res.statusCode == 200 && data is Map<String, dynamic>) {
+      final data = await ApiService.instance.post(
+        ApiConfig.agentsRunUrl,
+        body: {
+          'agent_type': agentType,
+          'task': cleanTask,
+          'context': context.trim(),
+        },
+        timeout: const Duration(seconds: 60),
+      );
+      if (data is Map<String, dynamic>) {
+        if (data['data'] is Map<String, dynamic> && data['answer'] == null) {
+          return data['data'] as Map<String, dynamic>;
+        }
         return data;
       }
-      final detail = data is Map ? (data['detail'] ?? data['error']) : null;
-      throw AiServiceException(
-        detail?.toString() ?? 'Agent execution failed (HTTP ${res.statusCode}).',
-        statusCode: res.statusCode,
-      );
-    } on AiServiceException {
-      rethrow;
+      throw const AiServiceException('Invalid agent execution response.');
+    } on ApiException catch (err) {
+      throw AiServiceException(err.message, statusCode: err.statusCode);
     } catch (err) {
       throw AiServiceException('Agent service unavailable: $err');
     }
@@ -155,44 +129,39 @@ class AiService {
     }
 
     try {
-      final res = await _client
-          .post(
-            Uri.parse(url),
-            headers: _headers(),
-            body: jsonEncode({
-              'problem': clean,
-              if (context != null && context.trim().isNotEmpty) 'context': context.trim(),
-            }),
-          )
-          .timeout(const Duration(seconds: 60));
-
-      final data = jsonDecode(res.body);
-      if (res.statusCode == 200 && data is Map<String, dynamic>) {
+      final data = await ApiService.instance.post(
+        url,
+        body: {
+          'problem': clean,
+          if (context != null && context.trim().isNotEmpty) 'context': context.trim(),
+        },
+        timeout: const Duration(seconds: 60),
+      );
+      if (data is Map<String, dynamic>) {
+        if (data['data'] is Map<String, dynamic> && data['execution'] == null) {
+          return data['data'] as Map<String, dynamic>;
+        }
         return data;
       }
-      final detail = data is Map ? (data['detail'] ?? data['error']) : null;
-      throw AiServiceException(
-        detail?.toString() ?? 'Orchestration failed (HTTP ${res.statusCode}).',
-        statusCode: res.statusCode,
-      );
-    } on AiServiceException {
-      rethrow;
+      throw const AiServiceException('Invalid orchestration response.');
+    } on ApiException catch (err) {
+      throw AiServiceException(err.message, statusCode: err.statusCode);
     } catch (err) {
       throw AiServiceException('Orchestration service unavailable: $err');
     }
   }
 
-  /// Request multi-agent orchestration plan (`POST /v1/orchestration/plan`).
+  /// Request multi-agent orchestration plan (`POST /api/orchestration/plan`).
   Future<Map<String, dynamic>> createPlan(String problem, {String? context}) {
     return _postOrchestration(ApiConfig.orchestrationPlanUrl, problem, context: context);
   }
 
-  /// Execute the multi-agent council (`POST /v1/orchestration/execute`).
+  /// Execute the multi-agent council (`POST /api/orchestration/execute`).
   Future<Map<String, dynamic>> executeOrchestration(String problem, {String? context}) {
     return _postOrchestration(ApiConfig.orchestrationExecuteUrl, problem, context: context);
   }
 
-  /// Generate a validated solution report (`POST /v1/orchestration/report`).
+  /// Generate a validated solution report (`POST /api/orchestration/report`).
   Future<Map<String, dynamic>> generateSolutionReport(String problem, {String? context}) {
     return _postOrchestration(ApiConfig.orchestrationReportUrl, problem, context: context);
   }

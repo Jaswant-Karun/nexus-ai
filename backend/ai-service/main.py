@@ -14,12 +14,16 @@ Docs:
 
 from __future__ import annotations
 
+import json
 import os
 import time
+import uuid
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 
 import structlog
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -93,22 +97,75 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ── Request timing middleware ─────────────────────────────────────────────────
+# ── Request ID + timing middleware ───────────────────────────────────────────
 @app.middleware("http")
 async def add_process_time(request: Request, call_next) -> Response:
-    start    = time.perf_counter()
+    request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+    request.state.request_id = request_id
+    start = time.perf_counter()
     response = await call_next(request)
-    elapsed  = round((time.perf_counter() - start) * 1000, 2)
+    elapsed = round((time.perf_counter() - start) * 1000, 2)
+    response.headers["X-Request-Id"] = request_id
     response.headers["X-Process-Time-Ms"] = str(elapsed)
+    log.info(
+        "ai_service.request",
+        request_id=request_id,
+        method=request.method,
+        path=request.url.path,
+        status_code=response.status_code,
+        duration_ms=elapsed,
+        user_id=request.headers.get("x-user-id"),
+        org_id=request.headers.get("x-org-id"),
+    )
     return response
 
-# ── Global exception handler ──────────────────────────────────────────────────
+# ── Exception handlers ────────────────────────────────────────────────────────
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", str(uuid.uuid4()))
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "success": False,
+            "error": exc.detail if isinstance(exc.detail, str) else "AI service error",
+            "detail": exc.detail,
+            "request_id": request_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        headers={"X-Request-Id": request_id},
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", str(uuid.uuid4()))
+    return JSONResponse(
+        status_code=422,
+        content={
+            "success": False,
+            "error": "Invalid AI service request payload",
+            "detail": json.loads(json.dumps(exc.errors(), default=str)),
+            "request_id": request_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        headers={"X-Request-Id": request_id},
+    )
+
+
 @app.exception_handler(Exception)
 async def global_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    log.error("unhandled_error", path=request.url.path, error=str(exc))
+    request_id = getattr(request.state, "request_id", str(uuid.uuid4()))
+    log.error("unhandled_error", request_id=request_id, path=request.url.path, error=str(exc))
     return JSONResponse(
         status_code=500,
-        content={"error": "Internal server error", "detail": str(exc)},
+        content={
+            "success": False,
+            "error": "Internal AI service error",
+            "detail": str(exc),
+            "request_id": request_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        headers={"X-Request-Id": request_id},
     )
 
 # ── Register all routers ──────────────────────────────────────────────────────
@@ -168,10 +225,13 @@ async def health() -> dict:
         "google":    bool(settings.google_ai_api_key),
         "deepseek":  bool(os.getenv("DEEPSEEK_API_KEY", "").strip()),
         "xai":       bool(os.getenv("XAI_API_KEY", "").strip()),
+        "ollama":    ollama_status == "ready",
         "qdrant_url": settings.qdrant_url,
     }
+    any_llm = any(bool(checks[k]) for k in ("openai", "anthropic", "google", "deepseek", "xai", "ollama"))
+    service_status = "healthy" if (any_llm and qdrant_status == "ready") else "degraded"
     return {
-        "status":    "healthy",
+        "status":    service_status,
         "service":   settings.app_name,
         "version":   settings.app_version,
         "providers": checks,

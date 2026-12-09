@@ -2,26 +2,35 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import '../core/local_ml_engine.dart';
+import 'api_service.dart';
+import 'auth_service.dart';
 
 class ChatService {
   ChatService({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
 
-  /// Stream message from Next.js NEXUS Agent (/api/nexus-agent)
+  /// Stream message from Next.js NEXUS Agent (/api/nexus-agent) with authenticated session propagation.
   Future<void> streamNexusMessage({
     required String message,
     required String sessionId,
     required List<Map<String, String>> history,
     required void Function(Map<String, dynamic> event) onEvent,
-    Duration timeout = const Duration(seconds: 8),
+    Duration timeout = const Duration(seconds: 25),
+    bool retryOnUnauthorized = true,
   }) async {
+    await ApiConfig.init();
+    final token = AuthService.instance.token;
+    if (token == null || token.isEmpty) {
+      throw Exception('Authentication required. Please sign in to stream NEXUS Agent responses.');
+    }
+
     final uri = Uri.parse(ApiConfig.nexusAgentStreamUrl);
     final request = http.Request('POST', uri)
       ..headers['Content-Type'] = 'application/json'
       ..headers['Accept'] = 'text/event-stream'
-      ..headers['Authorization'] = 'Bearer nx_live_mobile_client'
-      ..headers['bypass-tunnel-reminder'] = 'true'
+      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['X-Request-Id'] = ApiService.instance.generateRequestId()
       ..body = jsonEncode({
         'message': message,
         'session_id': sessionId,
@@ -30,6 +39,21 @@ class ChatService {
       });
 
     final response = await _client.send(request).timeout(timeout);
+    if (response.statusCode == 401 && retryOnUnauthorized) {
+      await response.stream.drain<void>();
+      final refreshed = await AuthService.instance.refreshSession();
+      if (refreshed) {
+        return streamNexusMessage(
+          message: message,
+          sessionId: sessionId,
+          history: history,
+          onEvent: onEvent,
+          timeout: timeout,
+          retryOnUnauthorized: false,
+        );
+      }
+    }
+
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final body = await response.stream.bytesToString();
       throw Exception('NEXUS Agent HTTP ${response.statusCode}: $body');

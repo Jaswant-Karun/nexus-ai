@@ -1,47 +1,56 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { NextRequest } from "next/server";
+import { requireAuth } from "@/lib/rbac";
+import { checkRateLimit, getClientContext } from "@/lib/rate-limit";
+import { apiError } from "@/lib/api-response";
+import { proxyToUpstream, resolveRequestId } from "@/lib/backend-client";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 const ALLOWED_ACTIONS = new Set(["plan", "execute", "report"]);
-const API_BASE =
-  process.env.API_BASE_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  "http://127.0.0.1:8000";
 
 type Params = { params: Promise<{ action: string }> };
 
 export async function POST(req: NextRequest, { params }: Params) {
-  const user = await getCurrentUser(req);
-  if (!user) {
-    return NextResponse.json(
-      { error: "Authentication required. Please sign in to run orchestration." },
-      { status: 401 },
+  const requestId = resolveRequestId(req);
+  const { ipAddress } = getClientContext(req);
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
+  const rate = checkRateLimit(`orchestration:${auth.user.sub}:${ipAddress}`, 30, 60_000);
+  if (!rate.allowed) {
+    return apiError(
+      `Too many orchestration requests. Retry in ${rate.retryAfterSeconds}s.`,
+      429,
+      undefined,
+      { requestId, code: "RATE_LIMITED", headers: { "Retry-After": String(rate.retryAfterSeconds) } },
     );
   }
 
   const { action } = await params;
   if (!ALLOWED_ACTIONS.has(action)) {
-    return NextResponse.json(
-      { error: `Unsupported orchestration action: ${action}` },
-      { status: 400 },
-    );
+    return apiError(`Unsupported orchestration action: ${action}`, 400, undefined, {
+      requestId,
+      code: "VALIDATION_ERROR",
+    });
   }
 
   let body: { problem?: unknown; context?: unknown; request_id?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    return NextResponse.json({ error: "Invalid JSON request body." }, { status: 400 });
+    return apiError("Invalid JSON request body.", 400, undefined, {
+      requestId,
+      code: "INVALID_JSON",
+    });
   }
 
   const problem = typeof body.problem === "string" ? body.problem.trim() : "";
   if (problem.length < 10 || problem.length > 4000) {
-    return NextResponse.json(
-      { error: "Problem description must be between 10 and 4000 characters." },
-      { status: 400 },
-    );
+    return apiError("Problem description must be between 10 and 4000 characters.", 400, undefined, {
+      requestId,
+      code: "VALIDATION_ERROR",
+    });
   }
 
   const context =
@@ -49,46 +58,18 @@ export async function POST(req: NextRequest, { params }: Params) {
       ? body.context.trim().slice(0, 4000)
       : undefined;
 
-  try {
-    const upstream = await fetch(`${API_BASE.replace(/\/$/, "")}/v1/orchestration/${action}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "X-User-Id": user.sub,
-        "X-Org-Id": user.orgId,
-      },
-      body: JSON.stringify({
-        problem,
-        ...(context ? { context } : {}),
-        ...(typeof body.request_id === "string" ? { request_id: body.request_id } : {}),
-      }),
-      signal: AbortSignal.timeout(90_000),
-    });
-
-    const data = await upstream.json().catch(() => null);
-    if (!upstream.ok) {
-      const detail =
-        (data && (data.detail || data.error)) ||
-        `Orchestration backend returned HTTP ${upstream.status}.`;
-      return NextResponse.json({ error: String(detail) }, { status: upstream.status });
-    }
-
-    return NextResponse.json(data, { status: 200 });
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes("Timeout") || msg.includes("abort")) {
-      return NextResponse.json(
-        { error: "Orchestration timed out. Please retry." },
-        { status: 504 },
-      );
-    }
-    return NextResponse.json(
-      {
-        error: "Core orchestration service is offline. Start nexus-api on port 8000.",
-        detail: msg,
-      },
-      { status: 503 },
-    );
-  }
+  return proxyToUpstream({
+    service: "core-api",
+    path: `/v1/orchestration/${action}`,
+    req,
+    user: auth.user,
+    method: "POST",
+    body: {
+      problem,
+      ...(context ? { context } : {}),
+      request_id: typeof body.request_id === "string" ? body.request_id : requestId,
+    },
+    timeoutMs: 90_000,
+    requestId,
+  });
 }

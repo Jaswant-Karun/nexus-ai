@@ -1,25 +1,54 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
+import 'auth_service.dart';
+
+class ApiException implements Exception {
+  final String message;
+  final int? statusCode;
+  final String? code;
+  final String? requestId;
+
+  const ApiException(
+    this.message, {
+    this.statusCode,
+    this.code,
+    this.requestId,
+  });
+
+  @override
+  String toString() => message;
+}
 
 class ApiService {
   ApiService._({http.Client? client}) : _client = client ?? http.Client();
   static final ApiService instance = ApiService._();
 
   final http.Client _client;
-  String? _authToken;
+  final Random _rng = Random();
+  String? _overrideAuthToken;
 
   void setAuthToken(String? token) {
-    _authToken = token;
+    _overrideAuthToken = token;
   }
 
-  Map<String, String> _buildHeaders([Map<String, String>? extra]) {
+  String generateRequestId() {
+    final ts = DateTime.now().millisecondsSinceEpoch.toRadixString(36);
+    final rand = _rng.nextInt(0xffffff).toRadixString(36);
+    return 'nxm_${ts}_$rand';
+  }
+
+  Map<String, String> buildHeaders([Map<String, String>? extra, String? requestId]) {
+    final token = AuthService.instance.token ?? _overrideAuthToken;
     final headers = <String, String>{
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      'X-Request-Id': requestId ?? generateRequestId(),
     };
-    if (_authToken != null && _authToken!.isNotEmpty) {
-      headers['Authorization'] = 'Bearer $_authToken';
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
     }
     if (extra != null) {
       headers.addAll(extra);
@@ -27,44 +56,119 @@ class ApiService {
     return headers;
   }
 
-  Future<dynamic> get(String url, {Duration timeout = const Duration(seconds: 15)}) async {
-    final res = await _client.get(Uri.parse(url), headers: _buildHeaders()).timeout(timeout);
-    if (res.statusCode >= 200 && res.statusCode < 300) {
-      if (res.body.isEmpty) return null;
-      return jsonDecode(res.body);
+  ApiException _parseErrorResponse(http.Response res, String fallbackMessage) {
+    final reqId = res.headers['x-request-id'];
+    try {
+      final decoded = jsonDecode(res.body);
+      if (decoded is Map<String, dynamic>) {
+        final msg = (decoded['error'] ?? decoded['detail'] ?? decoded['message'] ?? fallbackMessage).toString();
+        return ApiException(
+          msg,
+          statusCode: res.statusCode,
+          code: decoded['code']?.toString(),
+          requestId: decoded['request_id']?.toString() ?? reqId,
+        );
+      }
+    } catch (_) {}
+    return ApiException(fallbackMessage, statusCode: res.statusCode, requestId: reqId);
+  }
+
+  Future<dynamic> get(
+    String url, {
+    Duration timeout = const Duration(seconds: 12),
+    int maxRetries = 2,
+    bool retryOnUnauthorized = true,
+  }) async {
+    await ApiConfig.init();
+    final requestId = generateRequestId();
+    Object? lastErr;
+
+    for (var attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        final res = await _client
+            .get(Uri.parse(url), headers: buildHeaders(null, requestId))
+            .timeout(timeout);
+
+        if (res.statusCode == 401 && retryOnUnauthorized) {
+          final refreshed = await AuthService.instance.refreshSession();
+          if (refreshed) {
+            return await get(url, timeout: timeout, maxRetries: maxRetries, retryOnUnauthorized: false);
+          }
+        }
+
+        if ((res.statusCode == 502 || res.statusCode == 503 || res.statusCode == 504) && attempt < maxRetries) {
+          await Future<void>.delayed(Duration(milliseconds: 200 * (1 << attempt)));
+          continue;
+        }
+
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          if (res.body.isEmpty) return null;
+          return jsonDecode(res.body);
+        }
+        throw _parseErrorResponse(res, 'Request failed (HTTP ${res.statusCode})');
+      } on ApiException {
+        rethrow;
+      } catch (err) {
+        lastErr = err;
+        if (attempt < maxRetries) {
+          await Future<void>.delayed(Duration(milliseconds: 200 * (1 << attempt)));
+          continue;
+        }
+      }
     }
-    throw Exception('GET $url failed [${res.statusCode}]: ${res.body}');
+
+    throw ApiException('Service unavailable ($url): $lastErr', statusCode: 503, requestId: requestId);
   }
 
   Future<dynamic> post(
     String url, {
     Map<String, dynamic>? body,
-    Duration timeout = const Duration(seconds: 30),
+    Duration timeout = const Duration(seconds: 45),
+    bool retryOnUnauthorized = true,
   }) async {
-    final res = await _client
-        .post(
-          Uri.parse(url),
-          headers: _buildHeaders(),
-          body: body != null ? jsonEncode(body) : null,
-        )
-        .timeout(timeout);
-
-    if (res.statusCode >= 200 && res.statusCode < 300) {
-      if (res.body.isEmpty) return null;
-      return jsonDecode(res.body);
-    }
-    throw Exception('POST $url failed [${res.statusCode}]: ${res.body}');
-  }
-
-  /// System-wide health probe for FastAPI backend
-  Future<bool> checkBackendHealth() async {
+    await ApiConfig.init();
+    final requestId = generateRequestId();
     try {
       final res = await _client
-          .get(Uri.parse(ApiConfig.backendHealthUrl))
-          .timeout(const Duration(seconds: 3));
-      return res.statusCode == 200;
-    } catch (_) {
-      return false;
+          .post(
+            Uri.parse(url),
+            headers: buildHeaders(null, requestId),
+            body: body != null ? jsonEncode(body) : null,
+          )
+          .timeout(timeout);
+
+      if (res.statusCode == 401 && retryOnUnauthorized) {
+        final refreshed = await AuthService.instance.refreshSession();
+        if (refreshed) {
+          return await post(url, body: body, timeout: timeout, retryOnUnauthorized: false);
+        }
+      }
+
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        if (res.body.isEmpty) return null;
+        return jsonDecode(res.body);
+      }
+      throw _parseErrorResponse(res, 'Request failed (HTTP ${res.statusCode})');
+    } on ApiException {
+      rethrow;
+    } on TimeoutException {
+      throw ApiException('Request timed out after ${timeout.inSeconds}s.', statusCode: 504, code: 'TIMEOUT', requestId: requestId);
+    } catch (err) {
+      throw ApiException('Service unavailable ($url): $err', statusCode: 503, code: 'UNAVAILABLE', requestId: requestId);
     }
+  }
+
+  /// System-wide health probe checking Web BFF first, then Gateway/Core Backend.
+  Future<bool> checkBackendHealth() async {
+    await ApiConfig.init();
+    for (final probeUrl in [ApiConfig.webHealthUrl, ApiConfig.gatewayHealthUrl, ApiConfig.backendHealthUrl]) {
+      try {
+        final res = await _client
+            .get(Uri.parse(probeUrl), headers: buildHeaders())
+            .timeout(const Duration(seconds: 3));
+        if (res.statusCode == 200) return true;
+      } catch (_) {}
+    }
+    return false;
   }
 }

@@ -1,36 +1,35 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { NextRequest } from "next/server";
+import { requireAuth } from "@/lib/rbac";
+import { apiError } from "@/lib/api-response";
+import { proxyToUpstream, resolveRequestId } from "@/lib/backend-client";
 
-const AI_BASE = process.env.AI_SERVICE_URL ?? "http://localhost:8001";
+export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  const requestId = resolveRequestId(req);
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
 
-  const body = await req.json().catch(() => null) as { query?: string; topK?: number } | null;
+  const body = (await req.json().catch(() => null)) as { query?: string; topK?: number } | null;
   const query = body?.query?.trim();
-  if (!query) return NextResponse.json({ success: false, error: "query is required" }, { status: 400 });
+  if (!query) {
+    return apiError("query is required", 400, undefined, { requestId, code: "VALIDATION_ERROR" });
+  }
 
   const topK = Math.min(Math.max(body?.topK ?? 5, 1), 20);
-  try {
-    const response = await fetch(`${AI_BASE}/api/v1/vector-search/search`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        collection: `nexus_docs_${user.orgId}`,
-        query,
-        top_k: topK,
-        filters: { organizationId: user.orgId },
-      }),
-      signal: AbortSignal.timeout(30_000),
-    });
-    const data = await response.json().catch(() => ({ error: "Invalid response from AI service" }));
-    return NextResponse.json({ success: response.ok, ...data }, { status: response.status });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({
-      success: false,
-      error: message.includes("fetch failed") ? "AI service is offline" : "Knowledge search failed",
-    }, { status: 503 });
-  }
+  return proxyToUpstream({
+    service: "ai-service",
+    path: "/api/v1/vector-search/search",
+    req,
+    user: auth.user,
+    method: "POST",
+    body: {
+      collection: `nexus_docs_${auth.user.orgId}`,
+      query,
+      top_k: topK,
+      filters: { organizationId: auth.user.orgId },
+    },
+    timeoutMs: 30_000,
+    requestId,
+  });
 }

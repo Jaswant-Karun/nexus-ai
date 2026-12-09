@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../config/api_config.dart';
+import '../../config/environment.dart';
 
 class ApiSettingsScreen extends StatefulWidget {
   const ApiSettingsScreen({super.key});
@@ -10,6 +11,7 @@ class ApiSettingsScreen extends StatefulWidget {
 
 class _ApiSettingsScreenState extends State<ApiSettingsScreen> {
   final _hostController = TextEditingController();
+  NexusEnvironment _selectedEnv = NexusEnvironment.development;
   bool _testing = false;
   String? _testMessage;
   bool? _testSuccess;
@@ -20,8 +22,28 @@ class _ApiSettingsScreenState extends State<ApiSettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _hostController.text = ApiConfig.currentHost;
-    _runTest();
+    _initStateAsync();
+  }
+
+  Future<void> _initStateAsync() async {
+    await ApiConfig.init();
+    if (!mounted) return;
+    setState(() {
+      _selectedEnv = ApiConfig.currentEnvironment;
+      _hostController.text = _initialInputFor(_selectedEnv);
+    });
+    await _runTest();
+  }
+
+  String _initialInputFor(NexusEnvironment env) {
+    switch (env) {
+      case NexusEnvironment.staging:
+        return ApiConfig.stagingBaseUrl.isNotEmpty ? ApiConfig.stagingBaseUrl : ApiConfig.currentHost;
+      case NexusEnvironment.production:
+        return ApiConfig.productionBaseUrl.isNotEmpty ? ApiConfig.productionBaseUrl : ApiConfig.currentHost;
+      case NexusEnvironment.development:
+        return ApiConfig.currentHost;
+    }
   }
 
   @override
@@ -48,16 +70,19 @@ class _ApiSettingsScreenState extends State<ApiSettingsScreen> {
   }
 
   Future<void> _saveHost() async {
-    final host = _hostController.text.trim();
-    await ApiConfig.setHost(host);
+    final input = _hostController.text.trim();
+    await ApiConfig.setEnvironment(_selectedEnv, customBaseUrl: input);
+    if (input.isNotEmpty) {
+      await ApiConfig.setHost(input);
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Server host saved: ${ApiConfig.currentHost}'),
+        content: Text('Saved ${_selectedEnv.name} configuration (${ApiConfig.webApiBaseUrl})'),
         backgroundColor: _blue,
       ),
     );
-    _runTest();
+    await _runTest();
   }
 
   @override
@@ -72,204 +97,221 @@ class _ApiSettingsScreenState extends State<ApiSettingsScreen> {
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        title: const Text('Backend & Server Settings', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        title: const Text('Backend & Environment Settings', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         backgroundColor: cardBg,
         elevation: 0.5,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Status card
-          Container(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: ListView(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: cardBorder),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: (_testSuccess == true ? const Color(0xff10b981) : Colors.amber).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    _testSuccess == true ? Icons.cloud_done_rounded : Icons.offline_bolt_rounded,
-                    color: _testSuccess == true ? const Color(0xff10b981) : Colors.amber,
-                  ),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: cardBorder),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _testSuccess == true ? 'Connected to NEXUS Server' : 'Standalone On-Device ML Mode',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _testing
-                            ? 'Testing connection...'
-                            : '${_testMessage ?? "Offline intelligence operational."}${_latencyMs != null ? " (${_latencyMs}ms)" : ""}',
-                        style: TextStyle(fontSize: 11, color: textMuted),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Host input card
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: cardBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Server IP / Hostname', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary)),
-                const SizedBox(height: 4),
-                Text(
-                  'Enter the IP address of the computer running NEXUS AI.',
-                  style: TextStyle(fontSize: 11.5, color: textMuted),
-                ),
-                const SizedBox(height: 14),
-
-                TextField(
-                  controller: _hostController,
-                  style: TextStyle(color: textPrimary, fontSize: 14),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.dns_rounded, size: 18, color: _blue),
-                    hintText: '172.168.68.146',
-                    filled: true,
-                    fillColor: isDark ? const Color(0xff131c2e) : const Color(0xfff8fafc),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: cardBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: cardBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _blue, width: 1.5)),
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                Text('Quick Presets:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted)),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                child: Row(
                   children: [
-                    if (ApiConfig.defaultPublicHost.isNotEmpty)
-                      ActionChip(
-                        avatar: const Icon(Icons.public_rounded, size: 14, color: _blue),
-                        label: const Text('Public Host', style: TextStyle(fontWeight: FontWeight.bold)),
-                        backgroundColor: _blue.withValues(alpha: 0.1),
-                        side: const BorderSide(color: _blue),
-                        onPressed: () {
-                          setState(() => _hostController.text = ApiConfig.defaultPublicHost);
-                        },
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: (_testSuccess == true ? const Color(0xff10b981) : Colors.amber).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    if (ApiConfig.defaultLanIp.isNotEmpty)
-                      ActionChip(
-                        avatar: const Icon(Icons.wifi_rounded, size: 14),
-                        label: Text('Local Wi-Fi (${ApiConfig.defaultLanIp})'),
-                        onPressed: () {
-                          setState(() => _hostController.text = ApiConfig.defaultLanIp);
-                        },
-                      ),
-                    ActionChip(
-                      avatar: const Icon(Icons.phone_android_rounded, size: 14),
-                      label: const Text('Emulator (10.0.2.2)'),
-                      onPressed: () {
-                        setState(() => _hostController.text = ApiConfig.defaultEmulatorIp);
-                      },
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.usb_rounded, size: 14),
-                      label: const Text('USB Cable (localhost)'),
-                      onPressed: () {
-                        setState(() => _hostController.text = ApiConfig.defaultLocalhost);
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: _testing
-                            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: _blue))
-                            : const Icon(Icons.refresh_rounded, size: 16),
-                        label: const Text('Test Ping'),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: _blue),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onPressed: _testing ? null : _runTest,
+                      child: Icon(
+                        _testSuccess == true ? Icons.cloud_done_rounded : Icons.cloud_off_rounded,
+                        color: _testSuccess == true ? const Color(0xff10b981) : Colors.amber,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: ElevatedButton.icon(
-                        icon: const Icon(Icons.check_rounded, size: 16, color: Colors.white),
-                        label: const Text('Save & Apply', style: TextStyle(color: Colors.white)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _blue,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onPressed: _saveHost,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _testSuccess == true ? 'Connected to NEXUS Backend' : 'Backend Service Unreachable',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _testing
+                                ? 'Probing health endpoints...'
+                                : '${_testMessage ?? "Check server environment settings."}${_latencyMs != null ? " (${_latencyMs}ms)" : ""}',
+                            style: TextStyle(fontSize: 11, color: textMuted),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
+              ),
+              const SizedBox(height: 20),
 
-          // Endpoints summary
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: cardBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Active Endpoints', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: textPrimary)),
-                const SizedBox(height: 10),
-                _endpointRow('Web API Gateway (Port 3000):', ApiConfig.webApiBaseUrl, textMuted),
-                _endpointRow('FastAPI AI Backend (Port 8000):', ApiConfig.backendBaseUrl, textMuted),
-                _endpointRow('Llama 3.2 Ollama (Port 11434):', ApiConfig.ollamaBaseUrl, textMuted),
-                _endpointRow('NEXUS Agent Stream:', ApiConfig.nexusAgentStreamUrl, textMuted),
-              ],
-            ),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Target Environment', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: NexusEnvironment.values.map((env) {
+                        final selected = env == _selectedEnv;
+                        return ChoiceChip(
+                          label: Text(env.name.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          selected: selected,
+                          onSelected: (_) {
+                            setState(() {
+                              _selectedEnv = env;
+                              _hostController.text = _initialInputFor(env);
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    Text('Server Host or Base URL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary)),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Configure a development loopback host or full staging/production HTTPS URL.',
+                      style: TextStyle(fontSize: 11.5, color: textMuted),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _hostController,
+                      style: TextStyle(color: textPrimary, fontSize: 14),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.dns_rounded, size: 18, color: _blue),
+                        hintText: 'localhost or https://api.nexus.example.com',
+                        filled: true,
+                        fillColor: isDark ? const Color(0xff131c2e) : const Color(0xfff8fafc),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: cardBorder)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: cardBorder)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _blue, width: 1.5)),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text('Development Loopback Presets:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ActionChip(
+                          avatar: const Icon(Icons.phone_android_rounded, size: 14),
+                          label: const Text('Emulator (10.0.2.2)'),
+                          onPressed: () {
+                            setState(() {
+                              _selectedEnv = NexusEnvironment.development;
+                              _hostController.text = ApiConfig.defaultEmulatorIp;
+                            });
+                          },
+                        ),
+                        ActionChip(
+                          avatar: const Icon(Icons.usb_rounded, size: 14),
+                          label: const Text('USB / Localhost'),
+                          onPressed: () {
+                            setState(() {
+                              _selectedEnv = NexusEnvironment.development;
+                              _hostController.text = ApiConfig.defaultLocalhost;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            icon: _testing
+                                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: _blue))
+                                : const Icon(Icons.refresh_rounded, size: 16),
+                            label: const Text('Test Health'),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: _blue),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            onPressed: _testing ? null : _runTest,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            icon: const Icon(Icons.check_rounded, size: 16, color: Colors.white),
+                            label: const Text('Save & Apply', style: TextStyle(color: Colors.white)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _blue,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            onPressed: _saveHost,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Resolved Endpoints (${ApiConfig.currentEnvironment.name.toUpperCase()})',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: textPrimary)),
+                    const SizedBox(height: 10),
+                    _endpointRow('Web BFF:', ApiConfig.webApiBaseUrl, textMuted),
+                    _endpointRow('API Gateway:', ApiConfig.gatewayBaseUrl, textMuted),
+                    _endpointRow('Core Backend:', ApiConfig.backendBaseUrl, textMuted),
+                    _endpointRow('AI Service:', ApiConfig.aiServiceBaseUrl, textMuted),
+                    _endpointRow('Ollama Runtime:', ApiConfig.ollamaBaseUrl, textMuted),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _endpointRow(String title, String url, Color textMuted) {
+  Widget _endpointRow(String label, String url, Color muted) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: _blue)),
-          Text(url, style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace')),
+          SizedBox(
+            width: 110,
+            child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: muted)),
+          ),
+          Expanded(
+            child: SelectableText(
+              url,
+              style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: _blue),
+            ),
+          ),
         ],
       ),
     );

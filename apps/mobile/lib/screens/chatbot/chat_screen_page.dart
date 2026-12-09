@@ -390,17 +390,6 @@ Ask anything or tap a prompt suggestion below to begin!''',
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (ApiConfig.defaultLanIp.isNotEmpty)
-                        _presetChip(
-                          label: 'Wi-Fi LAN (${ApiConfig.defaultLanIp})',
-                          onTap: () {
-                            setModalState(() {
-                              hostController.text = ApiConfig.defaultLanIp;
-                              testResult = null;
-                            });
-                          },
-                          isSelected: hostController.text.trim() == ApiConfig.defaultLanIp,
-                        ),
                       _presetChip(
                         label: 'USB Cable (localhost)',
                         onTap: () {
@@ -434,7 +423,7 @@ Ask anything or tap a prompt suggestion below to begin!''',
                     controller: hostController,
                     style: TextStyle(color: textPrimary, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'e.g. 172.168.68.146 or 192.168.1.X',
+                      hintText: 'e.g. api.nexus.example.com or localhost',
                       hintStyle: TextStyle(color: textMuted),
                       prefixIcon: const Icon(Icons.dns_rounded, size: 18, color: _blue),
                       filled: true,
