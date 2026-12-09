@@ -1,19 +1,41 @@
-import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { NextRequest, NextResponse } from "next/server";
+import {
+  getCurrentUser,
+  getRefreshToken,
+  rotateRefreshSession,
+  setAuthCookies,
+} from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const jwtUser = await getCurrentUser();
+    let jwtUser = await getCurrentUser(req);
+
+    // If access cookie expired in browser, attempt silent rotation via HTTP-only refresh cookie
+    if (!jwtUser) {
+      const refresh = await getRefreshToken();
+      if (refresh) {
+        const rotated = await rotateRefreshSession(refresh, req);
+        if (rotated) {
+          await setAuthCookies(rotated.accessToken, rotated.refreshToken);
+          jwtUser = {
+            sub: rotated.user.id,
+            email: rotated.user.email,
+            name: rotated.user.name,
+            role: rotated.user.role,
+            orgId: rotated.user.organizationId,
+          };
+        }
+      }
+    }
 
     if (!jwtUser) {
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
-    // Fetch fresh data from DB so we always return up-to-date profile
     const user = await prisma.user.findUnique({
       where: { id: jwtUser.sub },
       select: {
@@ -22,9 +44,17 @@ export async function GET() {
         email: true,
         role: true,
         avatarUrl: true,
+        emailVerifiedAt: true,
+        twoFactorEnabled: true,
+        lastLoginAt: true,
         createdAt: true,
         organization: {
           select: { id: true, name: true, plan: true, slug: true },
+        },
+        _count: {
+          select: {
+            sessions: { where: { revokedAt: null, expiresAt: { gt: new Date() } } },
+          },
         },
       },
     });
@@ -32,7 +62,7 @@ export async function GET() {
     if (!user) {
       return NextResponse.json(
         { success: false, error: "User not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -41,7 +71,7 @@ export async function GET() {
     console.error("[me]", err);
     return NextResponse.json(
       { success: false, error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

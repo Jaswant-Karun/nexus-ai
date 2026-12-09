@@ -22,12 +22,19 @@ export default function ForgotPasswordPage() {
     setLoading(true);
 
     try {
-      // When a real password-reset endpoint exists, call it here.
-      // For now we simulate a 1 s delay and show the success state.
-      await new Promise((r) => setTimeout(r, 1000));
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = await res.json().catch(() => ({})) as { success?: boolean; error?: string };
+      if (!res.ok || !data.success) {
+        setError(data.error ?? "Unable to send password reset email. Please try again.");
+        return;
+      }
       setSent(true);
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("Network error. Please check your connection and try again.");
     } finally {
       setLoading(false);
     }

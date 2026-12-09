@@ -15,4 +15,7 @@ class AppRoutes {
   static const String howToUse = '/how-to-use';
   static const String tokens = '/tokens';
   static const String register = '/register';
+  static const String otp = '/otp';
+  static const String forgotPassword = '/forgot-password';
+  static const String resetPassword = '/reset-password';
 }

@@ -78,3 +78,12 @@ export const SharePermission = {
 } as const
 
 export type SharePermission = (typeof SharePermission)[keyof typeof SharePermission]
+
+
+export const VerificationTokenType = {
+  EMAIL_VERIFY: 'EMAIL_VERIFY',
+  PASSWORD_RESET: 'PASSWORD_RESET',
+  OTP_2FA: 'OTP_2FA'
+} as const
+
+export type VerificationTokenType = (typeof VerificationTokenType)[keyof typeof VerificationTokenType]

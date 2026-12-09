@@ -16,7 +16,7 @@
  */
 
 import { NextRequest } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 import { streamChat, anyProvidersConfigured } from "@/lib/ai/nexus";
 import { classifyAndInfer } from "@/lib/ai/local-ml-engine";
 import { prisma } from "@/lib/prisma";
@@ -218,14 +218,9 @@ export async function OPTIONS() {
 
 // ─── POST /api/nexus-agent ────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
-  // Auth check — allow local workspace, mobile app, and authenticated users
-  const user = (await getCurrentUser(req)) ?? {
-    sub: "usr-local-client",
-    email: "admin@nexus.ai",
-    name: "Jaswant Karun",
-    role: "admin",
-    orgId: "org-default",
-  };
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+  const user = auth.user;
 
   // Parse body
   let body: {

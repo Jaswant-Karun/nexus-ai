@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkN8nHealth, executeN8nAgent, executeN8nMultiAgent } from "@/lib/n8n";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
 /**
  * GET /api/workflows/n8n
  * Health check & status of n8n engine.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
   const isHealthy = await checkN8nHealth();
   return NextResponse.json({
     engine: "n8n",
@@ -25,7 +28,9 @@ export async function GET() {
  */
 export async function POST(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
     const body = await req.json();
 
     const { type, prompt, goal, agentId, model, systemPrompt } = body;
@@ -41,8 +46,8 @@ export async function POST(req: NextRequest) {
       agentId,
       model,
       systemPrompt,
-      userId: user?.sub,
-      organizationId: user?.orgId,
+      userId: user.sub,
+      organizationId: user.orgId,
     });
 
     return NextResponse.json(res);

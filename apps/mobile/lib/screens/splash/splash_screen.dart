@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../config/routes.dart';
+import '../../services/auth_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,9 +18,12 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _navigateToNext() async {
-    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    final restored = await AuthService.instance.restoreSession();
+    await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+    Navigator.of(context).pushReplacementNamed(
+      restored ? AppRoutes.dashboard : AppRoutes.onboarding,
+    );
   }
 
   @override

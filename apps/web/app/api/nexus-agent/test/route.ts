@@ -1,17 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/rbac";
 
 export const runtime = "nodejs";
-
-export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    },
-  });
-}
 
 const TEST_SUITE = [
   {
@@ -41,9 +31,18 @@ const TEST_SUITE = [
  * Runs test prompts against the live chatbot pipeline and benchmarks accuracy, response length, and latency.
  */
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req, { roles: ["ADMIN", "SYSTEM"] });
+  if (!auth.ok) return auth.response;
+
   const host = req.headers.get("host") ?? "localhost:3000";
   const protocol = req.headers.get("x-forwarded-proto") ?? "http";
   const agentUrl = `${protocol}://${host}/api/nexus-agent`;
+
+  const forwardHeaders: Record<string, string> = { "Content-Type": "application/json" };
+  const authHeader = req.headers.get("authorization");
+  const cookieHeader = req.headers.get("cookie");
+  if (authHeader) forwardHeaders["Authorization"] = authHeader;
+  if (cookieHeader) forwardHeaders["Cookie"] = cookieHeader;
 
   const results: any[] = [];
   let passedCount = 0;
@@ -53,7 +52,7 @@ export async function POST(req: NextRequest) {
     try {
       const res = await fetch(agentUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: forwardHeaders,
         body: JSON.stringify({
           message: testCase.prompt,
           session_id: `test-runner-${Date.now()}`,
@@ -126,8 +125,6 @@ export async function POST(req: NextRequest) {
     success_rate: `${successRate}%`,
     timestamp: new Date().toISOString(),
     tests: results,
-  }, {
-    headers: { "Access-Control-Allow-Origin": "*" },
   });
 }
 

@@ -1,11 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req, { roles: ["ADMIN", "SYSTEM"] });
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
 
     const [users, orgs, agents, workflows, files, aiJobs, messages, docs] = await Promise.all([
       prisma.user.count(),

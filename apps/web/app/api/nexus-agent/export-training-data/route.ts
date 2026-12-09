@@ -1,22 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAuth } from "@/lib/rbac";
 
 export const runtime = "nodejs";
-
-export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    },
-  });
-}
+export const dynamic = "force-dynamic";
 
 /**
  * GET /api/nexus-agent/export-training-data
  * Exports collected user conversation data formatted as standard JSONL for model fine-tuning and evaluation.
+ * Restricted to ADMIN / SYSTEM or API tokens with "training:export" scope.
  * Query params:
  *   format: "alpaca" | "sharegpt" | "openai" (default: "alpaca")
  *   limit: number (default: 500)
@@ -24,6 +16,12 @@ export async function OPTIONS() {
  */
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireAuth(req, {
+      roles: ["ADMIN", "SYSTEM"],
+      scope: "training:export",
+    });
+    if (!auth.ok) return auth.response;
+
     const { searchParams } = new URL(req.url);
     const format = searchParams.get("format") ?? "alpaca";
     const limit = Math.min(parseInt(searchParams.get("limit") ?? "500", 10), 5000);
@@ -91,13 +89,12 @@ export async function GET(req: NextRequest) {
       headers: {
         "Content-Type": "application/x-jsonlines; charset=utf-8",
         "Content-Disposition": `attachment; filename="nexus_training_data_${Date.now()}.jsonl"`,
-        "Access-Control-Allow-Origin": "*",
       },
     });
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err?.message || "Failed to export training data" },
-      { status: 500, headers: { "Access-Control-Allow-Origin": "*" } }
+      { status: 500 }
     );
   }
 }

@@ -1,99 +1,172 @@
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
+import { prisma } from "@/lib/prisma";
+import { generateOpaqueToken, hashToken } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
+import { getClientContext } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/audit";
 
-interface ApiTokenRecord {
+function formatTokenView(t: {
   id: string;
   name: string;
   prefix: string;
-  secret?: string;
-  scope: string;
-  created: string;
-  lastUsed: string;
+  scopes: string[];
+  expiresAt: Date | null;
+  lastUsedAt: Date | null;
+  revokedAt: Date | null;
+  createdAt: Date;
+}) {
+  return {
+    id: t.id,
+    name: t.name,
+    prefix: t.prefix,
+    scope: t.scopes.join(", "),
+    scopes: t.scopes,
+    expiresAt: t.expiresAt?.toISOString() ?? null,
+    lastUsed: t.lastUsedAt ? t.lastUsedAt.toISOString() : "Never",
+    lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
+    revokedAt: t.revokedAt?.toISOString() ?? null,
+    created: t.createdAt.toISOString(),
+    createdAt: t.createdAt.toISOString(),
+  };
 }
 
-// In-memory persistent token registry with realistic enterprise defaults
-let tokenStore: ApiTokenRecord[] = [
-  {
-    id: "tok_prod_01",
-    name: "Production Worker Key",
-    prefix: "nx_live_99fa****************",
-    secret: "nx_live_99fa84c20e11894b9aa102848c",
-    scope: "Full Access (Read/Write)",
-    created: "Today, 10:24 AM",
-    lastUsed: "4 mins ago",
-  },
-  {
-    id: "tok_stage_02",
-    name: "Staging CI/CD Pipeline",
-    prefix: "nx_test_41ca****************",
-    secret: "nx_test_41ca27b878201a09d37449a11",
-    scope: "Agent Dispatch Only",
-    created: "Yesterday, 3:15 PM",
-    lastUsed: "1 hour ago",
-  },
-  {
-    id: "tok_mobile_03",
-    name: "Nexus Mobile Client",
-    prefix: "nx_live_77be****************",
-    secret: "nx_live_77be312a0d99ef87b4112c33",
-    scope: "Mobile & Agent Telemetry",
-    created: "Sep 12, 2026",
-    lastUsed: "Just now",
-  },
-];
+export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
 
-export async function GET() {
+  const records = await prisma.apiToken.findMany({
+    where: {
+      organizationId: auth.user.orgId,
+      ...(auth.user.role.toUpperCase() === "ADMIN" ? {} : { userId: auth.user.sub }),
+      revokedAt: null,
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      prefix: true,
+      scopes: true,
+      expiresAt: true,
+      lastUsedAt: true,
+      revokedAt: true,
+      createdAt: true,
+    },
+  });
+
   return NextResponse.json({
     success: true,
-    tokens: tokenStore,
+    tokens: records.map(formatTokenView),
   });
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
+  const { ipAddress, userAgent } = getClientContext(req);
   try {
-    const body = await req.json().catch(() => ({}));
-    const name = body.name?.trim() || "Generated Access Token";
-    const scope = body.scope?.trim() || "Full Access (Read/Write)";
+    const body = (await req.json().catch(() => null)) as {
+      name?: string;
+      scope?: string;
+      scopes?: string[];
+      expiresInDays?: number;
+    } | null;
 
-    const rawHex = crypto.randomBytes(16).toString("hex");
-    const secret = `nx_live_${rawHex}`;
-    const prefix = `nx_live_${rawHex.substring(0, 4)}****************`;
+    const name = body?.name?.trim() || "";
+    if (!name || name.length > 100) {
+      return NextResponse.json(
+        { success: false, error: "Token name is required (1-100 characters)." },
+        { status: 400 },
+      );
+    }
 
-    const newToken: ApiTokenRecord = {
-      id: `tok_${Date.now()}`,
-      name,
-      prefix,
-      secret,
-      scope,
-      created: "Just now",
-      lastUsed: "Never",
-    };
+    const scopes = Array.isArray(body?.scopes) && body.scopes.length > 0
+      ? body.scopes.map((s) => String(s).trim()).filter(Boolean)
+      : [body?.scope?.trim() || "agents:run"];
 
-    tokenStore = [newToken, ...tokenStore];
+    const expiresInDays =
+      typeof body?.expiresInDays === "number" && body.expiresInDays > 0
+        ? Math.min(body.expiresInDays, 365)
+        : 90;
 
-    return NextResponse.json({
-      success: true,
-      token: newToken,
-      message: "API token generated successfully. Store it safely.",
+    const expiresAt = new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000);
+    const rawSecret = generateOpaqueToken("nx_live_", 24);
+    const prefix = `${rawSecret.slice(0, 12)}****************`;
+    const tokenHash = hashToken(rawSecret);
+
+    const created = await prisma.apiToken.create({
+      data: {
+        name,
+        prefix,
+        tokenHash,
+        scopes,
+        userId: auth.user.sub,
+        organizationId: auth.user.orgId,
+        expiresAt,
+      },
     });
-  } catch (err) {
+
+    await logSecurityEvent({
+      userId: auth.user.sub,
+      organizationId: auth.user.orgId,
+      email: auth.user.email,
+      event: "API_TOKEN_CREATED",
+      ipAddress,
+      userAgent,
+      metadata: { tokenId: created.id, scopes, expiresAt: expiresAt.toISOString() },
+    });
+
+    // Return raw secret ONCE; it is never stored in plaintext or returned again.
     return NextResponse.json(
-      { success: false, error: "Failed to generate token" },
-      { status: 500 }
+      {
+        success: true,
+        token: {
+          ...formatTokenView(created),
+          secret: rawSecret,
+        },
+        message: "API token generated. Copy the secret now; it will not be shown again.",
+      },
+      { status: 201 },
     );
+  } catch (err) {
+    console.error("[tokens POST]", err);
+    return NextResponse.json({ success: false, error: "Failed to generate token" }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-    if (!id) {
-      return NextResponse.json({ success: false, error: "Token ID required" }, { status: 400 });
-    }
-    tokenStore = tokenStore.filter((t) => t.id !== id);
-    return NextResponse.json({ success: true, message: "Token revoked successfully" });
-  } catch (err) {
-    return NextResponse.json({ success: false, error: "Failed to revoke token" }, { status: 500 });
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
+  const { ipAddress, userAgent } = getClientContext(req);
+  const id = req.nextUrl.searchParams.get("id")?.trim();
+  if (!id) {
+    return NextResponse.json({ success: false, error: "Token ID required" }, { status: 400 });
   }
+
+  const result = await prisma.apiToken.updateMany({
+    where: {
+      id,
+      organizationId: auth.user.orgId,
+      ...(auth.user.role.toUpperCase() === "ADMIN" ? {} : { userId: auth.user.sub }),
+      revokedAt: null,
+    },
+    data: { revokedAt: new Date() },
+  });
+
+  if (result.count === 0) {
+    return NextResponse.json({ success: false, error: "Token not found" }, { status: 404 });
+  }
+
+  await logSecurityEvent({
+    userId: auth.user.sub,
+    organizationId: auth.user.orgId,
+    email: auth.user.email,
+    event: "API_TOKEN_REVOKED",
+    ipAddress,
+    userAgent,
+    metadata: { tokenId: id },
+  });
+
+  return NextResponse.json({ success: true, message: "Token revoked successfully" });
 }

@@ -26,12 +26,21 @@ class _TokenScreenState extends State<TokenScreen> {
 
   Future<void> _loadTokens() async {
     setState(() => _isLoading = true);
-    final tokens = await _tokenService.getTokens();
-    if (mounted) {
-      setState(() {
-        _tokens = tokens;
-        _isLoading = false;
-      });
+    try {
+      final tokens = await _tokenService.getTokens();
+      if (mounted) {
+        setState(() {
+          _tokens = tokens;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
     }
   }
 
@@ -100,23 +109,34 @@ class _TokenScreenState extends State<TokenScreen> {
                     if (name.isEmpty) return;
                     Navigator.of(ctx).pop();
 
-                    final token = await _tokenService.generateToken(
-                      name: name,
-                      scope: selectedScope,
-                    );
-
-                    if (mounted) {
-                      setState(() {
-                        _tokens.insert(0, token);
-                        _newlyCreatedSecret = token.secret;
-                      });
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('API Token generated successfully!'),
-                          backgroundColor: Color(0xff10b981),
-                        ),
+                    try {
+                      final token = await _tokenService.generateToken(
+                        name: name,
+                        scope: selectedScope,
                       );
+
+                      if (mounted) {
+                        setState(() {
+                          _tokens.insert(0, token);
+                          _newlyCreatedSecret = token.secret;
+                        });
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('API Token generated successfully!'),
+                            backgroundColor: Color(0xff10b981),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(e.toString().replaceFirst('Exception: ', '')),
+                            backgroundColor: const Color(0xffef4444),
+                          ),
+                        );
+                      }
                     }
                   },
                   child: const Text('Generate Token'),
@@ -395,12 +415,23 @@ class _TokenScreenState extends State<TokenScreen> {
                                   ),
                                 );
                                 if (confirm == true) {
-                                  await _tokenService.revokeToken(token.id);
-                                  setState(() => _tokens.removeWhere((t) => t.id == token.id));
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Token revoked.')),
-                                    );
+                                  try {
+                                    await _tokenService.revokeToken(token.id);
+                                    if (mounted) {
+                                      setState(() => _tokens.removeWhere((t) => t.id == token.id));
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Token revoked.')),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(e.toString().replaceFirst('Exception: ', '')),
+                                          backgroundColor: const Color(0xffef4444),
+                                        ),
+                                      );
+                                    }
                                   }
                                 }
                               },

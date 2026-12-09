@@ -114,6 +114,14 @@ class ApiConfig {
   // Auth & Token endpoints
   static String get loginUrl => '$webApiBaseUrl/api/auth/login';
   static String get registerUrl => '$webApiBaseUrl/api/auth/register';
+  static String get refreshUrl => '$webApiBaseUrl/api/auth/refresh';
+  static String get logoutUrl => '$webApiBaseUrl/api/auth/logout';
+  static String get meUrl => '$webApiBaseUrl/api/auth/me';
+  static String get forgotPasswordUrl => '$webApiBaseUrl/api/auth/forgot-password';
+  static String get resetPasswordUrl => '$webApiBaseUrl/api/auth/reset-password';
+  static String get otpRequestUrl => '$webApiBaseUrl/api/auth/otp/request';
+  static String get otpVerifyUrl => '$webApiBaseUrl/api/auth/otp/verify';
+  static String get verifyEmailUrl => '$webApiBaseUrl/api/auth/verify-email';
   static String get tokensUrl => '$webApiBaseUrl/api/tokens';
   static String get backendTokensUrl => '$backendBaseUrl/v1/tokens';
 

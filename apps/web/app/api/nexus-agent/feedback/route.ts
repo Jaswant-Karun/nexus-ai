@@ -1,18 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAuth } from "@/lib/rbac";
 
 export const runtime = "nodejs";
-
-export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    },
-  });
-}
 
 /**
  * POST /api/nexus-agent/feedback
@@ -20,6 +10,9 @@ export async function OPTIONS() {
  */
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+
     const body = await req.json() as {
       sample_id?: string;
       rating: number; // 1 = positive (thumbs up), -1 = negative (thumbs down)
@@ -30,7 +23,7 @@ export async function POST(req: NextRequest) {
     if (body.rating !== 1 && body.rating !== -1) {
       return NextResponse.json(
         { success: false, error: "Rating must be 1 (positive) or -1 (negative)." },
-        { status: 400, headers: { "Access-Control-Allow-Origin": "*" } }
+        { status: 400 }
       );
     }
 
@@ -42,10 +35,7 @@ export async function POST(req: NextRequest) {
           feedback: body.feedback ?? null,
         },
       });
-      return NextResponse.json(
-        { success: true, id: updated.id, rating: updated.rating },
-        { headers: { "Access-Control-Allow-Origin": "*" } }
-      );
+      return NextResponse.json({ success: true, id: updated.id, rating: updated.rating });
     }
 
     if (body.session_id) {
@@ -61,21 +51,18 @@ export async function POST(req: NextRequest) {
             feedback: body.feedback ?? null,
           },
         });
-        return NextResponse.json(
-          { success: true, id: updated.id, rating: updated.rating },
-          { headers: { "Access-Control-Allow-Origin": "*" } }
-        );
+        return NextResponse.json({ success: true, id: updated.id, rating: updated.rating });
       }
     }
 
     return NextResponse.json(
       { success: false, error: "Sample not found to record feedback." },
-      { status: 404, headers: { "Access-Control-Allow-Origin": "*" } }
+      { status: 404 }
     );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err?.message || "Failed to record feedback" },
-      { status: 500, headers: { "Access-Control-Allow-Origin": "*" } }
+      { status: 500 }
     );
   }
 }
@@ -84,8 +71,11 @@ export async function POST(req: NextRequest) {
  * GET /api/nexus-agent/feedback
  * Returns metrics and stats of collected data
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+
     const totalSamples = await prisma.chatTrainingSample.count();
     const positiveCount = await prisma.chatTrainingSample.count({ where: { rating: 1 } });
     const negativeCount = await prisma.chatTrainingSample.count({ where: { rating: -1 } });
@@ -98,13 +88,11 @@ export async function GET() {
       satisfaction_rate: totalSamples > 0 && (positiveCount + negativeCount) > 0
         ? `${((positiveCount / (positiveCount + negativeCount)) * 100).toFixed(1)}%`
         : "100%",
-    }, {
-      headers: { "Access-Control-Allow-Origin": "*" },
     });
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err?.message },
-      { status: 500, headers: { "Access-Control-Allow-Origin": "*" } }
+      { status: 500 }
     );
   }
 }

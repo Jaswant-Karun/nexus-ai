@@ -1,10 +1,16 @@
+import crypto from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies, headers } from "next/headers";
 import type { NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getClientContext } from "@/lib/rate-limit";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 export const COOKIE_NAME = "nexus_token";
+export const REFRESH_COOKIE_NAME = "nexus_refresh";
+export const ACCESS_TOKEN_TTL_SECONDS = 60 * 15; // 15 minutes
+export const REFRESH_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const SALT_ROUNDS = 12;
 
 function getSecret(): Uint8Array {
@@ -13,27 +19,84 @@ function getSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
+// ─── Hashing & Opaque Tokens ──────────────────────────────────────────────────
+export function hashToken(raw: string): string {
+  return crypto.createHash("sha256").update(raw).digest("hex");
+}
+
+export function generateOpaqueToken(prefix = "", byteLen = 32): string {
+  return `${prefix}${crypto.randomBytes(byteLen).toString("hex")}`;
+}
+
+export function generateNumericOtp(length = 6): string {
+  const max = 10 ** length;
+  const num = crypto.randomInt(0, max);
+  return String(num).padStart(length, "0");
+}
+
 // ─── JWT ──────────────────────────────────────────────────────────────────────
 export interface JWTPayload {
-  sub: string;          // userId
+  sub: string;
   email: string;
   name: string;
   role: string;
   orgId: string;
+  sessionId?: string;
+  tokenType?: "access" | "2fa_challenge";
+  authType?: "jwt" | "api_token";
+  scopes?: string[];
+  tokenId?: string;
 }
 
-export async function signToken(payload: JWTPayload): Promise<string> {
-  return new SignJWT({ ...payload })
+export async function signToken(
+  payload: JWTPayload,
+  expiresIn = "15m",
+): Promise<string> {
+  return new SignJWT({ ...payload, tokenType: payload.tokenType ?? "access" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime(expiresIn)
+    .sign(getSecret());
+}
+
+export async function signChallengeToken(userId: string, email: string): Promise<string> {
+  return new SignJWT({
+    sub: userId,
+    email,
+    name: "",
+    role: "PENDING_2FA",
+    orgId: "",
+    tokenType: "2fa_challenge",
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("10m")
     .sign(getSecret());
 }
 
 export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
     const { payload } = await jwtVerify(token, getSecret());
-    return payload as unknown as JWTPayload;
+    const parsed = payload as unknown as JWTPayload;
+    if (parsed.tokenType === "2fa_challenge") {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export async function verifyChallengeToken(
+  token: string,
+): Promise<{ sub: string; email: string } | null> {
+  try {
+    const { payload } = await jwtVerify(token, getSecret());
+    const parsed = payload as unknown as JWTPayload;
+    if (parsed.tokenType !== "2fa_challenge" || !parsed.sub || !parsed.email) {
+      return null;
+    }
+    return { sub: parsed.sub, email: parsed.email };
   } catch {
     return null;
   }
@@ -46,7 +109,7 @@ export async function hashPassword(password: string): Promise<string> {
 
 export async function comparePassword(
   plain: string,
-  hashed: string
+  hashed: string,
 ): Promise<boolean> {
   return bcrypt.compare(plain, hashed);
 }
@@ -59,7 +122,29 @@ export async function setAuthCookie(token: string): Promise<void> {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: ACCESS_TOKEN_TTL_SECONDS,
+  });
+}
+
+export async function setAuthCookies(
+  accessToken: string,
+  refreshToken: string,
+): Promise<void> {
+  const cookieStore = await cookies();
+  const isProd = process.env.NODE_ENV === "production";
+  cookieStore.set(COOKIE_NAME, accessToken, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: "lax",
+    path: "/",
+    maxAge: ACCESS_TOKEN_TTL_SECONDS,
+  });
+  cookieStore.set(REFRESH_COOKIE_NAME, refreshToken, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: "lax",
+    path: "/",
+    maxAge: REFRESH_TOKEN_TTL_SECONDS,
   });
 }
 
@@ -72,47 +157,249 @@ export async function getAuthToken(): Promise<string | null> {
   }
 }
 
+export async function getRefreshToken(): Promise<string | null> {
+  try {
+    const cookieStore = await cookies();
+    return cookieStore.get(REFRESH_COOKIE_NAME)?.value ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function clearAuthCookie(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(COOKIE_NAME);
+  cookieStore.delete(REFRESH_COOKIE_NAME);
 }
 
-// ─── Get current user from request, bearer token, cookie, or API key ───────────
+// ─── Session Lifecycle (Access + Refresh Tokens) ──────────────────────────────
+export interface SessionUserInput {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  organizationId: string;
+}
+
+export async function createSession(
+  user: SessionUserInput,
+  req?: NextRequest,
+): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  sessionId: string;
+  expiresIn: number;
+}> {
+  const refreshToken = generateOpaqueToken("nx_rt_", 32);
+  const refreshTokenHash = hashToken(refreshToken);
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000);
+  const { ipAddress, userAgent } = getClientContext(req);
+
+  const session = await prisma.userSession.create({
+    data: {
+      userId: user.id,
+      refreshTokenHash,
+      ipAddress,
+      userAgent,
+      expiresAt,
+    },
+    select: { id: true },
+  });
+
+  const accessToken = await signToken({
+    sub: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    orgId: user.organizationId,
+    sessionId: session.id,
+    authType: "jwt",
+  });
+
+  return {
+    accessToken,
+    refreshToken,
+    sessionId: session.id,
+    expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+  };
+}
+
+export async function rotateRefreshSession(
+  refreshToken: string,
+  req?: NextRequest,
+): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    organizationId: string;
+    organizationName: string;
+    organizationPlan: string;
+  };
+} | null> {
+  const tokenHash = hashToken(refreshToken);
+  const session = await prisma.userSession.findUnique({
+    where: { refreshTokenHash: tokenHash },
+    include: {
+      user: {
+        include: { organization: true },
+      },
+    },
+  });
+
+  if (!session || session.revokedAt || session.expiresAt <= new Date()) {
+    return null;
+  }
+
+  const nextRefresh = generateOpaqueToken("nx_rt_", 32);
+  const nextRefreshHash = hashToken(nextRefresh);
+  const nextExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000);
+  const { ipAddress, userAgent } = getClientContext(req);
+
+  await prisma.userSession.update({
+    where: { id: session.id },
+    data: {
+      refreshTokenHash: nextRefreshHash,
+      expiresAt: nextExpiresAt,
+      lastRefreshedAt: new Date(),
+      ipAddress,
+      userAgent,
+    },
+  });
+
+  const accessToken = await signToken({
+    sub: session.user.id,
+    email: session.user.email,
+    name: session.user.name,
+    role: session.user.role,
+    orgId: session.user.organizationId,
+    sessionId: session.id,
+    authType: "jwt",
+  });
+
+  return {
+    accessToken,
+    refreshToken: nextRefresh,
+    expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+    user: {
+      id: session.user.id,
+      email: session.user.email,
+      name: session.user.name,
+      role: session.user.role,
+      organizationId: session.user.organizationId,
+      organizationName: session.user.organization.name,
+      organizationPlan: session.user.organization.plan,
+    },
+  };
+}
+
+export async function revokeSessionByRefreshToken(refreshToken: string): Promise<void> {
+  const tokenHash = hashToken(refreshToken);
+  await prisma.userSession.updateMany({
+    where: { refreshTokenHash: tokenHash, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+}
+
+export async function revokeAllUserSessions(userId: string): Promise<void> {
+  await prisma.userSession.updateMany({
+    where: { userId, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+}
+
+// ─── API Token Verification (Hashed Lookup in PostgreSQL) ─────────────────────
+export async function verifyApiToken(rawToken: string): Promise<JWTPayload | null> {
+  const tokenHash = hashToken(rawToken);
+  const record = await prisma.apiToken.findUnique({
+    where: { tokenHash },
+    include: {
+      user: {
+        select: { id: true, email: true, name: true, role: true, organizationId: true },
+      },
+    },
+  });
+
+  if (!record || record.revokedAt) {
+    return null;
+  }
+  if (record.expiresAt && record.expiresAt <= new Date()) {
+    return null;
+  }
+
+  // Update lastUsedAt non-blockingly
+  prisma.apiToken
+    .update({
+      where: { id: record.id },
+      data: { lastUsedAt: new Date() },
+    })
+    .catch((err) => console.error("[api-token] failed updating lastUsedAt", err));
+
+  return {
+    sub: record.user.id,
+    email: record.user.email,
+    name: record.user.name,
+    role: record.user.role,
+    orgId: record.organizationId,
+    authType: "api_token",
+    scopes: record.scopes,
+    tokenId: record.id,
+  };
+}
+
+async function resolveBearerOrApiKey(
+  authHeader: string | null,
+  apiKeyHeader: string | null,
+): Promise<JWTPayload | null> {
+  const candidate =
+    authHeader?.startsWith("Bearer ")
+      ? authHeader.slice(7).trim()
+      : apiKeyHeader?.trim() || "";
+
+  if (!candidate) return null;
+
+  if (candidate.startsWith("nx_live_") || candidate.startsWith("nx_test_")) {
+    return verifyApiToken(candidate);
+  }
+
+  return verifyToken(candidate);
+}
+
+// ─── Get current user from Bearer JWT, hashed API token, or HTTP-only cookie ──
 export async function getCurrentUser(req?: NextRequest): Promise<JWTPayload | null> {
-  // 1. Direct NextRequest inspection (if passed)
+  // 1. Direct NextRequest inspection
   if (req) {
-    const authHeader = req.headers.get("authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      const token = authHeader.slice(7).trim();
-      if (token.startsWith("nx_live_") || token.startsWith("nexus_")) {
-        return { sub: "usr-live-api", email: "admin@nexus.ai", name: "Nexus User", role: "admin", orgId: "org-default" };
-      }
-      const verified = await verifyToken(token);
+    const resolved = await resolveBearerOrApiKey(
+      req.headers.get("authorization"),
+      req.headers.get("x-api-key"),
+    );
+    if (resolved) return resolved;
+
+    const cookieVal = req.cookies.get(COOKIE_NAME)?.value;
+    if (cookieVal) {
+      const verified = await verifyToken(cookieVal);
       if (verified) return verified;
     }
-    const apiKey = req.headers.get("x-api-key");
-    if (apiKey?.startsWith("nx_live_")) {
-      return { sub: "usr-live-api", email: "admin@nexus.ai", name: "Nexus User", role: "admin", orgId: "org-default" };
-    }
+    return null;
   }
 
   // 2. Incoming Next.js headers inspection
   try {
     const headerList = await headers();
-    const authHeader = headerList.get("authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      const token = authHeader.slice(7).trim();
-      if (token.startsWith("nx_live_") || token.startsWith("nexus_")) {
-        return { sub: "usr-live-api", email: "admin@nexus.ai", name: "Nexus User", role: "admin", orgId: "org-default" };
-      }
-      const verified = await verifyToken(token);
-      if (verified) return verified;
-    }
+    const resolved = await resolveBearerOrApiKey(
+      headerList.get("authorization"),
+      headerList.get("x-api-key"),
+    );
+    if (resolved) return resolved;
   } catch {
-    // Header context not available (e.g. background job)
+    // Header context not available
   }
 
-  // 3. Cookie inspection
+  // 3. HTTP-only cookie inspection
   try {
     const token = await getAuthToken();
     if (token) {
@@ -123,12 +410,5 @@ export async function getCurrentUser(req?: NextRequest): Promise<JWTPayload | nu
     // Cookie context not available
   }
 
-  // 4. Default authenticated client user for mobile app and local dev environments
-  return {
-    sub: "usr-nexus-client",
-    email: "client@nexus.ai",
-    name: "Nexus Client",
-    role: "admin",
-    orgId: "org-default",
-  };
+  return null;
 }

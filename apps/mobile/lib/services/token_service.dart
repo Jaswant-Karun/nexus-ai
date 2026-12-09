@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
+import 'auth_service.dart';
 
 class ApiToken {
   final String id;
@@ -23,13 +24,13 @@ class ApiToken {
 
   factory ApiToken.fromJson(Map<String, dynamic> json) {
     return ApiToken(
-      id: json['id'] ?? 'tok_${DateTime.now().millisecondsSinceEpoch}',
-      name: json['name'] ?? 'API Access Token',
-      prefix: json['prefix'] ?? 'nx_live_****',
-      secret: json['secret'],
-      scope: json['scope'] ?? 'Full Access (Read/Write)',
-      created: json['created'] ?? 'Recently',
-      lastUsed: json['lastUsed'] ?? 'Never',
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] ?? 'API Access Token').toString(),
+      prefix: (json['prefix'] ?? 'nx_live_****').toString(),
+      secret: json['secret']?.toString(),
+      scope: (json['scope'] ?? 'agents:execute').toString(),
+      created: (json['created'] ?? '').toString(),
+      lastUsed: (json['lastUsed'] ?? 'Never').toString(),
     );
   }
 }
@@ -38,97 +39,61 @@ class TokenService {
   TokenService._();
   static final TokenService instance = TokenService._();
 
-  final List<ApiToken> _localCache = [];
+  Map<String, String> _authHeaders() {
+    final token = AuthService.instance.token;
+    return {
+      'Content-Type': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
 
   Future<List<ApiToken>> getTokens() async {
-    try {
-      final response = await http
-          .get(Uri.parse(ApiConfig.tokensUrl))
-          .timeout(const Duration(seconds: 3));
+    await ApiConfig.init();
+    final response = await http
+        .get(Uri.parse(ApiConfig.tokensUrl), headers: _authHeaders())
+        .timeout(const Duration(seconds: 6));
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['success'] == true && data['tokens'] is List) {
-          final list = (data['tokens'] as List)
-              .map((e) => ApiToken.fromJson(e as Map<String, dynamic>))
-              .toList();
-          return list;
-        }
-      }
-    } catch (_) {
-      // Return local cache on network error
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode == 200 && data['success'] == true && data['tokens'] is List) {
+      return (data['tokens'] as List)
+          .map((e) => ApiToken.fromJson(e as Map<String, dynamic>))
+          .toList();
     }
-    return List.unmodifiable(_localCache);
+    throw Exception(data['error'] ?? 'Failed to fetch API tokens');
   }
 
   Future<ApiToken> generateToken({
     required String name,
     required String scope,
+    int? expiresInDays,
   }) async {
-    try {
-      final response = await http
-          .post(
-            Uri.parse(ApiConfig.tokensUrl),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'name': name, 'scope': scope}),
-          )
-          .timeout(const Duration(seconds: 4));
+    await ApiConfig.init();
+    final response = await http
+        .post(
+          Uri.parse(ApiConfig.tokensUrl),
+          headers: _authHeaders(),
+          body: jsonEncode({
+            'name': name,
+            'scope': scope,
+            if (expiresInDays != null && expiresInDays > 0) 'expiresInDays': expiresInDays,
+          }),
+        )
+        .timeout(const Duration(seconds: 6));
 
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final data = jsonDecode(response.body);
-        if (data['success'] == true && data['token'] != null) {
-          final token = ApiToken.fromJson(data['token']);
-          _localCache.insert(0, token);
-          return token;
-        }
-      }
-    } catch (_) {
-      // Fallback generation via backend or local crypto
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode >= 200 && response.statusCode < 300 && data['success'] == true && data['token'] != null) {
+      return ApiToken.fromJson(data['token'] as Map<String, dynamic>);
     }
-
-    // Try FastAPI backend direct endpoint
-    try {
-      final response = await http
-          .post(
-            Uri.parse(ApiConfig.backendTokensUrl),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'label': name, 'scope': scope}),
-          )
-          .timeout(const Duration(seconds: 3));
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['token'] != null) {
-          final token = ApiToken.fromJson(data['token']);
-          _localCache.insert(0, token);
-          return token;
-        }
-      }
-    } catch (_) {}
-
-    // Offline generation
-    final randHex = DateTime.now().millisecondsSinceEpoch.toRadixString(16) +
-        '84f7b2c9e10a';
-    final secret = 'nx_live_$randHex';
-    final token = ApiToken(
-      id: 'tok_${DateTime.now().millisecondsSinceEpoch}',
-      name: name,
-      prefix: 'nx_live_${randHex.substring(0, 4)}****************',
-      secret: secret,
-      scope: scope,
-      created: 'Just now',
-      lastUsed: 'Never',
-    );
-    _localCache.insert(0, token);
-    return token;
+    throw Exception(data['error'] ?? 'Failed to create API token');
   }
 
   Future<void> revokeToken(String id) async {
-    _localCache.removeWhere((t) => t.id == id);
-    try {
-      await http.delete(Uri.parse('${ApiConfig.tokensUrl}?id=$id')).timeout(
-            const Duration(seconds: 2),
-          );
-    } catch (_) {}
+    await ApiConfig.init();
+    final uri = Uri.parse('${ApiConfig.tokensUrl}?id=${Uri.encodeComponent(id)}');
+    final response = await http.delete(uri, headers: _authHeaders()).timeout(const Duration(seconds: 6));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      throw Exception(data['error'] ?? 'Failed to revoke API token');
+    }
   }
 }

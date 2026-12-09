@@ -4,6 +4,8 @@ import '../guide/how_to_use_screen.dart';
 import '../tokens/token_screen.dart';
 import 'api_settings.dart';
 import '../../config/api_config.dart';
+import '../../config/routes.dart';
+import '../../services/auth_service.dart';
 import '../../services/biometric_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -921,6 +923,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: _rbac,
             activeThumbColor: _blue,
             onChanged: (v) => setState(() => _rbac = v),
+          ),
+          Divider(height: 20, color: cardBorder),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final req = await AuthService.instance.requestOtp();
+                  if (!mounted) return;
+                  if (req.success) {
+                    Navigator.of(context).pushNamed(
+                      AppRoutes.otp,
+                      arguments: {'enableTwoFactor': true, 'email': AuthService.instance.currentUser?.email},
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(req.message)));
+                  }
+                },
+                icon: const Icon(Icons.verified_user_outlined, size: 18),
+                label: const Text('Enroll 2FA OTP'),
+              ),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xffef4444)),
+                onPressed: () async {
+                  await AuthService.instance.signOut();
+                  if (!mounted) return;
+                  Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (r) => false);
+                },
+                icon: const Icon(Icons.logout_rounded, size: 18),
+                label: const Text('Sign Out'),
+              ),
+            ],
           ),
         ],
       ),

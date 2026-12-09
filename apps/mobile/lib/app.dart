@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'config/routes.dart';
 import 'screens/analytics/analytics_dashboard.dart';
+import 'screens/authentication/forgot_password.dart';
 import 'screens/authentication/login_screen.dart';
+import 'screens/authentication/otp_screen.dart';
+import 'screens/authentication/register_screen.dart';
+import 'screens/authentication/reset_password.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/guide/how_to_use_screen.dart';
 import 'screens/knowledge/knowledge_screen.dart';
@@ -35,7 +39,10 @@ class NexusApp extends StatelessWidget {
             AppRoutes.splash: (_) => const SplashScreen(),
             AppRoutes.onboarding: (_) => const OnboardingScreen(),
             AppRoutes.login: (_) => const LoginScreen(),
-            AppRoutes.register: (_) => const LoginScreen(),
+            AppRoutes.register: (_) => const RegisterScreen(),
+            AppRoutes.otp: (_) => const OtpScreen(),
+            AppRoutes.forgotPassword: (_) => const ForgotPasswordScreen(),
+            AppRoutes.resetPassword: (_) => const ResetPasswordScreen(),
             AppRoutes.dashboard: (_) => const DashboardScreen(),
             AppRoutes.profile: (_) => const ProfileScreen(),
             AppRoutes.settings: (_) => const SettingsScreen(),

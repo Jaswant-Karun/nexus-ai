@@ -9,6 +9,10 @@ jobs:
   quality:
     runs-on: ubuntu-latest
 
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexus_ai
+      JWT_SECRET: ci-test-jwt-secret-must-be-at-least-32-chars
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -19,7 +23,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Set up Python
@@ -31,14 +35,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Python API dependencies
-        run: >-
-          python -m pip install --disable-pip-version-check
-          "fastapi>=0.115,<1.0"
-          "pydantic>=2.8,<3.0"
-          "uvicorn[standard]>=0.30,<1.0"
+        run: python -m pip install --disable-pip-version-check -r backend/api/requirements.txt
 
       - name: Validate Prisma schema
         run: pnpm db:validate
+
+      - name: Generate Prisma client
+        run: pnpm --filter @nexus-ai/web db:generate
 
       - name: Run TypeScript & Python tests
         run: pnpm test
@@ -47,6 +50,4 @@ jobs:
         run: pnpm typecheck
 
       - name: Build workspace applications
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexus_ai
         run: pnpm build

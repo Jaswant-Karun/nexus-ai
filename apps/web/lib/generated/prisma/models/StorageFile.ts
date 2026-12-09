@@ -982,10 +982,6 @@ export type BigIntFieldUpdateOperationsInput = {
   divide?: bigint | number
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type EnumVirusScanStatusFieldUpdateOperationsInput = {
   set?: $Enums.VirusScanStatus
 }

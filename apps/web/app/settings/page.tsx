@@ -294,80 +294,71 @@ function ApiTokenManager() {
     scope: string;
     created: string;
     lastUsed: string;
-  }>>([
-    {
-      id: "tok_prod_01",
-      name: "Production Worker Key",
-      prefix: "nx_live_99fa****************",
-      secret: "nx_live_99fa84c20e11894b9aa102848c",
-      scope: "Full Access (Read/Write)",
-      created: "Today, 10:24 AM",
-      lastUsed: "4 mins ago",
-    },
-    {
-      id: "tok_stage_02",
-      name: "Staging CI/CD Pipeline",
-      prefix: "nx_test_41ca****************",
-      secret: "nx_test_41ca27b878201a09d37449a11",
-      scope: "Agent Dispatch Only",
-      created: "Yesterday, 3:15 PM",
-      lastUsed: "1 hour ago",
-    },
-  ]);
+    expiresAt?: string | null;
+  }>>([]);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [newKeyName, setNewKeyName] = useState("");
-  const [newKeyScope, setNewKeyScope] = useState("Full Access (Read/Write)");
+  const [newKeyScope, setNewKeyScope] = useState("agents:execute, chat:write");
+  const [expiresInDays, setExpiresInDays] = useState<string>("90");
   const [justCreatedSecret, setJustCreatedSecret] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [loadingList, setLoadingList] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadTokens = async () => {
+    setLoadingList(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/tokens", { credentials: "include" });
+      const data = await res.json().catch(() => ({})) as { success?: boolean; tokens?: typeof tokens; error?: string };
+      if (!res.ok || !data.success || !Array.isArray(data.tokens)) {
+        setError(data.error ?? "Failed to load API tokens.");
+        return;
+      }
+      setTokens(data.tokens);
+    } catch {
+      setError("Network error while loading API tokens.");
+    } finally {
+      setLoadingList(false);
+    }
+  };
 
   useEffect(() => {
-    fetch("/api/tokens")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.tokens)) {
-          setTokens(data.tokens);
-        }
-      })
-      .catch(() => {});
+    loadTokens();
   }, []);
 
   const handleCreateToken = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newKeyName.trim()) return;
     setLoading(true);
+    setError(null);
 
     try {
+      const scopes = newKeyScope.split(",").map((s) => s.trim()).filter(Boolean);
+      const parsedDays = Number(expiresInDays);
       const res = await fetch("/api/tokens", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newKeyName.trim(), scope: newKeyScope }),
+        credentials: "include",
+        body: JSON.stringify({
+          name: newKeyName.trim(),
+          scopes,
+          ...(Number.isFinite(parsedDays) && parsedDays > 0 ? { expiresInDays: parsedDays } : {}),
+        }),
       });
-      const data = await res.json();
-      if (data.success && data.token) {
-        setTokens((prev) => [data.token, ...prev]);
-        setJustCreatedSecret(data.token.secret || null);
-        setNewKeyName("");
-        setIsGenerating(false);
+      const data = await res.json().catch(() => ({})) as { success?: boolean; token?: (typeof tokens)[number]; error?: string };
+      if (!res.ok || !data.success || !data.token) {
+        setError(data.error ?? "Failed to generate API token.");
+        return;
       }
-    } catch {
-      // Offline fallback
-      const hex = Math.random().toString(36).substring(2, 12) + Math.random().toString(36).substring(2, 12);
-      const secret = `nx_live_${hex}`;
-      const entry = {
-        id: `tok_${Date.now()}`,
-        name: newKeyName.trim(),
-        prefix: `nx_live_${hex.substring(0, 4)}****************`,
-        secret,
-        scope: newKeyScope,
-        created: "Just now",
-        lastUsed: "Never",
-      };
-      setTokens((prev) => [entry, ...prev]);
-      setJustCreatedSecret(secret);
+      setTokens((prev) => [data.token!, ...prev]);
+      setJustCreatedSecret(data.token.secret || null);
       setNewKeyName("");
       setIsGenerating(false);
+    } catch {
+      setError("Network error — could not create API token.");
     } finally {
       setLoading(false);
     }
@@ -380,8 +371,21 @@ function ApiTokenManager() {
   };
 
   const revokeToken = async (id: string) => {
-    setTokens((prev) => prev.filter((t) => t.id !== id));
-    fetch(`/api/tokens?id=${id}`, { method: "DELETE" }).catch(() => {});
+    setError(null);
+    try {
+      const res = await fetch(`/api/tokens?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({})) as { error?: string };
+        setError(data.error ?? "Failed to revoke API token.");
+        return;
+      }
+      setTokens((prev) => prev.filter((t) => t.id !== id));
+    } catch {
+      setError("Network error — could not revoke API token.");
+    }
   };
 
   return (
@@ -442,7 +446,7 @@ function ApiTokenManager() {
               <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                 Create New Access Token
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-slate-600 dark:text-gray-300 mb-1">
                     Token Label / Name
@@ -450,7 +454,7 @@ function ApiTokenManager() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Mobile iOS Client, Production Worker"
+                    placeholder="e.g. Mobile Client, CI Pipeline"
                     value={newKeyName}
                     onChange={(e) => setNewKeyName(e.target.value)}
                     className="w-full bg-white dark:bg-gray-950 border border-slate-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-500"
@@ -465,10 +469,25 @@ function ApiTokenManager() {
                     onChange={(e) => setNewKeyScope(e.target.value)}
                     className="w-full bg-white dark:bg-gray-950 border border-slate-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-500"
                   >
-                    <option value="Full Access (Read/Write)">Full Access (Read/Write)</option>
-                    <option value="Agent Dispatch Only">Agent Dispatch Only</option>
-                    <option value="Read-Only Telemetry">Read-Only Telemetry</option>
-                    <option value="Mobile & Workflows">Mobile & Workflows</option>
+                    <option value="*">Full Access (*)</option>
+                    <option value="agents:execute, chat:write">Agents &amp; Chat</option>
+                    <option value="usage:read, workflows:read">Read-Only Telemetry</option>
+                    <option value="training:export">Training Export (Admin)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-gray-300 mb-1">
+                    Expiration
+                  </label>
+                  <select
+                    value={expiresInDays}
+                    onChange={(e) => setExpiresInDays(e.target.value)}
+                    className="w-full bg-white dark:bg-gray-950 border border-slate-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-500"
+                  >
+                    <option value="30">30 days</option>
+                    <option value="90">90 days</option>
+                    <option value="365">1 year</option>
+                    <option value="0">Never</option>
                   </select>
                 </div>
               </div>
@@ -491,9 +510,22 @@ function ApiTokenManager() {
             </form>
           )}
 
+          {error && (
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/30 dark:border-red-900/50 flex items-center justify-between gap-2 text-xs text-red-600 dark:text-red-400">
+              <span>{error}</span>
+              <button type="button" onClick={loadTokens} className="font-semibold underline shrink-0">
+                Retry
+              </button>
+            </div>
+          )}
+
           {/* Active Tokens List */}
           <div className="divide-y divide-slate-200 dark:divide-gray-800">
-            {tokens.map((token) => (
+            {loadingList ? (
+              <p className="py-4 text-xs text-slate-500 dark:text-gray-400">Loading API tokens…</p>
+            ) : tokens.length === 0 ? (
+              <p className="py-4 text-xs text-slate-500 dark:text-gray-400">No active API tokens. Create one above to integrate CLI or SDK clients.</p>
+            ) : tokens.map((token) => (
               <div key={token.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">

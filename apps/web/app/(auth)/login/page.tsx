@@ -18,8 +18,24 @@ function LoginForm() {
   const [registered, setRegistered] = useState(false);
 
   useEffect(() => {
-    if (searchParams.get("registered") === "1") setRegistered(true);
-  }, [searchParams]);
+    if (searchParams.get("registered") === "1") {
+      setRegistered(true);
+      return;
+    }
+    if (searchParams.get("logged_out") === "1") return;
+
+    let cancelled = false;
+    fetch("/api/auth/refresh", { method: "POST", credentials: "include" })
+      .then((res) => {
+        if (!cancelled && res.ok) {
+          router.replace(redirectTo);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams, redirectTo, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,9 +49,24 @@ function LoginForm() {
       const res  = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      const data = await res.json() as { success: boolean; error?: string };
+      const data = await res.json() as {
+        success: boolean;
+        error?: string;
+        requires2fa?: boolean;
+        challengeToken?: string;
+      };
+      if (data.requires2fa && data.challengeToken) {
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem("nexus_2fa_challenge", data.challengeToken);
+          sessionStorage.setItem("nexus_2fa_redirect", redirectTo);
+          sessionStorage.setItem("nexus_2fa_email", email.trim());
+        }
+        router.push("/2fa");
+        return;
+      }
       if (!res.ok || !data.success) {
         setError(data.error ?? "Login failed. Please try again.");
         return;
@@ -241,6 +272,12 @@ function LoginForm() {
             Don&apos;t have an account?{" "}
             <Link href="/register" className="font-semibold text-brand-400 hover:text-brand-300 transition-colors">
               Create account
+            </Link>
+          </p>
+          <p className="mt-2 text-center text-xs text-dark-500">
+            Need to verify your email?{" "}
+            <Link href="/verify-email" className="text-dark-300 hover:text-white underline transition-colors">
+              Verify or resend link
             </Link>
           </p>
         </div>

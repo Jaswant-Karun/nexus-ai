@@ -497,14 +497,6 @@ export type KnowledgeDocumentUncheckedUpdateManyWithoutOrganizationNestedInput =
   deleteMany?: Prisma.KnowledgeDocumentScalarWhereInput | Prisma.KnowledgeDocumentScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type KnowledgeDocumentCreateWithoutOrganizationInput = {
   id?: string
   title: string

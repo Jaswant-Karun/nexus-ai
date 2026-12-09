@@ -34,6 +34,7 @@ const PROTECTED_PREFIXES = [
   "/calendar",
   "/integrations",
   "/organization",
+  "/organization-invite",
   "/admin",
   "/developer",
   "/help",
@@ -42,12 +43,12 @@ const PROTECTED_PREFIXES = [
 // Routes only for unauthenticated users (redirect to /dashboard if already logged in)
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
-async function verifyToken(token: string): Promise<boolean> {
+async function verifyToken(token: string): Promise<{ role?: string } | null> {
   try {
-    await jwtVerify(token, getSecret());
-    return true;
+    const { payload } = await jwtVerify(token, getSecret());
+    return { role: typeof payload.role === "string" ? payload.role : undefined };
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -66,20 +67,28 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    const valid = await verifyToken(token);
-    if (!valid) {
-      // Invalid/expired token — clear cookie and send to login cleanly (no loop)
+    const payload = await verifyToken(token);
+    if (!payload) {
+      // Invalid/expired token — send to login cleanly so client can attempt refresh
       const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("from", pathname);
       const response = NextResponse.redirect(loginUrl);
       response.cookies.delete(COOKIE_NAME);
       return response;
+    }
+
+    if (pathname.startsWith("/admin")) {
+      const role = (payload.role ?? "").toUpperCase();
+      if (role !== "ADMIN" && role !== "SYSTEM") {
+        return NextResponse.redirect(new URL("/dashboard", request.url));
+      }
     }
   }
 
   // ── Auth routes with a valid token → redirect to /dashboard ─────────────
   if (isAuthRoute && token) {
-    const valid = await verifyToken(token);
-    if (valid) {
+    const payload = await verifyToken(token);
+    if (payload) {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }

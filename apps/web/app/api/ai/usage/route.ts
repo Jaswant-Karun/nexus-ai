@@ -12,12 +12,16 @@
  *   }
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getUsageStore } from "@/lib/ai/usage";
+import { requireAuth } from "@/lib/rbac";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
   const store = getUsageStore();
   const summary = store.getSummary();
   const recent = store.getRecent(50);

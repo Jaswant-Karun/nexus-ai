@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { chat, streamChat, anyProvidersConfigured } from "@/lib/ai/nexus";
 import type { ChatRequest as NexusChatRequest } from "@/lib/ai/types";
 import { ProviderError } from "@/lib/ai/errors";
+import { requireAuth } from "@/lib/rbac";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
   let body: NexusChatRequest;
   try {
     body = (await req.json()) as NexusChatRequest;
