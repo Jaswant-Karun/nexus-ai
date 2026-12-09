@@ -51,51 +51,76 @@ def create_plan(req: PlanRequest) -> PlanResponse:
         f"Max subtasks: {req.max_subtasks}"
     )
 
+    raw = ""
+    tokens = 0
+
     try:
-        resp = _get_client().chat.completions.create(
-            model=req.model,
-            messages=[
-                {"role": "system", "content": _SYSTEM},
-                {"role": "user",   "content": user_msg},
-            ],
-            temperature=0.2,
-            response_format={"type": "json_object"},
-        )
-        raw    = resp.choices[0].message.content or "{}"
-        tokens = resp.usage.total_tokens if resp.usage else 0
-    except Exception as exc:
-        err_str = str(exc)
-        if "insufficient_quota" in err_str or "credit_balance_exhausted" in err_str or "invalid_api_key" in err_str:
-            raw = json.dumps({
-                "strategy": "Sequential task execution (offline/fallback mode)",
-                "reasoning": f"Plan generated for goal '{req.goal}' [OpenAI quota/key limited]",
-                "subtasks": [
-                    {
-                        "id": "t1",
-                        "title": f"Analyze requirement: {req.goal[:30]}...",
-                        "description": "Initial task analysis and setup",
-                        "priority": "high",
-                        "depends_on": [],
-                        "agent_role": "analyst",
-                        "estimated_tokens": 300,
-                        "tools_required": []
-                    },
-                    {
-                        "id": "t2",
-                        "title": "Execute core logic",
-                        "description": "Implementation of requested workflow steps",
-                        "priority": "medium",
-                        "depends_on": ["t1"],
-                        "agent_role": "coder",
-                        "estimated_tokens": 500,
-                        "tools_required": []
-                    }
+        import sys
+        from pathlib import Path
+        agents_dir = str(Path(__file__).resolve().parents[3] / "agents")
+        if agents_dir not in sys.path:
+            sys.path.insert(0, agents_dir)
+        from shared.llm_client import chat as shared_chat, provider_info
+
+        if provider_info().get("active_provider") not in (None, "none"):
+            raw, tokens = shared_chat(
+                [
+                    {"role": "system", "content": _SYSTEM},
+                    {"role": "user", "content": user_msg},
                 ],
-                "execution_order": ["t1", "t2"]
-            })
-            tokens = 0
-        else:
-            raise exc
+                model=req.model,
+                temperature=0.2,
+                max_tokens=1600,
+            )
+    except Exception:
+        raw = ""
+
+    if not raw:
+        try:
+            resp = _get_client().chat.completions.create(
+                model=req.model,
+                messages=[
+                    {"role": "system", "content": _SYSTEM},
+                    {"role": "user",   "content": user_msg},
+                ],
+                temperature=0.2,
+                response_format={"type": "json_object"},
+            )
+            raw    = resp.choices[0].message.content or "{}"
+            tokens = resp.usage.total_tokens if resp.usage else 0
+        except Exception as exc:
+            err_str = str(exc)
+            if "insufficient_quota" in err_str or "credit_balance_exhausted" in err_str or "invalid_api_key" in err_str or "Connection" in err_str or "AuthenticationError" in type(exc).__name__:
+                raw = json.dumps({
+                    "strategy": "Sequential task execution (offline/fallback mode)",
+                    "reasoning": f"Plan generated for goal '{req.goal}' [provider unavailable]",
+                    "subtasks": [
+                        {
+                            "id": "t1",
+                            "title": f"Analyze requirement: {req.goal[:30]}...",
+                            "description": "Initial task analysis and setup",
+                            "priority": "high",
+                            "depends_on": [],
+                            "agent_role": "analyst",
+                            "estimated_tokens": 300,
+                            "tools_required": []
+                        },
+                        {
+                            "id": "t2",
+                            "title": "Execute core logic",
+                            "description": "Implementation of requested workflow steps",
+                            "priority": "medium",
+                            "depends_on": ["t1"],
+                            "agent_role": "coder",
+                            "estimated_tokens": 500,
+                            "tools_required": []
+                        }
+                    ],
+                    "execution_order": ["t1", "t2"]
+                })
+                tokens = 0
+            else:
+                raise exc
     data   = json.loads(raw)
 
     subtasks: list[SubTask] = []

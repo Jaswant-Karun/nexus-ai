@@ -9,11 +9,11 @@ class ApiConfig {
 
   static const String _prefKeyHost = 'nexus_custom_server_host';
 
-  /// Primary Public HTTPS Cloud Tunnel (Works globally across ANY mobile network: 4G, 5G, external Wi-Fi)
-  static const String defaultPublicHost = 'nexus-ai-karun.loca.lt';
+  /// Optional public HTTPS host injected via --dart-define=NEXUS_PUBLIC_HOST=...
+  static const String defaultPublicHost = String.fromEnvironment('NEXUS_PUBLIC_HOST');
 
-  /// Local development network (same Wi-Fi router)
-  static const String defaultLanIp = '192.168.1.36';
+  /// Optional LAN IP injected via --dart-define=NEXUS_API_HOST=...
+  static const String defaultLanIp = String.fromEnvironment('NEXUS_API_HOST');
 
   /// Android Emulator loopback
   static const String defaultEmulatorIp = '10.0.2.2';
@@ -21,8 +21,15 @@ class ApiConfig {
   /// USB Debugging / Localhost
   static const String defaultLocalhost = 'localhost';
 
-  /// Default to global public host so any device works on ANY network out of the box
-  static String _activeHost = defaultPublicHost;
+  static String get _fallbackDefaultHost {
+    if (defaultPublicHost.isNotEmpty) return defaultPublicHost;
+    if (defaultLanIp.isNotEmpty) return defaultLanIp;
+    if (!kIsWeb && Platform.isAndroid) return defaultEmulatorIp;
+    return defaultLocalhost;
+  }
+
+  /// Active server host (persisted via SharedPreferences or configured at build time)
+  static String _activeHost = defaultPublicHost.isNotEmpty ? defaultPublicHost : defaultLocalhost;
   static bool _initialized = false;
 
   /// Check whether a given host is a public domain or an internal IP/localhost
@@ -40,14 +47,10 @@ class ApiConfig {
       if (saved != null && saved.trim().isNotEmpty) {
         _activeHost = _cleanHost(saved);
       } else {
-        if (!kIsWeb && Platform.isAndroid) {
-          _activeHost = defaultPublicHost;
-        } else {
-          _activeHost = defaultLocalhost;
-        }
+        _activeHost = _fallbackDefaultHost;
       }
     } catch (_) {
-      _activeHost = defaultPublicHost;
+      _activeHost = defaultLocalhost;
     } finally {
       _initialized = true;
     }
@@ -76,7 +79,7 @@ class ApiConfig {
     if (h.contains(':')) {
       h = h.split(':').first;
     }
-    return h.trim().isEmpty ? defaultPublicHost : h.trim();
+    return h.trim().isEmpty ? _fallbackDefaultHost : h.trim();
   }
 
   // Base URLs
@@ -94,6 +97,13 @@ class ApiConfig {
     return 'http://$_activeHost:8000';
   }
 
+  static String get aiServiceBaseUrl {
+    if (isPublicHost(_activeHost)) {
+      return 'https://$_activeHost/api/ai';
+    }
+    return 'http://$_activeHost:8001';
+  }
+
   static String get ollamaBaseUrl {
     if (isPublicHost(_activeHost)) {
       return 'https://$_activeHost';
@@ -108,6 +118,13 @@ class ApiConfig {
   static String get backendTokensUrl => '$backendBaseUrl/v1/tokens';
 
   // AI & Workflows endpoints
+  static String get modelsListUrl => '$backendBaseUrl/v1/models';
+  static String get agentsListUrl => '$aiServiceBaseUrl/api/v1/agents/list';
+  static String get agentsRunUrl => '$aiServiceBaseUrl/api/v1/agents/run';
+  static String get webAgentsUrl => '$webApiBaseUrl/api/agents';
+  static String get orchestrationPlanUrl => '$backendBaseUrl/v1/orchestration/plan';
+  static String get orchestrationExecuteUrl => '$backendBaseUrl/v1/orchestration/execute';
+  static String get orchestrationReportUrl => '$backendBaseUrl/v1/orchestration/report';
   static String get nexusAgentStreamUrl => '$webApiBaseUrl/api/nexus-agent';
   static String get feedbackUrl => '$webApiBaseUrl/api/nexus-agent/feedback';
   static String get exportTrainingDataUrl => '$webApiBaseUrl/api/nexus-agent/export-training-data';
@@ -124,7 +141,13 @@ class ApiConfig {
   static Future<Map<String, dynamic>> testConnection([String? candidateHost]) async {
     final targets = candidateHost != null
         ? [_cleanHost(candidateHost)]
-        : ArraySet([_activeHost, defaultPublicHost, defaultLanIp, defaultEmulatorIp, defaultLocalhost]);
+        : ArraySet([
+            _activeHost,
+            if (defaultPublicHost.isNotEmpty) defaultPublicHost,
+            if (defaultLanIp.isNotEmpty) defaultLanIp,
+            defaultEmulatorIp,
+            defaultLocalhost,
+          ]);
 
     final stopwatch = Stopwatch()..start();
 

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import json
+import logging
+import re
 from uuid import uuid4
 
+from schemas.model import ModelMessage, ModelRequest
 from schemas.orchestration import (
 	AgentStep,
 	EvidenceItem,
@@ -12,6 +16,10 @@ from schemas.orchestration import (
 	WorkflowNode,
 	WorkflowExecutionState,
 )
+from services.model_router import available_providers, complete_with_fallback
+
+
+logger = logging.getLogger("nexus.orchestration")
 
 
 AGENT_ROLES = (
@@ -22,6 +30,107 @@ AGENT_ROLES = (
 	("Critic Agent", "Challenge assumptions, cost, and feasibility."),
 	("Validator Agent", "Check the plan for completeness and risks."),
 )
+
+
+def _parse_json_object(raw: str) -> dict | None:
+	text = raw.strip()
+	if text.startswith("```"):
+		text = re.sub(r"^```(?:json)?\s*", "", text)
+		text = re.sub(r"\s*```$", "", text)
+	start = text.find("{")
+	end = text.rfind("}")
+	if start == -1 or end == -1 or end <= start:
+		return None
+	try:
+		parsed = json.loads(text[start:end + 1])
+		return parsed if isinstance(parsed, dict) else None
+	except json.JSONDecodeError:
+		return None
+
+
+def _run_live_council_synthesis(problem: str, domain: str, context: str | None) -> tuple[dict, str, str] | None:
+	if not available_providers():
+		return None
+
+	system_prompt = (
+		"You are the NEXUS Adaptive Multi-Agent Council Coordinator. "
+		"Do NOT output hidden chain-of-thought or internal scratchpads. "
+		"Return ONLY valid JSON with concise, grounded workflow explanations, evidence, decision factors, and validation results.\n"
+		"Required JSON schema:\n"
+		"{\n"
+		'  "intent": "string",\n'
+		'  "domain": "string",\n'
+		'  "plan": ["step 1", "step 2", "step 3", "step 4"],\n'
+		'  "agent_outputs": {\n'
+		'    "Research Agent": "concise domain context",\n'
+		'    "Knowledge Agent": "key concepts and dependencies",\n'
+		'    "Reasoning Agent": "option comparison and trade-offs",\n'
+		'    "Recommendation Agent": "recommended solution",\n'
+		'    "Critic Agent": "key cost and feasibility risks",\n'
+		'    "Validator Agent": "completeness and constraint check"\n'
+		'  },\n'
+		'  "decision_factors": ["factor 1", "factor 2", "factor 3", "factor 4"],\n'
+		'  "assumptions": ["assumption 1", "assumption 2"],\n'
+		'  "confidence": 85,\n'
+		'  "final_output": "concise summary of the validated outcome"\n'
+		"}"
+	)
+	user_prompt = f"Problem: {problem}\nDetected domain: {domain}"
+	if context:
+		user_prompt += f"\nAdditional context: {context}"
+
+	try:
+		response = complete_with_fallback(
+			ModelRequest(
+				messages=[
+					ModelMessage(role="system", content=system_prompt),
+					ModelMessage(role="user", content=user_prompt),
+				],
+				temperature=0.2,
+				max_tokens=1100,
+			)
+		)
+		parsed = _parse_json_object(response.content)
+		if not parsed:
+			logger.warning("Live AI orchestration returned non-JSON output; using deterministic fallback.")
+			return None
+		return parsed, response.provider, response.model
+	except Exception as exc:
+		logger.warning("Live AI orchestration fallback triggered: %s", exc)
+		return None
+
+
+def _run_live_report_synthesis(plan: OrchestrationResponse) -> dict | None:
+	if not available_providers():
+		return None
+
+	system_prompt = (
+		"You are the NEXUS Solution Report Synthesizer. "
+		"Do NOT expose hidden chain-of-thought. Return ONLY valid JSON with keys:\n"
+		'{"title": str, "summary": str, "recommendation": str, '
+		'"implementation_steps": [str, ...], "cost_estimate": str, "risks": [str, ...]}'
+	)
+	agent_summary = "\n".join(f"- {a.name}: {a.output}" for a in plan.agents)
+	user_prompt = (
+		f"Problem: {plan.problem}\nDomain: {plan.domain}\n"
+		f"Decision factors: {', '.join(plan.decision_factors)}\n"
+		f"Council findings:\n{agent_summary}"
+	)
+	try:
+		response = complete_with_fallback(
+			ModelRequest(
+				messages=[
+					ModelMessage(role="system", content=system_prompt),
+					ModelMessage(role="user", content=user_prompt),
+				],
+				temperature=0.2,
+				max_tokens=900,
+			)
+		)
+		return _parse_json_object(response.content)
+	except Exception as exc:
+		logger.warning("Live AI report synthesis fallback triggered: %s", exc)
+		return None
 
 
 def build_orchestration(request: OrchestrationRequest) -> OrchestrationResponse:
@@ -94,17 +203,73 @@ def execute_orchestration(request: OrchestrationRequest) -> OrchestrationRespons
 	completed_nodes = [node.id for node in plan.workflow]
 	completed_at = datetime.now(UTC).isoformat()
 
+	live = _run_live_council_synthesis(plan.problem, domain, request.context)
+	if live:
+		parsed, provider_name, model_name = live
+		raw_outputs = parsed.get("agent_outputs") if isinstance(parsed.get("agent_outputs"), dict) else {}
+		updated_agents = [
+			agent.model_copy(
+				update={
+					"status": "completed",
+					"output": str(raw_outputs.get(agent.name) or f"{agent.name} completed its {domain} review."),
+				}
+			)
+			for agent in plan.agents
+		]
+		resolved_domain = str(parsed.get("domain") or domain).strip() or domain
+		resolved_intent = str(parsed.get("intent") or plan.intent).strip() or plan.intent
+		resolved_plan = [str(s) for s in parsed.get("plan", []) if str(s).strip()] or plan.plan
+		resolved_factors = [str(f) for f in parsed.get("decision_factors", []) if str(f).strip()] or plan.decision_factors
+		resolved_assumptions = [str(a) for a in parsed.get("assumptions", []) if str(a).strip()] or plan.assumptions
+		try:
+			raw_conf = int(parsed.get("confidence", min(plan.confidence + 10, 100)))
+			confidence = max(0, min(100, raw_conf))
+		except (TypeError, ValueError):
+			confidence = min(plan.confidence + 10, 100)
+		final_output = str(parsed.get("final_output") or f"Completed explainable {resolved_domain} workflow via {provider_name} ({model_name}).")
+		evidence = [
+			*plan.evidence,
+			EvidenceItem(
+				title="Live multi-agent council synthesis",
+				source=f"{provider_name}:{model_name}",
+				relevance="Structured council outputs, decision factors, and validation checks",
+			),
+		]
+	else:
+		updated_agents = [
+			agent.model_copy(
+				update={
+					"status": "completed",
+					"output": f"{agent.name} completed its {domain} review and returned evidence for the next stage.",
+				}
+			)
+			for agent in plan.agents
+		]
+		resolved_domain = domain
+		resolved_intent = plan.intent
+		resolved_plan = plan.plan
+		resolved_factors = plan.decision_factors
+		resolved_assumptions = plan.assumptions
+		confidence = min(plan.confidence + 10, 100)
+		final_output = f"Completed explainable {domain} workflow with {len(plan.agents)} specialized agents (deterministic fallback)."
+		evidence = [
+			*plan.evidence,
+			EvidenceItem(
+				title="Deterministic workflow synthesis",
+				source="Nexus AWSE Fallback",
+				relevance="Executed locally without external LLM dependency",
+			),
+		]
+
 	return plan.model_copy(
 		update={
-			"agents": [
-				agent.model_copy(
-					update={
-						"status": "completed",
-						"output": f"{agent.name} completed its {domain} review and returned evidence for the next stage.",
-					}
-				)
-				for agent in plan.agents
-			],
+			"intent": resolved_intent,
+			"domain": resolved_domain,
+			"plan": resolved_plan,
+			"agents": updated_agents,
+			"decision_factors": resolved_factors,
+			"assumptions": resolved_assumptions,
+			"evidence": evidence,
 			"next_actions": [
 				"Review the completed agent evidence",
 				"Generate a costed implementation plan",
@@ -112,16 +277,16 @@ def execute_orchestration(request: OrchestrationRequest) -> OrchestrationRespons
 			],
 			"workflow": [node.model_copy(update={"status": "completed"}) for node in plan.workflow],
 			"validation_status": "passed",
-			"confidence": min(plan.confidence + 10, 100),
+			"confidence": confidence,
 			"execution": plan.execution.model_copy(
 				update={
 					"status": "completed",
 					"current_node": None,
 					"completed_nodes": completed_nodes,
 					"end_time": completed_at,
-					"agent_outputs": {agent.name: agent.output for agent in plan.agents},
-					"metrics": {"completed_nodes": float(len(completed_nodes)), "confidence": float(min(plan.confidence + 10, 100))},
-					"final_output": f"Completed explainable {domain} workflow with {len(plan.agents)} specialized agents.",
+					"agent_outputs": {agent.name: agent.output for agent in updated_agents},
+					"metrics": {"completed_nodes": float(len(completed_nodes)), "confidence": float(confidence)},
+					"final_output": final_output,
 				},
 			),
 		}
@@ -130,6 +295,21 @@ def execute_orchestration(request: OrchestrationRequest) -> OrchestrationRespons
 
 def generate_solution_report(request: OrchestrationRequest) -> SolutionReport:
 	plan = execute_orchestration(request)
+	live_report = _run_live_report_synthesis(plan)
+	if live_report:
+		steps = [str(s) for s in live_report.get("implementation_steps", []) if str(s).strip()]
+		risks = [str(r) for r in live_report.get("risks", []) if str(r).strip()]
+		if live_report.get("recommendation") and steps:
+			return SolutionReport(
+				request_id=plan.request_id,
+				title=str(live_report.get("title") or f"Nexus solution report: {plan.domain}"),
+				summary=str(live_report.get("summary") or f"A validated starting direction for: {plan.problem}"),
+				recommendation=str(live_report["recommendation"]),
+				implementation_steps=steps,
+				cost_estimate=str(live_report.get("cost_estimate") or "Estimate derived from pilot constraints; validate local vendor pricing."),
+				risks=risks or ["Local operating conditions require field validation"],
+			)
+
 	if plan.domain == "agriculture":
 		recommendation = "Use soil-moisture sensing with solar-powered drip irrigation and a low-bandwidth mobile alert workflow."
 		cost = "Pilot estimate: $250-$600 per small plot, excluding labor and local installation."

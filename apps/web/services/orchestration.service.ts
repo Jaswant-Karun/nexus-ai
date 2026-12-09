@@ -72,59 +72,45 @@ export interface SolutionReport {
   risks: string[];
 }
 
+async function postOrchestration<T>(
+  action: "plan" | "execute" | "report",
+  request: OrchestrationRequest,
+): Promise<T> {
+  const response = await fetch(`/api/orchestration/${action}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+
+  const payload = (await response.json().catch(() => null)) as
+    | (T & { error?: string; detail?: string })
+    | null;
+
+  if (!response.ok || !payload) {
+    const message =
+      payload?.error ??
+      payload?.detail ??
+      `Orchestration ${action} failed (HTTP ${response.status}).`;
+    throw new Error(message);
+  }
+
+  return payload as T;
+}
+
 export async function createOrchestrationPlan(
   request: OrchestrationRequest,
 ): Promise<OrchestrationResponse> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/v1/orchestration/plan`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error("The orchestration service could not create a plan.");
-  }
-
-  return response.json() as Promise<OrchestrationResponse>;
+  return postOrchestration<OrchestrationResponse>("plan", request);
 }
 
 export async function executeAgentCouncil(
   request: OrchestrationRequest,
 ): Promise<OrchestrationResponse> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/v1/orchestration/execute`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error("The agent council could not be executed.");
-  }
-
-  return response.json() as Promise<OrchestrationResponse>;
+  return postOrchestration<OrchestrationResponse>("execute", request);
 }
 
 export async function generateSolutionReport(
   request: OrchestrationRequest,
 ): Promise<SolutionReport> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/v1/orchestration/report`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error("The solution report could not be generated.");
-  }
-
-  return response.json() as Promise<SolutionReport>;
+  return postOrchestration<SolutionReport>("report", request);
 }
