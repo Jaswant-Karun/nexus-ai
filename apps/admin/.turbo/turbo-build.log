@@ -38,7 +38,7 @@ Route (app)                              Size     First Load JS
   └ other shared chunks (total)          1.95 kB
 
 
-ƒ Middleware                             31.9 kB
+ƒ Middleware                             32.6 kB
 
 ○  (Static)  prerendered as static content
 
