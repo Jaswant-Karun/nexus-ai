@@ -15,6 +15,50 @@ class AiService {
   AiService._();
   static final AiService instance = AiService._();
 
+  /// Fetch centralized model catalog (prefers canonical Web `/api/models`, falls back to AI service & Core API).
+  Future<Map<String, dynamic>> getModelCatalog() async {
+    await ApiConfig.init();
+    try {
+      final webData = await ApiService.instance.get(
+        ApiConfig.modelsCatalogUrl,
+        timeout: const Duration(seconds: 6),
+      );
+      if (webData is Map<String, dynamic> && webData['providers'] is List) {
+        return webData;
+      }
+    } catch (_) {
+      // Fallback to Python AI service or Core API below
+    }
+
+    try {
+      final aiData = await ApiService.instance.get(
+        ApiConfig.aiModelsCatalogUrl,
+        timeout: const Duration(seconds: 6),
+      );
+      if (aiData is Map<String, dynamic> && aiData['providers'] is List) {
+        return {
+          'auto': true,
+          'anyAvailable': (aiData['providers'] as List).any((p) => p is Map && p['available'] == true),
+          'primaryProvider': (aiData['priority'] is List && (aiData['priority'] as List).isNotEmpty)
+              ? (aiData['priority'] as List).first
+              : 'gemini',
+          'providers': aiData['providers'],
+          'allModels': aiData['models'] ?? [],
+        };
+      }
+    } catch (_) {}
+
+    final coreProviders = await getAvailableModels();
+    return {
+      'auto': true,
+      'anyAvailable': coreProviders.any((p) => p['available'] == true),
+      'providers': coreProviders,
+      'allModels': coreProviders
+          .expand((p) => (p['models'] as List? ?? const []))
+          .toList(),
+    };
+  }
+
   /// Fetch configured model providers from Core API (`GET /v1/models`).
   Future<List<Map<String, dynamic>>> getAvailableModels() async {
     try {

@@ -202,6 +202,8 @@ class ApiConfig {
   static String get gatewayHealthUrl => '$gatewayBaseUrl/health';
   static String get backendHealthUrl => '$backendBaseUrl/v1/health';
   static String get modelsListUrl => '$backendBaseUrl/v1/models';
+  static String get modelsCatalogUrl => '$webApiBaseUrl/api/models';
+  static String get aiModelsCatalogUrl => '$aiServiceBaseUrl/api/v1/models';
   static String get gatewayAgentsListUrl => '$gatewayBaseUrl/api/v1/agents';
   static String get gatewayAgentsRunUrl => '$gatewayBaseUrl/api/v1/agents/run';
   static String get agentsListUrl => '$webApiBaseUrl/api/agents/catalog';

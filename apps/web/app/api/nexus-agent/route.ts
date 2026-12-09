@@ -18,6 +18,8 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/rbac";
 import { streamChat, anyProvidersConfigured } from "@/lib/ai/nexus";
+import { getModel } from "@/lib/ai/config";
+import { ProviderError } from "@/lib/ai/errors";
 import { classifyAndInfer } from "@/lib/ai/local-ml-engine";
 import { prisma } from "@/lib/prisma";
 
@@ -228,6 +230,7 @@ export async function POST(req: NextRequest) {
     history?:    { role: string; content: string }[];
     session_id?: string;
     source?:     string;
+    model?:      string;
   };
   try {
     body = await req.json() as typeof body;
@@ -242,6 +245,25 @@ export async function POST(req: NextRequest) {
     return new Response(sse({ type: "error", error: "message is required." }), {
       status: 400, headers: { "Content-Type": "text/event-stream" },
     });
+  }
+
+  const requestedModel = (body.model ?? "auto").trim() || "auto";
+  const lowerRequested = requestedModel.toLowerCase();
+  const isAutoModel = lowerRequested === "auto";
+  const isLocalOllamaRequest =
+    lowerRequested === "llama3.2" ||
+    lowerRequested === "llama 3.2" ||
+    lowerRequested.startsWith("ollama");
+  const isOnDeviceMlRequest = lowerRequested.includes("ml-core");
+  const registeredModel = !isAutoModel && !isLocalOllamaRequest && !isOnDeviceMlRequest
+    ? getModel(requestedModel)
+    : undefined;
+
+  if (!isAutoModel && !isLocalOllamaRequest && !isOnDeviceMlRequest && !registeredModel) {
+    return new Response(
+      sse({ type: "error", error: `Unknown model "${requestedModel}". Use "auto" or a registered model ID.` }),
+      { status: 400, headers: { "Content-Type": "text/event-stream" } },
+    );
   }
 
   // Detect domain and build reasoning steps
@@ -270,92 +292,115 @@ export async function POST(req: NextRequest) {
         controller.enqueue(encoder.encode(sse(data)));
 
       let fullResponse = "";
-      let modelUsed = "Llama 3.2";
+      let modelUsed = registeredModel?.id ?? "Llama 3.2";
+      let providerUsed = registeredModel?.provider ?? "ollama";
       let totalTokens = 0;
 
       try {
         // 1. Send reasoning steps immediately
         send({ type: "thinking", steps });
 
-        // 2. Check if Ollama is running locally
-        const { available, model: foundModel, baseUrl: activeBaseUrl } = await checkOllama();
+        // 2. Try explicit cloud model if requested, or Ollama first in auto/local mode
+        const shouldTryOllama =
+          !isOnDeviceMlRequest &&
+          (isAutoModel || isLocalOllamaRequest || registeredModel?.provider === "ollama") &&
+          process.env.OLLAMA_DISABLED !== "true" &&
+          process.env.OLLAMA_DISABLED !== "1";
 
-        if (available) {
-          // Stream Ollama response
-          const ollamaRes = await fetch(`${activeBaseUrl}/api/chat`, {
-            method:  "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              model:    foundModel || OLLAMA_MODEL,
-              messages: ollamaMessages,
-              stream:   true,
-              options: {
-                temperature:    0.7,
-                num_predict:    2048,
-                top_p:          0.9,
-                repeat_penalty: 1.1,
-                num_ctx:        4096,
-              },
-            }),
-            signal: AbortSignal.timeout(120_000),
-          });
+        if (shouldTryOllama) {
+          const { available, model: foundModel, baseUrl: activeBaseUrl } = await checkOllama();
 
-          if (ollamaRes.ok && ollamaRes.body) {
-            modelUsed = foundModel || OLLAMA_MODEL;
-            const reader  = ollamaRes.body.getReader();
-            const decoder = new TextDecoder();
-            let   buffer  = "";
+          if (available) {
+            const ollamaRes = await fetch(`${activeBaseUrl}/api/chat`, {
+              method:  "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                model:    foundModel || OLLAMA_MODEL,
+                messages: ollamaMessages,
+                stream:   true,
+                options: {
+                  temperature:    0.7,
+                  num_predict:    2048,
+                  top_p:          0.9,
+                  repeat_penalty: 1.1,
+                  num_ctx:        4096,
+                },
+              }),
+              signal: AbortSignal.timeout(120_000),
+            });
 
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
+            if (ollamaRes.ok && ollamaRes.body) {
+              modelUsed = foundModel || OLLAMA_MODEL;
+              providerUsed = "ollama";
+              const reader  = ollamaRes.body.getReader();
+              const decoder = new TextDecoder();
+              let   buffer  = "";
 
-              buffer += decoder.decode(value, { stream: true });
-              const lines = buffer.split("\n");
-              buffer = lines.pop() ?? "";
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
 
-              for (const line of lines) {
-                const trimmed = line.trim();
-                if (!trimmed) continue;
-                try {
-                  const chunk = JSON.parse(trimmed) as {
-                    message?:          { content?: string };
-                    done?:             boolean;
-                    prompt_eval_count?: number;
-                    eval_count?:       number;
-                  };
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split("\n");
+                buffer = lines.pop() ?? "";
 
-                  const text = chunk.message?.content ?? "";
-                  if (text) {
-                    fullResponse += text;
-                    send({ type: "delta", content: text });
-                  }
+                for (const line of lines) {
+                  const trimmed = line.trim();
+                  if (!trimmed) continue;
+                  try {
+                    const chunk = JSON.parse(trimmed) as {
+                      message?:          { content?: string };
+                      done?:             boolean;
+                      prompt_eval_count?: number;
+                      eval_count?:       number;
+                    };
 
-                  if (chunk.done) {
-                    totalTokens = (chunk.prompt_eval_count ?? 0) + (chunk.eval_count ?? 0);
-                  }
-                } catch { /* skip malformed line */ }
+                    const text = chunk.message?.content ?? "";
+                    if (text) {
+                      fullResponse += text;
+                      send({ type: "delta", content: text });
+                    }
+
+                    if (chunk.done) {
+                      totalTokens = (chunk.prompt_eval_count ?? 0) + (chunk.eval_count ?? 0);
+                    }
+                  } catch { /* skip malformed line */ }
+                }
               }
             }
           }
         }
 
-        // 3. Fallback: If Ollama produced no text, check configured cloud providers (Gemini, Claude, GPT)
-        if (!fullResponse && anyProvidersConfigured()) {
-          modelUsed = "NEXUS Cloud Intelligence";
+        // 3. Multi-provider routing: explicit registered cloud model or auto fallback
+        if (!fullResponse && !isOnDeviceMlRequest && (registeredModel || (isAutoModel && anyProvidersConfigured()))) {
+          const targetModel = registeredModel?.id ?? "auto";
+          modelUsed = registeredModel?.name ?? "NEXUS Cloud Intelligence";
+          providerUsed = registeredModel?.provider ?? "nexus_multi_model";
           const chatReqMessages = [
             { role: "system" as const, content: systemContent },
             ...history.map(h => ({ role: (h.role === "assistant" ? "assistant" : "user") as "user" | "assistant", content: h.content })),
             { role: "user" as const, content: message },
           ];
 
-          for await (const chunk of streamChat({ model: "auto", messages: chatReqMessages })) {
-            if (chunk.type === "delta" && chunk.content) {
-              fullResponse += chunk.content;
-              send({ type: "delta", content: chunk.content });
-            } else if (chunk.type === "done") {
-              if (chunk.model) modelUsed = chunk.model;
-              if (chunk.usage) totalTokens = chunk.usage.totalTokens;
+          try {
+            for await (const chunk of streamChat({ model: targetModel, messages: chatReqMessages })) {
+              if (chunk.type === "delta" && chunk.content) {
+                fullResponse += chunk.content;
+                send({ type: "delta", content: chunk.content });
+              } else if (chunk.type === "done") {
+                if (chunk.model) modelUsed = chunk.model;
+                if (chunk.provider) providerUsed = chunk.provider;
+                if (chunk.usage) totalTokens = chunk.usage.totalTokens;
+              }
+            }
+          } catch (providerErr) {
+            if (registeredModel) {
+              const errMsg = providerErr instanceof ProviderError
+                ? providerErr.message
+                : (providerErr instanceof Error ? providerErr.message : "Provider execution failed.");
+              send({ type: "error", error: errMsg });
+              controller.close();
+              return;
             }
           }
         }
@@ -363,6 +408,7 @@ export async function POST(req: NextRequest) {
         // 4. Final Fallback: Autonomous On-Device ML-Core Engine
         if (!fullResponse) {
           modelUsed = "NEXUS ML-Core Engine (Autonomous)";
+          providerUsed = "nexus_local_ml";
           const mlResult = classifyAndInfer(message);
           send({ type: "thinking", steps: mlResult.reasoningSteps });
 
@@ -400,7 +446,7 @@ export async function POST(req: NextRequest) {
           domain,
           tokens_used:      totalTokens || Math.max(1, Math.round(fullResponse.length / 4)),
           model_used:       modelUsed,
-          provider:         modelUsed.includes("Llama") ? "ollama" : "nexus_multi_model",
+          provider:         providerUsed,
           elapsed_seconds:  elapsedSec,
           reflection:       REFLECTIONS[domain] ?? REFLECTIONS.general,
           from_knowledge_base: false,
