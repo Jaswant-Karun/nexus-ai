@@ -213,6 +213,16 @@ class ApiConfig {
   static String get orchestrationPlanUrl => '$webApiBaseUrl/api/orchestration/plan';
   static String get orchestrationExecuteUrl => '$webApiBaseUrl/api/orchestration/execute';
   static String get orchestrationReportUrl => '$webApiBaseUrl/api/orchestration/report';
+  static String get chatUrl => '$webApiBaseUrl/api/chat';
+  static String get chatAttachmentsUrl => '$webApiBaseUrl/api/chat/attachments';
+  static String get conversationsUrl => '$webApiBaseUrl/api/conversations';
+  static String conversationDetailUrl(String id) => '$webApiBaseUrl/api/conversations/$id';
+  static String conversationExportUrl(String id, {String format = 'md'}) =>
+      '$webApiBaseUrl/api/conversations/$id/export?format=$format';
+  static String messageFeedbackUrl(String conversationId, String messageId) =>
+      '$webApiBaseUrl/api/conversations/$conversationId/messages/$messageId/feedback';
+  static String get storageFilesUrl => '$webApiBaseUrl/api/storage/files';
+  static String get memoryUrl => '$webApiBaseUrl/api/memory';
   static String get nexusAgentStreamUrl => '$webApiBaseUrl/api/nexus-agent';
   static String get feedbackUrl => '$webApiBaseUrl/api/nexus-agent/feedback';
   static String get exportTrainingDataUrl => '$webApiBaseUrl/api/nexus-agent/export-training-data';

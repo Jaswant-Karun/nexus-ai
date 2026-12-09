@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import '../core/local_ml_engine.dart';
@@ -9,8 +10,269 @@ class ChatService {
   ChatService({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
+  http.Client? _activeStreamClient;
+  bool _cancelled = false;
 
-  /// Stream message from Next.js NEXUS Agent (/api/nexus-agent) with authenticated session propagation.
+  void stopActiveGeneration() {
+    _cancelled = true;
+    try {
+      _activeStreamClient?.close();
+    } catch (_) {}
+    _activeStreamClient = null;
+  }
+
+  /// Fetch user-isolated conversations with optional search & archived filter.
+  Future<List<Map<String, dynamic>>> listConversations({
+    String search = '',
+    bool archived = false,
+  }) async {
+    await ApiConfig.init();
+    final query = Uri(queryParameters: {
+      'archived': archived ? 'true' : 'false',
+      'limit': '50',
+      if (search.trim().isNotEmpty) 'search': search.trim(),
+    }).query;
+
+    final data = await ApiService.instance.get('${ApiConfig.conversationsUrl}?$query');
+    if (data is Map<String, dynamic> && data['data'] is List) {
+      return (data['data'] as List).cast<Map<String, dynamic>>();
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>> createConversation({
+    String title = 'New Conversation',
+    String model = 'auto',
+  }) async {
+    await ApiConfig.init();
+    final data = await ApiService.instance.post(
+      ApiConfig.conversationsUrl,
+      body: {'title': title, 'model': model},
+    );
+    if (data is Map<String, dynamic> && data['data'] is Map<String, dynamic>) {
+      return data['data'] as Map<String, dynamic>;
+    }
+    throw Exception('Failed to create conversation.');
+  }
+
+  Future<Map<String, dynamic>> getConversation(String id) async {
+    await ApiConfig.init();
+    final data = await ApiService.instance.get(ApiConfig.conversationDetailUrl(id));
+    if (data is Map<String, dynamic> && data['data'] is Map<String, dynamic>) {
+      return data['data'] as Map<String, dynamic>;
+    }
+    throw Exception('Conversation not found.');
+  }
+
+  Future<void> updateConversation(
+    String id, {
+    String? title,
+    bool? pinned,
+    bool? archived,
+    String? model,
+  }) async {
+    await ApiConfig.init();
+    await ApiService.instance.patch(
+      ApiConfig.conversationDetailUrl(id),
+      body: {
+        if (title != null) 'title': title,
+        if (pinned != null) 'pinned': pinned,
+        if (archived != null) 'archived': archived,
+        if (model != null) 'model': model,
+      },
+    );
+  }
+
+  Future<void> deleteConversation(String id) async {
+    await ApiConfig.init();
+    await ApiService.instance.delete(ApiConfig.conversationDetailUrl(id));
+  }
+
+  Future<String> exportConversation(String id, {String format = 'md'}) async {
+    await ApiConfig.init();
+    final token = AuthService.instance.token;
+    final headers = <String, String>{
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final res = await _client
+        .get(Uri.parse(ApiConfig.conversationExportUrl(id, format: format)), headers: headers)
+        .timeout(const Duration(seconds: 15));
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Export failed (${res.statusCode})');
+    }
+    return res.body;
+  }
+
+  Future<List<Map<String, dynamic>>> listWorkspaceFiles() async {
+    await ApiConfig.init();
+    final data = await ApiService.instance.get(ApiConfig.storageFilesUrl);
+    if (data is Map<String, dynamic> && data['data'] is List) {
+      return (data['data'] as List).cast<Map<String, dynamic>>();
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>> uploadAttachment({
+    required String name,
+    String mimeType = 'text/plain',
+    String? textContent,
+    String? filePath,
+  }) async {
+    await ApiConfig.init();
+    final token = AuthService.instance.token;
+    if (token == null || token.isEmpty) {
+      throw Exception('Sign in required to upload attachments.');
+    }
+
+    if (filePath != null && filePath.trim().isNotEmpty) {
+      final file = File(filePath.trim());
+      if (!await file.exists()) {
+        throw Exception('File does not exist at $filePath');
+      }
+      final bytes = await file.readAsBytes();
+      final res = await ApiService.instance.post(
+        ApiConfig.chatAttachmentsUrl,
+        body: {
+          'name': name,
+          'mimeType': mimeType,
+          'contentBase64': base64Encode(bytes),
+        },
+        timeout: const Duration(seconds: 20),
+      );
+      if (res is Map<String, dynamic> && res['data'] is Map<String, dynamic>) {
+        return res['data'] as Map<String, dynamic>;
+      }
+    } else if (textContent != null && textContent.trim().isNotEmpty) {
+      final res = await ApiService.instance.post(
+        ApiConfig.chatAttachmentsUrl,
+        body: {
+          'name': name,
+          'mimeType': mimeType,
+          'textContent': textContent,
+        },
+        timeout: const Duration(seconds: 15),
+      );
+      if (res is Map<String, dynamic> && res['data'] is Map<String, dynamic>) {
+        return res['data'] as Map<String, dynamic>;
+      }
+    }
+
+    throw Exception('Unable to attach empty content.');
+  }
+
+  Future<bool> submitMessageFeedback({
+    required String conversationId,
+    required String messageId,
+    required int rating,
+  }) async {
+    try {
+      await ApiConfig.init();
+      await ApiService.instance.post(
+        ApiConfig.messageFeedbackUrl(conversationId, messageId),
+        body: {'rating': rating},
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Primary authenticated persistent chat stream via POST /api/chat.
+  Future<void> streamWorkspaceChat({
+    required String conversationId,
+    required String model,
+    required List<Map<String, String>> messages,
+    required List<Map<String, dynamic>> attachments,
+    required bool useMemory,
+    required bool useRetrieval,
+    String? retryOfMessageId,
+    required void Function(Map<String, dynamic> event) onEvent,
+    bool retryOnUnauthorized = true,
+  }) async {
+    await ApiConfig.init();
+    final token = AuthService.instance.token;
+    if (token == null || token.isEmpty) {
+      throw Exception('Authentication required. Please sign in to use multi-model chat.');
+    }
+
+    _cancelled = false;
+    final streamClient = http.Client();
+    _activeStreamClient = streamClient;
+
+    try {
+      final uri = Uri.parse(ApiConfig.chatUrl);
+      final req = http.Request('POST', uri)
+        ..headers['Content-Type'] = 'application/json'
+        ..headers['Accept'] = 'text/event-stream'
+        ..headers['Authorization'] = 'Bearer $token'
+        ..headers['X-Request-Id'] = ApiService.instance.generateRequestId()
+        ..body = jsonEncode({
+          'conversationId': conversationId,
+          'model': model.isNotEmpty ? model : 'auto',
+          'messages': messages,
+          'stream': true,
+          'useMemory': useMemory,
+          'useRetrieval': useRetrieval,
+          if (attachments.isNotEmpty) 'attachments': attachments,
+          if (retryOfMessageId != null) 'retryOfMessageId': retryOfMessageId,
+        });
+
+      final response = await streamClient.send(req).timeout(const Duration(seconds: 45));
+      if (response.statusCode == 401 && retryOnUnauthorized) {
+        await response.stream.drain<void>();
+        final refreshed = await AuthService.instance.refreshSession();
+        if (refreshed) {
+          streamClient.close();
+          return streamWorkspaceChat(
+            conversationId: conversationId,
+            model: model,
+            messages: messages,
+            attachments: attachments,
+            useMemory: useMemory,
+            useRetrieval: useRetrieval,
+            retryOfMessageId: retryOfMessageId,
+            onEvent: onEvent,
+            retryOnUnauthorized: false,
+          );
+        }
+      }
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        final rawBody = await response.stream.bytesToString();
+        String message = 'Chat HTTP ${response.statusCode}';
+        try {
+          final parsed = jsonDecode(rawBody);
+          if (parsed is Map && parsed['error'] != null) {
+            message = parsed['error'].toString();
+          }
+        } catch (_) {}
+        throw Exception(message);
+      }
+
+      var buffer = '';
+      await for (final chunk in response.stream.transform(utf8.decoder)) {
+        if (_cancelled) break;
+        buffer += chunk;
+        final events = buffer.split('\n\n');
+        buffer = events.removeLast();
+        for (final event in events) {
+          _emitEvent(event, onEvent);
+        }
+      }
+      if (!_cancelled && buffer.trim().isNotEmpty) {
+        _emitEvent(buffer, onEvent);
+      }
+    } finally {
+      if (_activeStreamClient == streamClient) {
+        _activeStreamClient = null;
+      }
+      try {
+        streamClient.close();
+      } catch (_) {}
+    }
+  }
+
+  /// Legacy/Agent stream from Next.js NEXUS Agent (/api/nexus-agent).
   Future<void> streamNexusMessage({
     required String message,
     required String sessionId,
@@ -63,6 +325,7 @@ class ChatService {
 
     var buffer = '';
     await for (final chunk in response.stream.transform(utf8.decoder)) {
+      if (_cancelled) break;
       buffer += chunk;
       final events = buffer.split('\n\n');
       buffer = events.removeLast();
@@ -70,7 +333,7 @@ class ChatService {
         _emitEvent(event, onEvent);
       }
     }
-    if (buffer.trim().isNotEmpty) {
+    if (!_cancelled && buffer.trim().isNotEmpty) {
       _emitEvent(buffer, onEvent);
     }
   }
@@ -89,56 +352,112 @@ class ChatService {
         if (decoded is Map<String, dynamic>) {
           onEvent(decoded);
         }
-      } catch (_) {
-        // Skip malformed frame
-      }
+      } catch (_) {}
     }
   }
 
-  /// Send message with live thinking steps, token deltas, and zero API keys.
-  /// Seamlessly routes between local Ollama server and on-device ML engine.
   Future<String> sendMessage({
     required String message,
     required String sessionId,
+    String? conversationId,
     List<Map<String, String>> history = const [],
+    List<Map<String, dynamic>> attachments = const [],
     String? selectedModel,
     bool forceOffline = false,
-    void Function(List<String> steps)? onThinking,
+    bool useMemory = true,
+    bool useRetrieval = true,
+    String? retryOfMessageId,
+    void Function(String status)? onStatus,
+    void Function(List<Map<String, dynamic>> citations)? onCitations,
     void Function(String delta)? onDelta,
     void Function(String source)? onSourceResolved,
+    void Function(String? userMsgId, String? assistantMsgId, String? title)? onDoneMeta,
     void Function(String sampleId)? onSampleIdResolved,
   }) async {
-    // 1. If user selected On-Device ML or requested offline mode, run ML engine immediately
     if (forceOffline || selectedModel == 'NEXUS ML-Core') {
       return _runOnDeviceEngine(
         message: message,
-        onThinking: onThinking,
+        onStatus: onStatus,
         onDelta: onDelta,
         onSourceResolved: onSourceResolved,
-        label: 'NEXUS ML-Core (On-Device • 100% Offline)',
+        label: 'NEXUS ML-Core (On-Device)',
       );
     }
 
+    final requestedModel = (selectedModel == null || selectedModel.isEmpty) ? 'auto' : selectedModel;
     final StringBuffer fullResponse = StringBuffer();
     String? capturedModel;
     String? streamError;
-    final requestedModel = (selectedModel == null || selectedModel.isEmpty) ? 'auto' : selectedModel;
 
-    // 2. Primary: Next.js NEXUS Agent multi-model SSE stream
+    // 1. Canonical persistent /api/chat stream when authenticated & conversationId available
+    if (conversationId != null && conversationId.isNotEmpty) {
+      try {
+        final reqMessages = [
+          ...history,
+          {'role': 'user', 'content': message},
+        ];
+        await streamWorkspaceChat(
+          conversationId: conversationId,
+          model: requestedModel,
+          messages: reqMessages,
+          attachments: attachments,
+          useMemory: useMemory,
+          useRetrieval: useRetrieval,
+          retryOfMessageId: retryOfMessageId,
+          onEvent: (event) {
+            final type = event['type'];
+            if (type == 'status' && event['status'] is String) {
+              onStatus?.call(event['status'] as String);
+            } else if (type == 'citations' && event['citations'] is List) {
+              onCitations?.call((event['citations'] as List).cast<Map<String, dynamic>>());
+            } else if (type == 'delta' && event['content'] is String) {
+              final delta = event['content'] as String;
+              fullResponse.write(delta);
+              onDelta?.call(delta);
+            } else if (type == 'error' && event['error'] is String) {
+              streamError = event['error'] as String;
+            } else if (type == 'done') {
+              if (event['model'] is String) capturedModel = event['model'] as String;
+              onDoneMeta?.call(
+                event['userMessageId'] as String?,
+                event['assistantMessageId'] as String?,
+                event['conversationTitle'] as String?,
+              );
+            }
+          },
+        );
+
+        final text = fullResponse.toString().trim();
+        if (text.isNotEmpty) {
+          onSourceResolved?.call(capturedModel ?? requestedModel);
+          return text;
+        }
+        if (streamError != null) {
+          throw Exception(streamError);
+        }
+        if (_cancelled) return '';
+      } catch (err) {
+        if (_cancelled) return fullResponse.toString();
+        if (streamError != null) rethrow;
+        // Re-throw clear API errors (4xx/503 provider config errors) instead of masking them
+        final msg = err.toString();
+        if (msg.contains('No AI providers configured') || msg.contains('Unknown model') || msg.contains('HTTP 4')) {
+          rethrow;
+        }
+      }
+    }
+
+    // 2. Fallback: /api/nexus-agent stream
     try {
       await streamNexusMessage(
         message: message,
         sessionId: sessionId,
         history: history,
         model: requestedModel,
-        timeout: const Duration(seconds: 20),
         onEvent: (event) {
           final type = event['type'];
-          if (type == 'thinking' && event['steps'] is List) {
-            final steps = (event['steps'] as List).map((s) => s.toString()).toList();
-            if (steps.isNotEmpty) {
-              onThinking?.call(steps);
-            }
+          if (type == 'status' && event['status'] is String) {
+            onStatus?.call(event['status'] as String);
           } else if (type == 'delta' && event['content'] is String) {
             final delta = event['content'] as String;
             fullResponse.write(delta);
@@ -146,134 +465,71 @@ class ChatService {
           } else if (type == 'error' && event['error'] is String) {
             streamError = event['error'] as String;
           } else if (type == 'done') {
-            if (event['sample_id'] is String) {
-              onSampleIdResolved?.call(event['sample_id'] as String);
-            }
-            if (event['model_used'] is String) {
-              capturedModel = event['model_used'] as String;
-            }
-            if (fullResponse.isEmpty && event['reflection'] is String) {
-              final refl = event['reflection'] as String;
-              fullResponse.write(refl);
-              onDelta?.call(refl);
-            }
+            if (event['sample_id'] is String) onSampleIdResolved?.call(event['sample_id'] as String);
+            if (event['model_used'] is String) capturedModel = event['model_used'] as String;
           }
         },
       );
 
       final result = fullResponse.toString().trim();
       if (result.isNotEmpty) {
-        onSourceResolved?.call(capturedModel ?? 'NEXUS Multi-Model ($requestedModel)');
+        onSourceResolved?.call(capturedModel ?? requestedModel);
         return result;
       }
-      if (streamError != null) {
-        throw Exception(streamError);
-      }
+      if (streamError != null) throw Exception(streamError);
     } catch (err) {
-      if (streamError != null) {
-        rethrow;
-      }
-      // Server unreachable; fall through to local Ollama (for auto/llama) or On-Device ML
+      if (_cancelled) return fullResponse.toString();
+      if (streamError != null) rethrow;
     }
 
-    // 3. Fast Ollama check (1.8s timeout max) only when Auto or local Llama is requested
-    final allowLocalOllama = requestedModel == 'auto' ||
-        requestedModel.toLowerCase().contains('llama') ||
-        requestedModel.toLowerCase().contains('ollama');
-    if (allowLocalOllama) {
-      try {
-      final ollamaUri = Uri.parse(ApiConfig.ollamaChatUrl);
-      final res = await _client.post(
-        ollamaUri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'model': 'llama3.2',
-          'messages': [
-            {
-              'role': 'system',
-              'content': 'You are NEXUS AI, an offline intelligence assistant. Provide a well-structured markdown response.'
-            },
-            {'role': 'user', 'content': message},
-          ],
-          'stream': false,
-        }),
-      ).timeout(const Duration(milliseconds: 1800));
-
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        final content = data['message']?['content']?.toString();
-        if (content != null && content.trim().isNotEmpty) {
-          final text = content.trim();
-          onDelta?.call(text);
-          onSourceResolved?.call('Ollama Llama 3.2');
-          return text;
-        }
-      }
-    } catch (_) {
-      // Fall through to on-device ML engine
-    }
-    }
-
-    // 4. Robust On-Device Machine Learning Engine (Zero Latency • 100% Offline • Zero Network Required)
+    // 3. Offline local ML fallback
     return _runOnDeviceEngine(
       message: message,
-      onThinking: onThinking,
+      onStatus: onStatus,
       onDelta: onDelta,
       onSourceResolved: onSourceResolved,
-      label: 'On-Device ML-Core (Autonomous Offline)',
+      label: 'On-Device ML-Core (Offline)',
     );
   }
 
   Future<String> _runOnDeviceEngine({
     required String message,
-    required void Function(List<String> steps)? onThinking,
+    required void Function(String status)? onStatus,
     required void Function(String delta)? onDelta,
     required void Function(String source)? onSourceResolved,
     required String label,
   }) async {
     onSourceResolved?.call(label);
+    onStatus?.call('Running offline local engine');
     final mlResult = LocalMlEngine.infer(message);
-
-    // Emit real reasoning steps
-    onThinking?.call(mlResult.reasoningSteps);
-
-    // Simulate smooth neural token delivery
-    final words = mlResult.response.split(' ');
-    for (var i = 0; i < words.length; i += 3) {
-      final chunkEnd = (i + 3 < words.length) ? i + 3 : words.length;
-      final chunk = words.sublist(i, chunkEnd).join(' ') + (chunkEnd < words.length ? ' ' : '');
-      onDelta?.call(chunk);
-      await Future.delayed(const Duration(milliseconds: 12));
-    }
-
+    onDelta?.call(mlResult.response);
     return mlResult.response;
   }
 
-  /// Sends user feedback (thumbs up/down) to the server for model training and dataset collection
+  /// Legacy training feedback fallback
   Future<bool> sendFeedback({
     required String sampleId,
-    required int rating, // 1 for thumbs up, -1 for thumbs down
+    required int rating,
     String? feedback,
   }) async {
     try {
-      final uri = Uri.parse(ApiConfig.feedbackUrl);
-      final res = await _client.post(
-        uri,
-        headers: {
-          'Content-Type': 'application/json',
-          'bypass-tunnel-reminder': 'true',
-        },
-        body: jsonEncode({
+      await ApiConfig.init();
+      await ApiService.instance.post(
+        ApiConfig.feedbackUrl,
+        body: {
           'sample_id': sampleId,
           'rating': rating,
           if (feedback != null) 'feedback': feedback,
-        }),
-      ).timeout(const Duration(seconds: 4));
-      return res.statusCode == 200;
+        },
+      );
+      return true;
     } catch (_) {
       return false;
     }
   }
 
-  void dispose() => _client.close();
+  void dispose() {
+    stopActiveGeneration();
+    _client.close();
+  }
 }
