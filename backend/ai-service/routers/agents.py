@@ -25,6 +25,17 @@ _AGENTS_DIR   = _PROJECT_ROOT / "agents"
 sys.path.insert(0, str(_AGENTS_DIR))   # so `from shared.llm_client import ...` works
 
 
+# Module-level singleton so memory agent retains stored items across requests
+_memory_agent = None
+
+
+def _get_memory_agent(mod):
+    global _memory_agent
+    if _memory_agent is None:
+        _memory_agent = mod.MemoryAgent()
+    return _memory_agent
+
+
 def _load_agent(agent_name: str):
     """Dynamically load an agent module from agents/<agent_name>/agent.py"""
     agent_path = _AGENTS_DIR / agent_name / "agent.py"
@@ -137,7 +148,7 @@ def run_agent(req: AgentRunRequest) -> AgentRunResponse:
 
         elif req.agent_type == "memory":
             # Memory agent: store if context given, else recall
-            ma = mod.MemoryAgent()
+            ma = _get_memory_agent(mod)
             if req.context:
                 mem_id = ma.store(req.context, importance=0.7)
                 result = {"answer": f"Stored memory: '{req.context}' (id: {mem_id})",
@@ -151,8 +162,8 @@ def run_agent(req: AgentRunRequest) -> AgentRunResponse:
             result = mod.run(req.task, req.context, max_steps=req.max_steps)
 
         elif req.agent_type == "reasoning":
-            ctx    = [req.context] if req.context else []
-            result = mod.run(req.task, strategy=req.strategy)
+            ctx    = [req.context] if req.context else None
+            result = mod.run(req.task, strategy=req.strategy, context=ctx)
 
         elif req.agent_type == "recommendation":
             items = req.documents or list(req.data.keys())

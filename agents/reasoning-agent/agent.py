@@ -49,6 +49,6 @@ class ReasoningAgent:
     def react(self, q: str, ctx: list[str] | None = None) -> dict:
         return self.reason(q, ctx, Strategy.REACT)
 
-def run(question: str, strategy: str = "chain_of_thought") -> dict:
+def run(question: str, strategy: str = "chain_of_thought", context: list[str] | None = None) -> dict:
     s = Strategy(strategy) if strategy in Strategy._value2member_map_ else Strategy.COT
-    return ReasoningAgent().reason(question, strategy=s)
+    return ReasoningAgent().reason(question, context=context, strategy=s)

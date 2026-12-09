@@ -3,15 +3,15 @@ import { ZapIcon, GithubIcon, TwitterIcon, LinkedinIcon } from "@/components/ui/
 
 const footerLinks = {
   Product: [
-    { label: "Features", href: "#features" },
-    { label: "Dashboard", href: "#dashboard" },
+    { label: "Features", href: "/features" },
+    { label: "Solutions", href: "/solutions" },
     { label: "Pricing", href: "/pricing" },
-    { label: "Changelog", href: "/changelog" },
+    { label: "Problem Demo", href: "/problem-understanding" },
   ],
   Developers: [
-    { label: "Docs", href: "/docs" },
-    { label: "API Reference", href: "/docs/api" },
-    { label: "SDK", href: "/docs/sdk" },
+    { label: "Docs", href: "/documentation" },
+    { label: "API Reference", href: "/api" },
+    { label: "Developer Portal", href: "/developer" },
     { label: "GitHub", href: "https://github.com/nexus-ai" },
   ],
   Company: [
@@ -20,11 +20,11 @@ const footerLinks = {
     { label: "Careers", href: "/careers" },
     { label: "Contact", href: "/contact" },
   ],
-  Legal: [
-    { label: "Privacy", href: "/privacy" },
-    { label: "Terms", href: "/terms" },
-    { label: "Security", href: "/security" },
-    { label: "Cookies", href: "/cookies" },
+  Platform: [
+    { label: "Dashboard", href: "/dashboard" },
+    { label: "AI Chat", href: "/chat" },
+    { label: "Security", href: "/settings/security" },
+    { label: "Integrations", href: "/integrations" },
   ],
 };
 
@@ -53,7 +53,7 @@ export default function Footer() {
             <Link href="/auth/register" className="btn-primary">
               Get Started Free
             </Link>
-            <Link href="/docs" className="btn-secondary">
+            <Link href="/documentation" className="btn-secondary">
               Read the Docs
             </Link>
           </div>

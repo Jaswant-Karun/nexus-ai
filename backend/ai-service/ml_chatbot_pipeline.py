@@ -93,7 +93,7 @@ In modern and formal English, when the gender of the referent is unspecified, un
             "How to find duplicates in an array",
             "Write a function to check if string is palindrome"
         ],
-        "response_template": """## Reversing a Singly Linked List in Python
+        "response_template": r"""## Reversing a Singly Linked List in Python
 
 ### 1. Algorithm Overview
 To reverse a singly linked list iteratively, we maintain three pointers:
@@ -160,7 +160,7 @@ if __name__ == "__main__":
             "What is RAG retrieval augmented generation?",
             "Difference between supervised and unsupervised learning"
         ],
-        "response_template": """## How Neural Networks Learn: The Mathematical & Algorithmic Foundation
+        "response_template": r"""## How Neural Networks Learn: The Mathematical & Algorithmic Foundation
 
 ### 1. Core Principle
 A neural network is a parameterized non-linear function approximator $f(x; \mathbf{W}, \mathbf{b})$. It "learns" by iteratively adjusting its weight matrices $\mathbf{W}$ and bias vectors $\mathbf{b}$ to minimize a loss (objective) function $\mathcal{L}(\hat{y}, y)$.
