@@ -57,6 +57,17 @@ export interface ChatRequest {
   tools?: ToolDefinition[];
   stream?: boolean;
   systemPrompt?: string;
+  attachments?: Array<{
+    id?: string;
+    name: string;
+    mimeType?: string;
+    sizeBytes?: number;
+    excerpt?: string;
+    storageUrl?: string;
+  }>;
+  useMemory?: boolean;
+  useRetrieval?: boolean;
+  retryOfMessageId?: string;
 }
 
 export interface ChatResponse {
@@ -157,6 +168,35 @@ export interface UsageSummary {
 
 export type StreamChunk =
   | { type: "delta"; content: string }
+  | { type: "status"; status: string }
+  | {
+      type: "citations";
+      citations: Array<{
+        id: string;
+        sourceType: "attachment" | "knowledge" | "memory" | "vector";
+        title: string;
+        snippet: string;
+        score?: number;
+        url?: string;
+      }>;
+    }
   | { type: "toolCall"; toolCall: ToolCall }
-  | { type: "done"; usage?: TokenUsage; finishReason?: string; model?: string; provider?: ProviderId; fellBack?: boolean }
-  | { type: "error"; error: string };
+  | {
+      type: "done";
+      usage?: TokenUsage;
+      finishReason?: string;
+      model?: string;
+      provider?: ProviderId;
+      fellBack?: boolean;
+      userMessageId?: string;
+      assistantMessageId?: string;
+      conversationTitle?: string;
+      tokenBudget?: {
+        estimatedInputTokens: number;
+        contextWindow: number;
+        budgetLimit: number;
+        historyIncludedCount: number;
+        historyOmittedCount: number;
+      };
+    }
+  | { type: "error"; error: string; status?: number; reason?: string };

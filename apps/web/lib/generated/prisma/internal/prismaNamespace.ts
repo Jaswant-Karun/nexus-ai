@@ -402,6 +402,7 @@ export const ModelName = {
   Agent: 'Agent',
   Conversation: 'Conversation',
   Message: 'Message',
+  ConversationMemory: 'ConversationMemory',
   Workflow: 'Workflow',
   KnowledgeDocument: 'KnowledgeDocument',
   StorageFolder: 'StorageFolder',
@@ -431,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "agent" | "conversation" | "message" | "workflow" | "knowledgeDocument" | "storageFolder" | "storageFile" | "fileVersion" | "fileShare" | "aiProcessingJob" | "accessLog" | "chatTrainingSample" | "userSession" | "verificationToken" | "organizationInvitation" | "apiToken" | "securityAuditLog"
+    modelProps: "organization" | "user" | "agent" | "conversation" | "message" | "conversationMemory" | "workflow" | "knowledgeDocument" | "storageFolder" | "storageFile" | "fileVersion" | "fileShare" | "aiProcessingJob" | "accessLog" | "chatTrainingSample" | "userSession" | "verificationToken" | "organizationInvitation" | "apiToken" | "securityAuditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -802,6 +803,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MessageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    ConversationMemory: {
+      payload: Prisma.$ConversationMemoryPayload<ExtArgs>
+      fields: Prisma.ConversationMemoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConversationMemoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConversationMemoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>
+        }
+        findFirst: {
+          args: Prisma.ConversationMemoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConversationMemoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>
+        }
+        findMany: {
+          args: Prisma.ConversationMemoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>[]
+        }
+        create: {
+          args: Prisma.ConversationMemoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>
+        }
+        createMany: {
+          args: Prisma.ConversationMemoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConversationMemoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>[]
+        }
+        delete: {
+          args: Prisma.ConversationMemoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>
+        }
+        update: {
+          args: Prisma.ConversationMemoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.ConversationMemoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConversationMemoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConversationMemoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.ConversationMemoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConversationMemoryPayload>
+        }
+        aggregate: {
+          args: Prisma.ConversationMemoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConversationMemory>
+        }
+        groupBy: {
+          args: Prisma.ConversationMemoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConversationMemoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConversationMemoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConversationMemoryCountAggregateOutputType> | number
         }
       }
     }
@@ -1934,8 +2009,12 @@ export const ConversationScalarFieldEnum = {
   agentId: 'agentId',
   userId: 'userId',
   pinned: 'pinned',
+  archived: 'archived',
+  model: 'model',
+  summary: 'summary',
   lastMessageAt: 'lastMessageAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
@@ -1946,12 +2025,33 @@ export const MessageScalarFieldEnum = {
   conversationId: 'conversationId',
   role: 'role',
   content: 'content',
+  model: 'model',
+  provider: 'provider',
+  tokensUsed: 'tokensUsed',
+  feedback: 'feedback',
+  citations: 'citations',
+  statusNotes: 'statusNotes',
   toolCalls: 'toolCalls',
   attachments: 'attachments',
   createdAt: 'createdAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const ConversationMemoryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  conversationId: 'conversationId',
+  scope: 'scope',
+  key: 'key',
+  content: 'content',
+  importance: 'importance',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConversationMemoryScalarFieldEnum = (typeof ConversationMemoryScalarFieldEnum)[keyof typeof ConversationMemoryScalarFieldEnum]
 
 
 export const WorkflowScalarFieldEnum = {
@@ -2605,6 +2705,7 @@ export type GlobalOmitConfig = {
   agent?: Prisma.AgentOmit
   conversation?: Prisma.ConversationOmit
   message?: Prisma.MessageOmit
+  conversationMemory?: Prisma.ConversationMemoryOmit
   workflow?: Prisma.WorkflowOmit
   knowledgeDocument?: Prisma.KnowledgeDocumentOmit
   storageFolder?: Prisma.StorageFolderOmit

@@ -297,8 +297,8 @@ export async function POST(req: NextRequest) {
       let totalTokens = 0;
 
       try {
-        // 1. Send reasoning steps immediately
-        send({ type: "thinking", steps });
+        // 1. Send concise task status immediately (no fake chain-of-thought delays)
+        send({ type: "status", status: `Analyzing ${domain.replace("_", " ")} request` });
 
         // 2. Try explicit cloud model if requested, or Ollama first in auto/local mode
         const shouldTryOllama =
@@ -410,15 +410,9 @@ export async function POST(req: NextRequest) {
           modelUsed = "NEXUS ML-Core Engine (Autonomous)";
           providerUsed = "nexus_local_ml";
           const mlResult = classifyAndInfer(message);
-          send({ type: "thinking", steps: mlResult.reasoningSteps });
-
-          const words = mlResult.response.split(" ");
-          for (let i = 0; i < words.length; i += 3) {
-            const chunk = words.slice(i, i + 3).join(" ") + (i + 3 < words.length ? " " : "");
-            fullResponse += chunk;
-            send({ type: "delta", content: chunk });
-            await new Promise((r) => setTimeout(r, 12));
-          }
+          send({ type: "status", status: "Using local ML fallback engine (no external API active)" });
+          fullResponse = mlResult.response;
+          send({ type: "delta", content: fullResponse });
           totalTokens = mlResult.tokensCount;
         }
 
@@ -455,15 +449,9 @@ export async function POST(req: NextRequest) {
       } catch (err) {
         // Transparent safety fallback
         const mlResult = classifyAndInfer(message);
-        send({ type: "thinking", steps: mlResult.reasoningSteps });
-
-        const words = mlResult.response.split(" ");
-        for (let i = 0; i < words.length; i += 3) {
-          const chunk = words.slice(i, i + 3).join(" ") + (i + 3 < words.length ? " " : "");
-          fullResponse += chunk;
-          send({ type: "delta", content: chunk });
-          await new Promise((r) => setTimeout(r, 12));
-        }
+        send({ type: "status", status: "Recovered using local ML engine" });
+        fullResponse = mlResult.response;
+        send({ type: "delta", content: fullResponse });
 
         const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
         const elapsedSec = Number(elapsed);

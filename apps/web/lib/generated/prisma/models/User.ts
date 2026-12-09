@@ -301,6 +301,7 @@ export type UserWhereInput = {
   verificationTokens?: Prisma.VerificationTokenListRelationFilter
   sentInvitations?: Prisma.OrganizationInvitationListRelationFilter
   securityLogs?: Prisma.SecurityAuditLogListRelationFilter
+  memories?: Prisma.ConversationMemoryListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -331,6 +332,7 @@ export type UserOrderByWithRelationInput = {
   verificationTokens?: Prisma.VerificationTokenOrderByRelationAggregateInput
   sentInvitations?: Prisma.OrganizationInvitationOrderByRelationAggregateInput
   securityLogs?: Prisma.SecurityAuditLogOrderByRelationAggregateInput
+  memories?: Prisma.ConversationMemoryOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -364,6 +366,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   verificationTokens?: Prisma.VerificationTokenListRelationFilter
   sentInvitations?: Prisma.OrganizationInvitationListRelationFilter
   securityLogs?: Prisma.SecurityAuditLogListRelationFilter
+  memories?: Prisma.ConversationMemoryListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -435,6 +438,7 @@ export type UserCreateInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -464,6 +468,7 @@ export type UserUncheckedCreateInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -493,6 +498,7 @@ export type UserUpdateInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -522,6 +528,7 @@ export type UserUncheckedUpdateInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -747,6 +754,20 @@ export type UserUpdateOneRequiredWithoutConversationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutConversationsInput, Prisma.UserUpdateWithoutConversationsInput>, Prisma.UserUncheckedUpdateWithoutConversationsInput>
 }
 
+export type UserCreateNestedOneWithoutMemoriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMemoriesInput, Prisma.UserUncheckedCreateWithoutMemoriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMemoriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMemoriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMemoriesInput, Prisma.UserUncheckedCreateWithoutMemoriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMemoriesInput
+  upsert?: Prisma.UserUpsertWithoutMemoriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMemoriesInput, Prisma.UserUpdateWithoutMemoriesInput>, Prisma.UserUncheckedUpdateWithoutMemoriesInput>
+}
+
 export type UserCreateNestedOneWithoutWorkflowsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutWorkflowsInput, Prisma.UserUncheckedCreateWithoutWorkflowsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutWorkflowsInput
@@ -919,6 +940,7 @@ export type UserCreateWithoutOrganizationInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -947,6 +969,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -1021,6 +1044,7 @@ export type UserCreateWithoutAgentsInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAgentsInput = {
@@ -1049,6 +1073,7 @@ export type UserUncheckedCreateWithoutAgentsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAgentsInput = {
@@ -1093,6 +1118,7 @@ export type UserUpdateWithoutAgentsInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgentsInput = {
@@ -1121,6 +1147,7 @@ export type UserUncheckedUpdateWithoutAgentsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationsInput = {
@@ -1149,6 +1176,7 @@ export type UserCreateWithoutConversationsInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInput = {
@@ -1177,6 +1205,7 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInput = {
@@ -1221,6 +1250,7 @@ export type UserUpdateWithoutConversationsInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -1238,6 +1268,139 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutMemoriesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutMemoriesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutMemoriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMemoriesInput, Prisma.UserUncheckedCreateWithoutMemoriesInput>
+}
+
+export type UserUpsertWithoutMemoriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMemoriesInput, Prisma.UserUncheckedUpdateWithoutMemoriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMemoriesInput, Prisma.UserUncheckedCreateWithoutMemoriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMemoriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMemoriesInput, Prisma.UserUncheckedUpdateWithoutMemoriesInput>
+}
+
+export type UserUpdateWithoutMemoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMemoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
   workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
   agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1277,6 +1440,7 @@ export type UserCreateWithoutWorkflowsInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowsInput = {
@@ -1305,6 +1469,7 @@ export type UserUncheckedCreateWithoutWorkflowsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowsInput = {
@@ -1349,6 +1514,7 @@ export type UserUpdateWithoutWorkflowsInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowsInput = {
@@ -1377,6 +1543,7 @@ export type UserUncheckedUpdateWithoutWorkflowsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedFilesInput = {
@@ -1405,6 +1572,7 @@ export type UserCreateWithoutUploadedFilesInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedFilesInput = {
@@ -1433,6 +1601,7 @@ export type UserUncheckedCreateWithoutUploadedFilesInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedFilesInput = {
@@ -1477,6 +1646,7 @@ export type UserUpdateWithoutUploadedFilesInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedFilesInput = {
@@ -1505,6 +1675,7 @@ export type UserUncheckedUpdateWithoutUploadedFilesInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFileVersionsInput = {
@@ -1533,6 +1704,7 @@ export type UserCreateWithoutFileVersionsInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFileVersionsInput = {
@@ -1561,6 +1733,7 @@ export type UserUncheckedCreateWithoutFileVersionsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFileVersionsInput = {
@@ -1605,6 +1778,7 @@ export type UserUpdateWithoutFileVersionsInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFileVersionsInput = {
@@ -1633,6 +1807,7 @@ export type UserUncheckedUpdateWithoutFileVersionsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFileSharesInput = {
@@ -1661,6 +1836,7 @@ export type UserCreateWithoutFileSharesInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFileSharesInput = {
@@ -1689,6 +1865,7 @@ export type UserUncheckedCreateWithoutFileSharesInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFileSharesInput = {
@@ -1733,6 +1910,7 @@ export type UserUpdateWithoutFileSharesInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFileSharesInput = {
@@ -1761,6 +1939,7 @@ export type UserUncheckedUpdateWithoutFileSharesInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccessLogsInput = {
@@ -1789,6 +1968,7 @@ export type UserCreateWithoutAccessLogsInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccessLogsInput = {
@@ -1817,6 +1997,7 @@ export type UserUncheckedCreateWithoutAccessLogsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccessLogsInput = {
@@ -1861,6 +2042,7 @@ export type UserUpdateWithoutAccessLogsInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccessLogsInput = {
@@ -1889,6 +2071,7 @@ export type UserUncheckedUpdateWithoutAccessLogsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1917,6 +2100,7 @@ export type UserCreateWithoutSessionsInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1945,6 +2129,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1989,6 +2174,7 @@ export type UserUpdateWithoutSessionsInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -2017,6 +2203,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerificationTokensInput = {
@@ -2045,6 +2232,7 @@ export type UserCreateWithoutVerificationTokensInput = {
   apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerificationTokensInput = {
@@ -2073,6 +2261,7 @@ export type UserUncheckedCreateWithoutVerificationTokensInput = {
   apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerificationTokensInput = {
@@ -2117,6 +2306,7 @@ export type UserUpdateWithoutVerificationTokensInput = {
   apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerificationTokensInput = {
@@ -2145,6 +2335,7 @@ export type UserUncheckedUpdateWithoutVerificationTokensInput = {
   apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentInvitationsInput = {
@@ -2173,6 +2364,7 @@ export type UserCreateWithoutSentInvitationsInput = {
   apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -2201,6 +2393,7 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -2245,6 +2438,7 @@ export type UserUpdateWithoutSentInvitationsInput = {
   apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -2273,6 +2467,7 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApiTokensInput = {
@@ -2301,6 +2496,7 @@ export type UserCreateWithoutApiTokensInput = {
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApiTokensInput = {
@@ -2329,6 +2525,7 @@ export type UserUncheckedCreateWithoutApiTokensInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApiTokensInput = {
@@ -2373,6 +2570,7 @@ export type UserUpdateWithoutApiTokensInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApiTokensInput = {
@@ -2401,6 +2599,7 @@ export type UserUncheckedUpdateWithoutApiTokensInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSecurityLogsInput = {
@@ -2429,6 +2628,7 @@ export type UserCreateWithoutSecurityLogsInput = {
   apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
   verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSecurityLogsInput = {
@@ -2457,6 +2657,7 @@ export type UserUncheckedCreateWithoutSecurityLogsInput = {
   apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
   verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSecurityLogsInput = {
@@ -2501,6 +2702,7 @@ export type UserUpdateWithoutSecurityLogsInput = {
   apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityLogsInput = {
@@ -2529,6 +2731,7 @@ export type UserUncheckedUpdateWithoutSecurityLogsInput = {
   apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -2573,6 +2776,7 @@ export type UserUpdateWithoutOrganizationInput = {
   verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -2601,6 +2805,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2637,6 +2842,7 @@ export type UserCountOutputType = {
   verificationTokens: number
   sentInvitations: number
   securityLogs: number
+  memories: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2652,6 +2858,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   verificationTokens?: boolean | UserCountOutputTypeCountVerificationTokensArgs
   sentInvitations?: boolean | UserCountOutputTypeCountSentInvitationsArgs
   securityLogs?: boolean | UserCountOutputTypeCountSecurityLogsArgs
+  memories?: boolean | UserCountOutputTypeCountMemoriesArgs
 }
 
 /**
@@ -2748,6 +2955,13 @@ export type UserCountOutputTypeCountSecurityLogsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.SecurityAuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMemoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationMemoryWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2777,6 +2991,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   verificationTokens?: boolean | Prisma.User$verificationTokensArgs<ExtArgs>
   sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
   securityLogs?: boolean | Prisma.User$securityLogsArgs<ExtArgs>
+  memories?: boolean | Prisma.User$memoriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2848,6 +3063,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   verificationTokens?: boolean | Prisma.User$verificationTokensArgs<ExtArgs>
   sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
   securityLogs?: boolean | Prisma.User$securityLogsArgs<ExtArgs>
+  memories?: boolean | Prisma.User$memoriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2873,6 +3089,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     verificationTokens: Prisma.$VerificationTokenPayload<ExtArgs>[]
     sentInvitations: Prisma.$OrganizationInvitationPayload<ExtArgs>[]
     securityLogs: Prisma.$SecurityAuditLogPayload<ExtArgs>[]
+    memories: Prisma.$ConversationMemoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3296,6 +3513,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   verificationTokens<T extends Prisma.User$verificationTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$verificationTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentInvitations<T extends Prisma.User$sentInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   securityLogs<T extends Prisma.User$securityLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$securityLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  memories<T extends Prisma.User$memoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$memoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationMemoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4025,6 +4243,30 @@ export type User$securityLogsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.SecurityAuditLogScalarFieldEnum | Prisma.SecurityAuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.memories
+ */
+export type User$memoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConversationMemory
+   */
+  select?: Prisma.ConversationMemorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConversationMemory
+   */
+  omit?: Prisma.ConversationMemoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationMemoryInclude<ExtArgs> | null
+  where?: Prisma.ConversationMemoryWhereInput
+  orderBy?: Prisma.ConversationMemoryOrderByWithRelationInput | Prisma.ConversationMemoryOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationMemoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationMemoryScalarFieldEnum | Prisma.ConversationMemoryScalarFieldEnum[]
 }
 
 /**

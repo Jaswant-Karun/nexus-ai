@@ -1,27 +1,22 @@
 /**
  * NEXUS AI — Client-side chat helper.
  *
- * Calls the /api/chat endpoint and provides both streaming (SSE) and
- * non-streaming interfaces for React components.
+ * Calls the /api/chat endpoint with AbortSignal cancellation support and
+ * provides both streaming (SSE) and non-streaming interfaces.
  */
 
 import type { ChatRequest, ChatResponse, StreamChunk } from "./ai/types";
 
-/**
- * Stream a chat response as an async generator of StreamChunk objects.
- * Usage:
- *   for await (const chunk of streamChat(req)) {
- *     if (chunk.type === "delta") setContent(c => c + chunk.content);
- *     if (chunk.type === "done")  setMeta({ model: chunk.model, ... });
- *   }
- */
 export async function* streamChat(
   req: ChatRequest,
+  options?: { signal?: AbortSignal },
 ): AsyncGenerator<StreamChunk, void, unknown> {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ ...req, stream: true }),
+    signal: options?.signal,
   });
 
   if (!res.ok) {
@@ -37,36 +32,48 @@ export async function* streamChat(
   const decoder = new TextDecoder();
   let buffer = "";
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
 
-    // SSE events are separated by blank lines.
-    const events = buffer.split("\n\n");
-    buffer = events.pop() ?? "";
+      const events = buffer.split("\n\n");
+      buffer = events.pop() ?? "";
 
-    for (const event of events) {
-      const data = event.trim();
-      if (!data.startsWith("data: ")) continue;
-      try {
-        const chunk = JSON.parse(data.slice(6)) as StreamChunk;
-        yield chunk;
-      } catch {
-        // skip malformed
+      for (const event of events) {
+        const data = event.trim();
+        if (!data.startsWith("data: ")) continue;
+        try {
+          const chunk = JSON.parse(data.slice(6)) as StreamChunk;
+          yield chunk;
+        } catch {
+          // skip malformed SSE chunk
+        }
       }
     }
+    if (buffer.trim().startsWith("data: ")) {
+      try {
+        yield JSON.parse(buffer.trim().slice(6)) as StreamChunk;
+      } catch {
+        // ignore trailing partial frame
+      }
+    }
+  } finally {
+    reader.releaseLock();
   }
 }
 
-/**
- * Non-streaming chat request.  Returns the full response as JSON.
- */
-export async function chat(req: ChatRequest): Promise<ChatResponse> {
+export async function chat(
+  req: ChatRequest,
+  options?: { signal?: AbortSignal },
+): Promise<ChatResponse> {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ ...req, stream: false }),
+    signal: options?.signal,
   });
 
   if (!res.ok) {

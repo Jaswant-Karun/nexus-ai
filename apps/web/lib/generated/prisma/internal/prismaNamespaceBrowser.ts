@@ -56,6 +56,7 @@ export const ModelName = {
   Agent: 'Agent',
   Conversation: 'Conversation',
   Message: 'Message',
+  ConversationMemory: 'ConversationMemory',
   Workflow: 'Workflow',
   KnowledgeDocument: 'KnowledgeDocument',
   StorageFolder: 'StorageFolder',
@@ -142,8 +143,12 @@ export const ConversationScalarFieldEnum = {
   agentId: 'agentId',
   userId: 'userId',
   pinned: 'pinned',
+  archived: 'archived',
+  model: 'model',
+  summary: 'summary',
   lastMessageAt: 'lastMessageAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
@@ -154,12 +159,33 @@ export const MessageScalarFieldEnum = {
   conversationId: 'conversationId',
   role: 'role',
   content: 'content',
+  model: 'model',
+  provider: 'provider',
+  tokensUsed: 'tokensUsed',
+  feedback: 'feedback',
+  citations: 'citations',
+  statusNotes: 'statusNotes',
   toolCalls: 'toolCalls',
   attachments: 'attachments',
   createdAt: 'createdAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const ConversationMemoryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  conversationId: 'conversationId',
+  scope: 'scope',
+  key: 'key',
+  content: 'content',
+  importance: 'importance',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConversationMemoryScalarFieldEnum = (typeof ConversationMemoryScalarFieldEnum)[keyof typeof ConversationMemoryScalarFieldEnum]
 
 
 export const WorkflowScalarFieldEnum = {

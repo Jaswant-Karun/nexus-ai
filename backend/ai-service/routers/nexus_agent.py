@@ -184,22 +184,13 @@ async def nexus_chat_stream(req: NexusChatRequest):
                 ),
             )
 
-            # 1. Send reasoning steps first (instant)
-            steps = result.get("reasoning_steps", [])
-            if steps:
-                yield f"data: {json.dumps({'type': 'thinking', 'steps': steps})}\n\n"
-                await asyncio.sleep(0.05)
+            # 1. Emit concise execution status metadata (no fake delays)
+            yield f"data: {json.dumps({'type': 'status', 'status': f'Completed synthesis ({result.get(\"domain\", \"general\")})'})}\n\n"
 
-            # 2. Stream the answer word-by-word for a live feel
+            # 2. Deliver answer payload cleanly without artificial word sleeps
             answer: str = result.get("answer", "")
-            words = answer.split(" ")
-            chunk_size = 6  # words per chunk
-            for i in range(0, len(words), chunk_size):
-                chunk = " ".join(words[i:i + chunk_size])
-                if i + chunk_size < len(words):
-                    chunk += " "
-                yield f"data: {json.dumps({'type': 'delta', 'content': chunk})}\n\n"
-                await asyncio.sleep(0.02)  # ~50 chunks/sec
+            if answer:
+                yield f"data: {json.dumps({'type': 'delta', 'content': answer})}\n\n"
 
             # 3. Done event with metadata
             yield f"data: {json.dumps({'type': 'done', 'domain': result.get('domain','general'), 'tokens_used': result.get('tokens_used', 0), 'model_used': result.get('model_used',''), 'elapsed_seconds': result.get('elapsed_seconds', 0), 'reflection': result.get('reflection'), 'from_knowledge_base': result.get('from_knowledge_base', False)})}\n\n"

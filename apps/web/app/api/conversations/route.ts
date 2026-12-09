@@ -1,21 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
-export async function GET() {
+export const runtime = "nodejs";
+
+export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
+
+    const search = req.nextUrl.searchParams.get("search")?.trim() ?? "";
+    const archivedParam = (req.nextUrl.searchParams.get("archived") ?? "false").toLowerCase();
+    const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get("limit") ?? 50), 1), 100);
+
+    const archivedFilter =
+      archivedParam === "all"
+        ? undefined
+        : archivedParam === "true"
+          ? true
+          : false;
 
     const conversations = await prisma.conversation.findMany({
-      where:   { userId: user.sub },
-      orderBy: { lastMessageAt: "desc" },
+      where: {
+        userId: user.sub,
+        ...(archivedFilter !== undefined ? { archived: archivedFilter } : {}),
+        ...(search
+          ? {
+              OR: [
+                { title: { contains: search, mode: "insensitive" } },
+                {
+                  messages: {
+                    some: {
+                      content: { contains: search, mode: "insensitive" },
+                    },
+                  },
+                },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ pinned: "desc" }, { lastMessageAt: "desc" }],
+      take: limit,
       include: {
-        agent:    { select: { id: true, name: true, avatar: true } },
+        agent: { select: { id: true, name: true, avatar: true } },
         messages: {
           orderBy: { createdAt: "desc" },
           take: 1,
-          select: { role: true, content: true, createdAt: true },
+          select: { role: true, content: true, createdAt: true, model: true },
         },
         _count: { select: { messages: true } },
       },
@@ -30,16 +62,28 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
 
-    const body = await req.json() as { agentId?: string; title?: string };
+    const body = (await req.json().catch(() => ({}))) as {
+      agentId?: string | null;
+      title?: string;
+      model?: string;
+    };
+
+    const title = (body.title ?? "New Conversation").trim().slice(0, 120) || "New Conversation";
 
     const conversation = await prisma.conversation.create({
       data: {
-        title:   body.title ?? "New Conversation",
+        title,
         agentId: body.agentId ?? null,
-        userId:  user.sub,
+        model: body.model?.trim() || "auto",
+        userId: user.sub,
+      },
+      include: {
+        agent: { select: { id: true, name: true, avatar: true } },
+        _count: { select: { messages: true } },
       },
     });
 

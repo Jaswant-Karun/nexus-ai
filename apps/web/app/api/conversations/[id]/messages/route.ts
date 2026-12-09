@@ -1,25 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
+
+export const runtime = "nodejs";
 
 export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
 
     const { id } = await params;
-
-    // Verify the conversation belongs to this user
     const conv = await prisma.conversation.findFirst({
-      where: { id, userId: user.sub },
+      where: { id, userId: auth.user.sub },
+      select: { id: true },
     });
-    if (!conv) return NextResponse.json({ success: false, error: "Not found" }, { status: 404 });
+    if (!conv) {
+      return NextResponse.json({ success: false, error: "Not found" }, { status: 404 });
+    }
 
+    const search = req.nextUrl.searchParams.get("search")?.trim() ?? "";
     const messages = await prisma.message.findMany({
-      where:   { conversationId: id },
+      where: {
+        conversationId: id,
+        ...(search ? { content: { contains: search, mode: "insensitive" } } : {}),
+      },
       orderBy: { createdAt: "asc" },
     });
 
@@ -32,38 +39,52 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
 
     const { id } = await params;
-    const body = await req.json() as { role?: string; content: string };
+    const body = (await req.json().catch(() => null)) as {
+      role?: string;
+      content?: string;
+      model?: string;
+      provider?: string;
+      tokensUsed?: number;
+      attachments?: unknown;
+      citations?: unknown;
+    } | null;
 
-    if (!body.content?.trim()) {
+    if (!body?.content?.trim()) {
       return NextResponse.json({ success: false, error: "content is required" }, { status: 400 });
     }
 
-    // Verify ownership
     const conv = await prisma.conversation.findFirst({
-      where: { id, userId: user.sub },
+      where: { id, userId: auth.user.sub },
+      select: { id: true },
     });
-    if (!conv) return NextResponse.json({ success: false, error: "Not found" }, { status: 404 });
+    if (!conv) {
+      return NextResponse.json({ success: false, error: "Not found" }, { status: 404 });
+    }
 
-    // Save the user message
+    const role = body.role === "assistant" || body.role === "system" ? body.role : "user";
     const message = await prisma.message.create({
       data: {
         conversationId: id,
-        role:           body.role ?? "user",
-        content:        body.content.trim(),
+        role,
+        content: body.content.trim(),
+        model: body.model ?? null,
+        provider: body.provider ?? null,
+        tokensUsed: typeof body.tokensUsed === "number" ? body.tokensUsed : null,
+        attachments: body.attachments ?? undefined,
+        citations: body.citations ?? undefined,
       },
     });
 
-    // Update conversation lastMessageAt
     await prisma.conversation.update({
       where: { id },
-      data:  { lastMessageAt: new Date() },
+      data: { lastMessageAt: new Date() },
     });
 
     return NextResponse.json({ success: true, data: message }, { status: 201 });

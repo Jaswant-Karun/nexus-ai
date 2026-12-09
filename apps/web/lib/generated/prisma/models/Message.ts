@@ -20,8 +20,20 @@ export type MessageModel = runtime.Types.Result.DefaultSelection<Prisma.$Message
 
 export type AggregateMessage = {
   _count: MessageCountAggregateOutputType | null
+  _avg: MessageAvgAggregateOutputType | null
+  _sum: MessageSumAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
+}
+
+export type MessageAvgAggregateOutputType = {
+  tokensUsed: number | null
+  feedback: number | null
+}
+
+export type MessageSumAggregateOutputType = {
+  tokensUsed: number | null
+  feedback: number | null
 }
 
 export type MessageMinAggregateOutputType = {
@@ -29,6 +41,10 @@ export type MessageMinAggregateOutputType = {
   conversationId: string | null
   role: string | null
   content: string | null
+  model: string | null
+  provider: string | null
+  tokensUsed: number | null
+  feedback: number | null
   createdAt: Date | null
 }
 
@@ -37,6 +53,10 @@ export type MessageMaxAggregateOutputType = {
   conversationId: string | null
   role: string | null
   content: string | null
+  model: string | null
+  provider: string | null
+  tokensUsed: number | null
+  feedback: number | null
   createdAt: Date | null
 }
 
@@ -45,6 +65,12 @@ export type MessageCountAggregateOutputType = {
   conversationId: number
   role: number
   content: number
+  model: number
+  provider: number
+  tokensUsed: number
+  feedback: number
+  citations: number
+  statusNotes: number
   toolCalls: number
   attachments: number
   createdAt: number
@@ -52,11 +78,25 @@ export type MessageCountAggregateOutputType = {
 }
 
 
+export type MessageAvgAggregateInputType = {
+  tokensUsed?: true
+  feedback?: true
+}
+
+export type MessageSumAggregateInputType = {
+  tokensUsed?: true
+  feedback?: true
+}
+
 export type MessageMinAggregateInputType = {
   id?: true
   conversationId?: true
   role?: true
   content?: true
+  model?: true
+  provider?: true
+  tokensUsed?: true
+  feedback?: true
   createdAt?: true
 }
 
@@ -65,6 +105,10 @@ export type MessageMaxAggregateInputType = {
   conversationId?: true
   role?: true
   content?: true
+  model?: true
+  provider?: true
+  tokensUsed?: true
+  feedback?: true
   createdAt?: true
 }
 
@@ -73,6 +117,12 @@ export type MessageCountAggregateInputType = {
   conversationId?: true
   role?: true
   content?: true
+  model?: true
+  provider?: true
+  tokensUsed?: true
+  feedback?: true
+  citations?: true
+  statusNotes?: true
   toolCalls?: true
   attachments?: true
   createdAt?: true
@@ -117,6 +167,18 @@ export type MessageAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: MessageAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: MessageSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: MessageMinAggregateInputType
@@ -147,6 +209,8 @@ export type MessageGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: MessageCountAggregateInputType | true
+  _avg?: MessageAvgAggregateInputType
+  _sum?: MessageSumAggregateInputType
   _min?: MessageMinAggregateInputType
   _max?: MessageMaxAggregateInputType
 }
@@ -156,10 +220,18 @@ export type MessageGroupByOutputType = {
   conversationId: string
   role: string
   content: string
+  model: string | null
+  provider: string | null
+  tokensUsed: number | null
+  feedback: number | null
+  citations: runtime.JsonValue | null
+  statusNotes: runtime.JsonValue | null
   toolCalls: runtime.JsonValue | null
   attachments: runtime.JsonValue | null
   createdAt: Date
   _count: MessageCountAggregateOutputType | null
+  _avg: MessageAvgAggregateOutputType | null
+  _sum: MessageSumAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
 }
@@ -187,6 +259,12 @@ export type MessageWhereInput = {
   conversationId?: Prisma.StringFilter<"Message"> | string
   role?: Prisma.StringFilter<"Message"> | string
   content?: Prisma.StringFilter<"Message"> | string
+  model?: Prisma.StringNullableFilter<"Message"> | string | null
+  provider?: Prisma.StringNullableFilter<"Message"> | string | null
+  tokensUsed?: Prisma.IntNullableFilter<"Message"> | number | null
+  feedback?: Prisma.IntNullableFilter<"Message"> | number | null
+  citations?: Prisma.JsonNullableFilter<"Message">
+  statusNotes?: Prisma.JsonNullableFilter<"Message">
   toolCalls?: Prisma.JsonNullableFilter<"Message">
   attachments?: Prisma.JsonNullableFilter<"Message">
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
@@ -198,6 +276,12 @@ export type MessageOrderByWithRelationInput = {
   conversationId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  model?: Prisma.SortOrderInput | Prisma.SortOrder
+  provider?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokensUsed?: Prisma.SortOrderInput | Prisma.SortOrder
+  feedback?: Prisma.SortOrderInput | Prisma.SortOrder
+  citations?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   toolCalls?: Prisma.SortOrderInput | Prisma.SortOrder
   attachments?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -212,6 +296,12 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   conversationId?: Prisma.StringFilter<"Message"> | string
   role?: Prisma.StringFilter<"Message"> | string
   content?: Prisma.StringFilter<"Message"> | string
+  model?: Prisma.StringNullableFilter<"Message"> | string | null
+  provider?: Prisma.StringNullableFilter<"Message"> | string | null
+  tokensUsed?: Prisma.IntNullableFilter<"Message"> | number | null
+  feedback?: Prisma.IntNullableFilter<"Message"> | number | null
+  citations?: Prisma.JsonNullableFilter<"Message">
+  statusNotes?: Prisma.JsonNullableFilter<"Message">
   toolCalls?: Prisma.JsonNullableFilter<"Message">
   attachments?: Prisma.JsonNullableFilter<"Message">
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
@@ -223,12 +313,20 @@ export type MessageOrderByWithAggregationInput = {
   conversationId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  model?: Prisma.SortOrderInput | Prisma.SortOrder
+  provider?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokensUsed?: Prisma.SortOrderInput | Prisma.SortOrder
+  feedback?: Prisma.SortOrderInput | Prisma.SortOrder
+  citations?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   toolCalls?: Prisma.SortOrderInput | Prisma.SortOrder
   attachments?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
+  _avg?: Prisma.MessageAvgOrderByAggregateInput
   _max?: Prisma.MessageMaxOrderByAggregateInput
   _min?: Prisma.MessageMinOrderByAggregateInput
+  _sum?: Prisma.MessageSumOrderByAggregateInput
 }
 
 export type MessageScalarWhereWithAggregatesInput = {
@@ -239,6 +337,12 @@ export type MessageScalarWhereWithAggregatesInput = {
   conversationId?: Prisma.StringWithAggregatesFilter<"Message"> | string
   role?: Prisma.StringWithAggregatesFilter<"Message"> | string
   content?: Prisma.StringWithAggregatesFilter<"Message"> | string
+  model?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  provider?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  tokensUsed?: Prisma.IntNullableWithAggregatesFilter<"Message"> | number | null
+  feedback?: Prisma.IntNullableWithAggregatesFilter<"Message"> | number | null
+  citations?: Prisma.JsonNullableWithAggregatesFilter<"Message">
+  statusNotes?: Prisma.JsonNullableWithAggregatesFilter<"Message">
   toolCalls?: Prisma.JsonNullableWithAggregatesFilter<"Message">
   attachments?: Prisma.JsonNullableWithAggregatesFilter<"Message">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
@@ -248,6 +352,12 @@ export type MessageCreateInput = {
   id?: string
   role: string
   content: string
+  model?: string | null
+  provider?: string | null
+  tokensUsed?: number | null
+  feedback?: number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -259,6 +369,12 @@ export type MessageUncheckedCreateInput = {
   conversationId: string
   role: string
   content: string
+  model?: string | null
+  provider?: string | null
+  tokensUsed?: number | null
+  feedback?: number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -268,6 +384,12 @@ export type MessageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokensUsed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -279,6 +401,12 @@ export type MessageUncheckedUpdateInput = {
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokensUsed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -289,6 +417,12 @@ export type MessageCreateManyInput = {
   conversationId: string
   role: string
   content: string
+  model?: string | null
+  provider?: string | null
+  tokensUsed?: number | null
+  feedback?: number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -298,6 +432,12 @@ export type MessageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokensUsed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -308,6 +448,12 @@ export type MessageUncheckedUpdateManyInput = {
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokensUsed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -328,9 +474,20 @@ export type MessageCountOrderByAggregateInput = {
   conversationId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  model?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  tokensUsed?: Prisma.SortOrder
+  feedback?: Prisma.SortOrder
+  citations?: Prisma.SortOrder
+  statusNotes?: Prisma.SortOrder
   toolCalls?: Prisma.SortOrder
   attachments?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type MessageAvgOrderByAggregateInput = {
+  tokensUsed?: Prisma.SortOrder
+  feedback?: Prisma.SortOrder
 }
 
 export type MessageMaxOrderByAggregateInput = {
@@ -338,6 +495,10 @@ export type MessageMaxOrderByAggregateInput = {
   conversationId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  model?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  tokensUsed?: Prisma.SortOrder
+  feedback?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -346,7 +507,16 @@ export type MessageMinOrderByAggregateInput = {
   conversationId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  model?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  tokensUsed?: Prisma.SortOrder
+  feedback?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type MessageSumOrderByAggregateInput = {
+  tokensUsed?: Prisma.SortOrder
+  feedback?: Prisma.SortOrder
 }
 
 export type MessageCreateNestedManyWithoutConversationInput = {
@@ -391,10 +561,24 @@ export type MessageUncheckedUpdateManyWithoutConversationNestedInput = {
   deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type MessageCreateWithoutConversationInput = {
   id?: string
   role: string
   content: string
+  model?: string | null
+  provider?: string | null
+  tokensUsed?: number | null
+  feedback?: number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -404,6 +588,12 @@ export type MessageUncheckedCreateWithoutConversationInput = {
   id?: string
   role: string
   content: string
+  model?: string | null
+  provider?: string | null
+  tokensUsed?: number | null
+  feedback?: number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -443,6 +633,12 @@ export type MessageScalarWhereInput = {
   conversationId?: Prisma.StringFilter<"Message"> | string
   role?: Prisma.StringFilter<"Message"> | string
   content?: Prisma.StringFilter<"Message"> | string
+  model?: Prisma.StringNullableFilter<"Message"> | string | null
+  provider?: Prisma.StringNullableFilter<"Message"> | string | null
+  tokensUsed?: Prisma.IntNullableFilter<"Message"> | number | null
+  feedback?: Prisma.IntNullableFilter<"Message"> | number | null
+  citations?: Prisma.JsonNullableFilter<"Message">
+  statusNotes?: Prisma.JsonNullableFilter<"Message">
   toolCalls?: Prisma.JsonNullableFilter<"Message">
   attachments?: Prisma.JsonNullableFilter<"Message">
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
@@ -452,6 +648,12 @@ export type MessageCreateManyConversationInput = {
   id?: string
   role: string
   content: string
+  model?: string | null
+  provider?: string | null
+  tokensUsed?: number | null
+  feedback?: number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -461,6 +663,12 @@ export type MessageUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokensUsed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -470,6 +678,12 @@ export type MessageUncheckedUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokensUsed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -479,6 +693,12 @@ export type MessageUncheckedUpdateManyWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokensUsed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  feedback?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  citations?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  statusNotes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   toolCalls?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attachments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -491,6 +711,12 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   conversationId?: boolean
   role?: boolean
   content?: boolean
+  model?: boolean
+  provider?: boolean
+  tokensUsed?: boolean
+  feedback?: boolean
+  citations?: boolean
+  statusNotes?: boolean
   toolCalls?: boolean
   attachments?: boolean
   createdAt?: boolean
@@ -502,6 +728,12 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   conversationId?: boolean
   role?: boolean
   content?: boolean
+  model?: boolean
+  provider?: boolean
+  tokensUsed?: boolean
+  feedback?: boolean
+  citations?: boolean
+  statusNotes?: boolean
   toolCalls?: boolean
   attachments?: boolean
   createdAt?: boolean
@@ -513,6 +745,12 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   conversationId?: boolean
   role?: boolean
   content?: boolean
+  model?: boolean
+  provider?: boolean
+  tokensUsed?: boolean
+  feedback?: boolean
+  citations?: boolean
+  statusNotes?: boolean
   toolCalls?: boolean
   attachments?: boolean
   createdAt?: boolean
@@ -524,12 +762,18 @@ export type MessageSelectScalar = {
   conversationId?: boolean
   role?: boolean
   content?: boolean
+  model?: boolean
+  provider?: boolean
+  tokensUsed?: boolean
+  feedback?: boolean
+  citations?: boolean
+  statusNotes?: boolean
   toolCalls?: boolean
   attachments?: boolean
   createdAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "role" | "content" | "toolCalls" | "attachments" | "createdAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "role" | "content" | "model" | "provider" | "tokensUsed" | "feedback" | "citations" | "statusNotes" | "toolCalls" | "attachments" | "createdAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
 }
@@ -550,6 +794,12 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     conversationId: string
     role: string
     content: string
+    model: string | null
+    provider: string | null
+    tokensUsed: number | null
+    feedback: number | null
+    citations: runtime.JsonValue | null
+    statusNotes: runtime.JsonValue | null
     toolCalls: runtime.JsonValue | null
     attachments: runtime.JsonValue | null
     createdAt: Date
@@ -981,6 +1231,12 @@ export interface MessageFieldRefs {
   readonly conversationId: Prisma.FieldRef<"Message", 'String'>
   readonly role: Prisma.FieldRef<"Message", 'String'>
   readonly content: Prisma.FieldRef<"Message", 'String'>
+  readonly model: Prisma.FieldRef<"Message", 'String'>
+  readonly provider: Prisma.FieldRef<"Message", 'String'>
+  readonly tokensUsed: Prisma.FieldRef<"Message", 'Int'>
+  readonly feedback: Prisma.FieldRef<"Message", 'Int'>
+  readonly citations: Prisma.FieldRef<"Message", 'Json'>
+  readonly statusNotes: Prisma.FieldRef<"Message", 'Json'>
   readonly toolCalls: Prisma.FieldRef<"Message", 'Json'>
   readonly attachments: Prisma.FieldRef<"Message", 'Json'>
   readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>

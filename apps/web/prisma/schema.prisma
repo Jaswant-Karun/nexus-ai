@@ -115,6 +115,7 @@ model User {
   verificationTokens VerificationToken[]
   sentInvitations    OrganizationInvitation[] @relation("InvitedBy")
   securityLogs       SecurityAuditLog[]
+  memories           ConversationMemory[]
 }
 
 model Agent {
@@ -142,10 +143,17 @@ model Conversation {
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   pinned        Boolean  @default(false)
+  archived      Boolean  @default(false)
+  model         String?
+  summary       String?  @db.Text
   lastMessageAt DateTime @default(now())
   createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
 
   messages Message[]
+  memories ConversationMemory[]
+
+  @@index([userId, archived, lastMessageAt])
 }
 
 model Message {
@@ -154,9 +162,34 @@ model Message {
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   role           String
   content        String       @db.Text
+  model          String?
+  provider       String?
+  tokensUsed     Int?
+  feedback       Int?
+  citations      Json?
+  statusNotes    Json?
   toolCalls      Json?
   attachments    Json?
   createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model ConversationMemory {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  scope          String        @default("session") // "session" | "long_term"
+  key            String?
+  content        String        @db.Text
+  importance     Int           @default(5)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([userId, scope, createdAt])
+  @@index([conversationId])
 }
 
 model Workflow {
