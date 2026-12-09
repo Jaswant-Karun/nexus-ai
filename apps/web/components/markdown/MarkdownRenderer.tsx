@@ -80,18 +80,18 @@ function CodeBlock({ code, lang }: { code: string; lang: string }) {
   }
 
   return (
-    <div className="my-4 rounded-xl border border-white/[0.08] bg-dark-950 overflow-hidden shadow-lg">
-      <div className="flex items-center justify-between px-4 py-2 text-[11px] font-mono text-dark-400 border-b border-white/[0.06] bg-dark-900/90">
-        <span>{lang || "code"}</span>
+    <div className="my-3 w-full max-w-full rounded-xl border border-white/[0.08] bg-dark-950 overflow-hidden shadow-lg">
+      <div className="flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] font-mono text-dark-400 border-b border-white/[0.06] bg-dark-900/90">
+        <span className="truncate">{lang || "code"}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1 hover:text-white transition-colors"
+          className="flex shrink-0 items-center gap-1 min-h-[28px] px-1.5 hover:text-white transition-colors"
         >
           {copied ? "✓ Copied" : "Copy Code"}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-xs font-mono text-dark-100 leading-relaxed">
+      <pre className="w-full max-w-full overflow-x-auto p-3 sm:p-4 text-xs font-mono text-dark-100 leading-relaxed">
         <code>{code}</code>
       </pre>
     </div>
@@ -248,7 +248,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
   }
 
   return (
-    <div className={cn("prose-nexus space-y-1", className)}>
+    <div className={cn("prose-nexus min-w-0 max-w-full break-words space-y-1", className)}>
       {elements}
     </div>
   );
@@ -263,10 +263,10 @@ function inline(text: string): React.ReactNode {
     if (part.startsWith("*") && part.endsWith("*"))
       return <em key={i} className="italic text-dark-200">{part.slice(1, -1)}</em>;
     if (part.startsWith("`") && part.endsWith("`"))
-      return <code key={i} className="rounded bg-brand-500/15 border border-brand-500/20 px-1.5 py-0.5 font-mono text-[11px] text-brand-300">{part.slice(1, -1)}</code>;
+      return <code key={i} className="rounded bg-brand-500/15 border border-brand-500/20 px-1.5 py-0.5 font-mono text-[11px] text-brand-300 break-all">{part.slice(1, -1)}</code>;
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch)
-      return <a key={i} href={linkMatch[2]} className="text-brand-400 underline underline-offset-2 hover:text-brand-300 transition-colors" target="_blank" rel="noopener noreferrer">{linkMatch[1]}</a>;
+      return <a key={i} href={linkMatch[2]} className="text-brand-400 underline underline-offset-2 break-all hover:text-brand-300 transition-colors" target="_blank" rel="noopener noreferrer">{linkMatch[1]}</a>;
     return part;
   });
 }

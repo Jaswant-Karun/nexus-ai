@@ -266,9 +266,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Detect domain and build reasoning steps
+  // Detect domain for concise status labeling
   const domain = detectDomain(message);
-  const steps  = getSteps(message, domain);
 
   // Build message history for Ollama & Providers
   const systemContent = NEXUS_SYSTEM + (DOMAIN_INSTR[domain] ?? DOMAIN_INSTR.general);

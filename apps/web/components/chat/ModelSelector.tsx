@@ -51,14 +51,17 @@ const PROVIDER_ICONS: Record<string, string> = {
   anthropic: "✶",
   grok: "✕",
   deepseek: "◆",
+  ollama: "🦙",
 };
 
 export function ModelSelector({
   value,
   onChange,
+  disabled = false,
 }: {
   value: string;
   onChange: (id: string) => void;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [providers, setProviders] = useState<ProviderGroup[]>([]);
@@ -104,16 +107,17 @@ export function ModelSelector({
     <div ref={ref} className="relative">
       <button
         type="button"
+        disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors",
+          "flex min-h-[38px] items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50",
           isAuto
             ? "border-brand-500/40 bg-brand-500/10 text-brand-300"
             : "border-white/10 bg-dark-800/80 text-white hover:border-white/20",
         )}
       >
         <span className="text-sm">{isAuto ? "⚡" : "🤖"}</span>
-        <span className="max-w-[140px] truncate">{label}</span>
+        <span className="max-w-[115px] sm:max-w-[160px] truncate">{label}</span>
         <svg
           width={10}
           height={10}
@@ -128,7 +132,7 @@ export function ModelSelector({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-white/10 bg-dark-900/95 shadow-2xl backdrop-blur-xl">
+        <div className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-2xl border border-white/10 bg-dark-900/95 shadow-2xl backdrop-blur-xl">
           {/* Nexus Auto */}
           <button
             type="button"
@@ -174,13 +178,15 @@ export function ModelSelector({
                 )}
               </div>
 
-              {p.models.map((m) => (
+              {p.models.map((m) => {
+                const isModelAvailable = m.available ?? p.available;
+                return (
                 <button
                   key={m.id}
                   type="button"
-                  disabled={!m.available}
+                  disabled={!isModelAvailable}
                   onClick={() => {
-                    if (m.available) {
+                    if (isModelAvailable) {
                       onChange(m.id);
                       setOpen(false);
                     }
@@ -189,7 +195,7 @@ export function ModelSelector({
                     "flex w-full items-center gap-2 py-2 pl-8 pr-4 text-left text-xs transition-colors",
                     value === m.id
                       ? "bg-brand-500/10 text-brand-300"
-                      : m.available
+                      : isModelAvailable
                         ? "text-dark-100 hover:bg-white/5"
                         : "cursor-not-allowed text-dark-600",
                   )}
@@ -201,7 +207,8 @@ export function ModelSelector({
                     </svg>
                   )}
                 </button>
-              ))}
+                );
+              })}
 
               <div className="h-px bg-white/[0.04]" />
             </div>
