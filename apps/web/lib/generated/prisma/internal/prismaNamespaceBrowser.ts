@@ -56,7 +56,12 @@ export const ModelName = {
   Agent: 'Agent',
   Conversation: 'Conversation',
   Message: 'Message',
+  Project: 'Project',
+  ProjectMember: 'ProjectMember',
   ConversationMemory: 'ConversationMemory',
+  MemoryPolicy: 'MemoryPolicy',
+  KnowledgeEntity: 'KnowledgeEntity',
+  KnowledgeRelationship: 'KnowledgeRelationship',
   Workflow: 'Workflow',
   KnowledgeDocument: 'KnowledgeDocument',
   KnowledgeChunk: 'KnowledgeChunk',
@@ -174,19 +179,111 @@ export const MessageScalarFieldEnum = {
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
+export const ProjectScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  status: 'status',
+  progress: 'progress',
+  organizationId: 'organizationId',
+  ownerId: 'ownerId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const ProjectMemberScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  userId: 'userId',
+  role: 'role',
+  createdAt: 'createdAt'
+} as const
+
+export type ProjectMemberScalarFieldEnum = (typeof ProjectMemberScalarFieldEnum)[keyof typeof ProjectMemberScalarFieldEnum]
+
+
 export const ConversationMemoryScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  organizationId: 'organizationId',
   conversationId: 'conversationId',
+  projectId: 'projectId',
   scope: 'scope',
   key: 'key',
   content: 'content',
   importance: 'importance',
+  approved: 'approved',
+  enabled: 'enabled',
+  vectorId: 'vectorId',
+  metadata: 'metadata',
+  expiresAt: 'expiresAt',
+  lastAccessedAt: 'lastAccessedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ConversationMemoryScalarFieldEnum = (typeof ConversationMemoryScalarFieldEnum)[keyof typeof ConversationMemoryScalarFieldEnum]
+
+
+export const MemoryPolicyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  memoryEnabled: 'memoryEnabled',
+  autoApproveLongTerm: 'autoApproveLongTerm',
+  shortTermTtlHours: 'shortTermTtlHours',
+  workingTtlHours: 'workingTtlHours',
+  longTermRetentionDays: 'longTermRetentionDays',
+  agentContextRetentionDays: 'agentContextRetentionDays',
+  projectRetentionDays: 'projectRetentionDays',
+  semanticSearchEnabled: 'semanticSearchEnabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MemoryPolicyScalarFieldEnum = (typeof MemoryPolicyScalarFieldEnum)[keyof typeof MemoryPolicyScalarFieldEnum]
+
+
+export const KnowledgeEntityScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  normalizedLabel: 'normalizedLabel',
+  category: 'category',
+  attributes: 'attributes',
+  source: 'source',
+  sourceDocumentId: 'sourceDocumentId',
+  confidence: 'confidence',
+  organizationId: 'organizationId',
+  projectId: 'projectId',
+  createdById: 'createdById',
+  vectorId: 'vectorId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type KnowledgeEntityScalarFieldEnum = (typeof KnowledgeEntityScalarFieldEnum)[keyof typeof KnowledgeEntityScalarFieldEnum]
+
+
+export const KnowledgeRelationshipScalarFieldEnum = {
+  id: 'id',
+  subjectId: 'subjectId',
+  predicate: 'predicate',
+  normalizedPredicate: 'normalizedPredicate',
+  objectId: 'objectId',
+  attributes: 'attributes',
+  source: 'source',
+  confidence: 'confidence',
+  organizationId: 'organizationId',
+  projectId: 'projectId',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type KnowledgeRelationshipScalarFieldEnum = (typeof KnowledgeRelationshipScalarFieldEnum)[keyof typeof KnowledgeRelationshipScalarFieldEnum]
 
 
 export const WorkflowScalarFieldEnum = {

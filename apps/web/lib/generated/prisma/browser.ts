@@ -43,10 +43,35 @@ export type Conversation = Prisma.ConversationModel
  */
 export type Message = Prisma.MessageModel
 /**
+ * Model Project
+ * 
+ */
+export type Project = Prisma.ProjectModel
+/**
+ * Model ProjectMember
+ * 
+ */
+export type ProjectMember = Prisma.ProjectMemberModel
+/**
  * Model ConversationMemory
  * 
  */
 export type ConversationMemory = Prisma.ConversationMemoryModel
+/**
+ * Model MemoryPolicy
+ * 
+ */
+export type MemoryPolicy = Prisma.MemoryPolicyModel
+/**
+ * Model KnowledgeEntity
+ * 
+ */
+export type KnowledgeEntity = Prisma.KnowledgeEntityModel
+/**
+ * Model KnowledgeRelationship
+ * 
+ */
+export type KnowledgeRelationship = Prisma.KnowledgeRelationshipModel
 /**
  * Model Workflow
  * 

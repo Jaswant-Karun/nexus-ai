@@ -630,7 +630,13 @@ def _collect_rag_and_memory_context(
         try:
             from schemas.memory import MemorySearchRequest
 
-            mem_hits = search_memories(MemorySearchRequest(query=request.problem, limit=4))
+            mem_hits = search_memories(
+                MemorySearchRequest(
+                    query=request.problem,
+                    namespace=plan.org_id or "local",
+                    limit=4,
+                )
+            )
             for m in mem_hits:
                 mem_snippets.append(f"[Memory:{m.scope}] {m.content}")
                 evidence.append(
@@ -1623,9 +1629,13 @@ def _run_dag_nodes(
             store_memory(
                 MemoryCreateRequest(
                     content=f"AWSE [{plan.domain}] {understanding.objective}: {final_output[:300]}",
-                    scope="awse_execution",
+                    scope="agent",
                     namespace=plan.org_id or "local",
-                    importance=3,
+                    importance=65,
+                    metadata={
+                        "domain": plan.domain,
+                        "execution_id": plan.execution.execution_id,
+                    },
                 )
             )
         except Exception:

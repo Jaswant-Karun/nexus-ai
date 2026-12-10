@@ -82,8 +82,11 @@ model Organization {
   storageFolders StorageFolder[]
   storageFiles   StorageFile[]
   invitations    OrganizationInvitation[]
-  apiTokens      ApiToken[]
-  securityLogs   SecurityAuditLog[]
+  apiTokens          ApiToken[]
+  securityLogs       SecurityAuditLog[]
+  projects           Project[]
+  knowledgeEntities  KnowledgeEntity[]
+  knowledgeRelations KnowledgeRelationship[]
 }
 
 model User {
@@ -116,6 +119,9 @@ model User {
   sentInvitations    OrganizationInvitation[] @relation("InvitedBy")
   securityLogs       SecurityAuditLog[]
   memories           ConversationMemory[]
+  memoryPolicy       MemoryPolicy?
+  ownedProjects      Project[]                @relation("ProjectOwner")
+  projectMemberships ProjectMember[]
 }
 
 model Agent {
@@ -175,21 +181,132 @@ model Message {
   @@index([conversationId, createdAt])
 }
 
+model Project {
+  id             String         @id @default(cuid())
+  name           String
+  description    String         @default("") @db.Text
+  status         String         @default("Active")
+  progress       Int            @default(0)
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ownerId        String
+  owner          User           @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  members        ProjectMember[]
+  memories       ConversationMemory[]
+
+  @@index([organizationId, createdAt])
+}
+
+model ProjectMember {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   @default("EDITOR") // "OWNER" | "EDITOR" | "VIEWER"
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
 model ConversationMemory {
   id             String        @id @default(cuid())
   userId         String
   user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String?
   conversationId String?
   conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  scope          String        @default("session") // "session" | "long_term"
+  projectId      String?
+  project        Project?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scope          String        @default("conversation") // "conversation" | "project" | "long_term" | "working" | "agent" | "session"
   key            String?
   content        String        @db.Text
   importance     Int           @default(5)
+  approved       Boolean       @default(true)
+  enabled        Boolean       @default(true)
+  vectorId       String?
+  metadata       Json?
+  expiresAt      DateTime?
+  lastAccessedAt DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
   @@index([userId, scope, createdAt])
   @@index([conversationId])
+  @@index([organizationId, projectId, scope])
+  @@index([expiresAt])
+}
+
+model MemoryPolicy {
+  id                        String   @id @default(cuid())
+  userId                    String   @unique
+  user                      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId            String
+  memoryEnabled             Boolean  @default(true)
+  autoApproveLongTerm       Boolean  @default(false)
+  shortTermTtlHours         Int      @default(24)
+  workingTtlHours           Int      @default(4)
+  longTermRetentionDays     Int      @default(90)
+  agentContextRetentionDays Int      @default(30)
+  projectRetentionDays      Int      @default(180)
+  semanticSearchEnabled     Boolean  @default(true)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model KnowledgeEntity {
+  id               String                  @id @default(cuid())
+  label            String
+  normalizedLabel  String
+  category         String
+  attributes       Json?
+  source           String                  @default("user")
+  sourceDocumentId String?
+  confidence       Float                   @default(0.8)
+  organizationId   String
+  organization     Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  projectId        String?
+  createdById      String?
+  vectorId         String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  outgoing         KnowledgeRelationship[] @relation("EntityOutgoing")
+  incoming         KnowledgeRelationship[] @relation("EntityIncoming")
+
+  @@unique([organizationId, normalizedLabel, category])
+  @@index([organizationId, category])
+  @@index([projectId])
+}
+
+model KnowledgeRelationship {
+  id                  String          @id @default(cuid())
+  subjectId           String
+  subject             KnowledgeEntity @relation("EntityOutgoing", fields: [subjectId], references: [id], onDelete: Cascade)
+  predicate           String
+  normalizedPredicate String
+  objectId            String
+  object              KnowledgeEntity @relation("EntityIncoming", fields: [objectId], references: [id], onDelete: Cascade)
+  attributes          Json?
+  source              String          @default("user")
+  confidence          Float           @default(0.8)
+  organizationId      String
+  organization        Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  projectId           String?
+  createdById         String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  @@unique([organizationId, subjectId, normalizedPredicate, objectId])
+  @@index([organizationId, subjectId])
+  @@index([organizationId, objectId])
+  @@index([projectId])
 }
 
 model Workflow {

@@ -37,11 +37,18 @@ export type ConversationMemorySumAggregateOutputType = {
 export type ConversationMemoryMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  organizationId: string | null
   conversationId: string | null
+  projectId: string | null
   scope: string | null
   key: string | null
   content: string | null
   importance: number | null
+  approved: boolean | null
+  enabled: boolean | null
+  vectorId: string | null
+  expiresAt: Date | null
+  lastAccessedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -49,11 +56,18 @@ export type ConversationMemoryMinAggregateOutputType = {
 export type ConversationMemoryMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  organizationId: string | null
   conversationId: string | null
+  projectId: string | null
   scope: string | null
   key: string | null
   content: string | null
   importance: number | null
+  approved: boolean | null
+  enabled: boolean | null
+  vectorId: string | null
+  expiresAt: Date | null
+  lastAccessedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -61,11 +75,19 @@ export type ConversationMemoryMaxAggregateOutputType = {
 export type ConversationMemoryCountAggregateOutputType = {
   id: number
   userId: number
+  organizationId: number
   conversationId: number
+  projectId: number
   scope: number
   key: number
   content: number
   importance: number
+  approved: number
+  enabled: number
+  vectorId: number
+  metadata: number
+  expiresAt: number
+  lastAccessedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -83,11 +105,18 @@ export type ConversationMemorySumAggregateInputType = {
 export type ConversationMemoryMinAggregateInputType = {
   id?: true
   userId?: true
+  organizationId?: true
   conversationId?: true
+  projectId?: true
   scope?: true
   key?: true
   content?: true
   importance?: true
+  approved?: true
+  enabled?: true
+  vectorId?: true
+  expiresAt?: true
+  lastAccessedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -95,11 +124,18 @@ export type ConversationMemoryMinAggregateInputType = {
 export type ConversationMemoryMaxAggregateInputType = {
   id?: true
   userId?: true
+  organizationId?: true
   conversationId?: true
+  projectId?: true
   scope?: true
   key?: true
   content?: true
   importance?: true
+  approved?: true
+  enabled?: true
+  vectorId?: true
+  expiresAt?: true
+  lastAccessedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -107,11 +143,19 @@ export type ConversationMemoryMaxAggregateInputType = {
 export type ConversationMemoryCountAggregateInputType = {
   id?: true
   userId?: true
+  organizationId?: true
   conversationId?: true
+  projectId?: true
   scope?: true
   key?: true
   content?: true
   importance?: true
+  approved?: true
+  enabled?: true
+  vectorId?: true
+  metadata?: true
+  expiresAt?: true
+  lastAccessedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -206,11 +250,19 @@ export type ConversationMemoryGroupByArgs<ExtArgs extends runtime.Types.Extensio
 export type ConversationMemoryGroupByOutputType = {
   id: string
   userId: string
+  organizationId: string | null
   conversationId: string | null
+  projectId: string | null
   scope: string
   key: string | null
   content: string
   importance: number
+  approved: boolean
+  enabled: boolean
+  vectorId: string | null
+  metadata: runtime.JsonValue | null
+  expiresAt: Date | null
+  lastAccessedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ConversationMemoryCountAggregateOutputType | null
@@ -241,29 +293,47 @@ export type ConversationMemoryWhereInput = {
   NOT?: Prisma.ConversationMemoryWhereInput | Prisma.ConversationMemoryWhereInput[]
   id?: Prisma.StringFilter<"ConversationMemory"> | string
   userId?: Prisma.StringFilter<"ConversationMemory"> | string
+  organizationId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   conversationId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
+  projectId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   scope?: Prisma.StringFilter<"ConversationMemory"> | string
   key?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   content?: Prisma.StringFilter<"ConversationMemory"> | string
   importance?: Prisma.IntFilter<"ConversationMemory"> | number
+  approved?: Prisma.BoolFilter<"ConversationMemory"> | boolean
+  enabled?: Prisma.BoolFilter<"ConversationMemory"> | boolean
+  vectorId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"ConversationMemory">
+  expiresAt?: Prisma.DateTimeNullableFilter<"ConversationMemory"> | Date | string | null
+  lastAccessedAt?: Prisma.DateTimeNullableFilter<"ConversationMemory"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ConversationMemory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ConversationMemory"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
+  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
 }
 
 export type ConversationMemoryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   conversationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   scope?: Prisma.SortOrder
   key?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   importance?: Prisma.SortOrder
+  approved?: Prisma.SortOrder
+  enabled?: Prisma.SortOrder
+  vectorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastAccessedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   conversation?: Prisma.ConversationOrderByWithRelationInput
+  project?: Prisma.ProjectOrderByWithRelationInput
 }
 
 export type ConversationMemoryWhereUniqueInput = Prisma.AtLeast<{
@@ -272,25 +342,42 @@ export type ConversationMemoryWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ConversationMemoryWhereInput[]
   NOT?: Prisma.ConversationMemoryWhereInput | Prisma.ConversationMemoryWhereInput[]
   userId?: Prisma.StringFilter<"ConversationMemory"> | string
+  organizationId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   conversationId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
+  projectId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   scope?: Prisma.StringFilter<"ConversationMemory"> | string
   key?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   content?: Prisma.StringFilter<"ConversationMemory"> | string
   importance?: Prisma.IntFilter<"ConversationMemory"> | number
+  approved?: Prisma.BoolFilter<"ConversationMemory"> | boolean
+  enabled?: Prisma.BoolFilter<"ConversationMemory"> | boolean
+  vectorId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"ConversationMemory">
+  expiresAt?: Prisma.DateTimeNullableFilter<"ConversationMemory"> | Date | string | null
+  lastAccessedAt?: Prisma.DateTimeNullableFilter<"ConversationMemory"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ConversationMemory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ConversationMemory"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
+  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
 }, "id">
 
 export type ConversationMemoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   conversationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   scope?: Prisma.SortOrder
   key?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   importance?: Prisma.SortOrder
+  approved?: Prisma.SortOrder
+  enabled?: Prisma.SortOrder
+  vectorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastAccessedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ConversationMemoryCountOrderByAggregateInput
@@ -306,59 +393,99 @@ export type ConversationMemoryScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ConversationMemoryScalarWhereWithAggregatesInput | Prisma.ConversationMemoryScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ConversationMemory"> | string
   userId?: Prisma.StringWithAggregatesFilter<"ConversationMemory"> | string
+  organizationId?: Prisma.StringNullableWithAggregatesFilter<"ConversationMemory"> | string | null
   conversationId?: Prisma.StringNullableWithAggregatesFilter<"ConversationMemory"> | string | null
+  projectId?: Prisma.StringNullableWithAggregatesFilter<"ConversationMemory"> | string | null
   scope?: Prisma.StringWithAggregatesFilter<"ConversationMemory"> | string
   key?: Prisma.StringNullableWithAggregatesFilter<"ConversationMemory"> | string | null
   content?: Prisma.StringWithAggregatesFilter<"ConversationMemory"> | string
   importance?: Prisma.IntWithAggregatesFilter<"ConversationMemory"> | number
+  approved?: Prisma.BoolWithAggregatesFilter<"ConversationMemory"> | boolean
+  enabled?: Prisma.BoolWithAggregatesFilter<"ConversationMemory"> | boolean
+  vectorId?: Prisma.StringNullableWithAggregatesFilter<"ConversationMemory"> | string | null
+  metadata?: Prisma.JsonNullableWithAggregatesFilter<"ConversationMemory">
+  expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMemory"> | Date | string | null
+  lastAccessedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ConversationMemory"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ConversationMemory"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ConversationMemory"> | Date | string
 }
 
 export type ConversationMemoryCreateInput = {
   id?: string
+  organizationId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutMemoriesInput
   conversation?: Prisma.ConversationCreateNestedOneWithoutMemoriesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutMemoriesInput
 }
 
 export type ConversationMemoryUncheckedCreateInput = {
   id?: string
   userId: string
+  organizationId?: string | null
   conversationId?: string | null
+  projectId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ConversationMemoryUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutMemoriesNestedInput
   conversation?: Prisma.ConversationUpdateOneWithoutMemoriesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutMemoriesNestedInput
 }
 
 export type ConversationMemoryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -366,21 +493,36 @@ export type ConversationMemoryUncheckedUpdateInput = {
 export type ConversationMemoryCreateManyInput = {
   id?: string
   userId: string
+  organizationId?: string | null
   conversationId?: string | null
+  projectId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ConversationMemoryUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -388,11 +530,19 @@ export type ConversationMemoryUpdateManyMutationInput = {
 export type ConversationMemoryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -410,11 +560,19 @@ export type ConversationMemoryOrderByRelationAggregateInput = {
 export type ConversationMemoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   scope?: Prisma.SortOrder
   key?: Prisma.SortOrder
   content?: Prisma.SortOrder
   importance?: Prisma.SortOrder
+  approved?: Prisma.SortOrder
+  enabled?: Prisma.SortOrder
+  vectorId?: Prisma.SortOrder
+  metadata?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  lastAccessedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -426,11 +584,18 @@ export type ConversationMemoryAvgOrderByAggregateInput = {
 export type ConversationMemoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   scope?: Prisma.SortOrder
   key?: Prisma.SortOrder
   content?: Prisma.SortOrder
   importance?: Prisma.SortOrder
+  approved?: Prisma.SortOrder
+  enabled?: Prisma.SortOrder
+  vectorId?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  lastAccessedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -438,11 +603,18 @@ export type ConversationMemoryMaxOrderByAggregateInput = {
 export type ConversationMemoryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   scope?: Prisma.SortOrder
   key?: Prisma.SortOrder
   content?: Prisma.SortOrder
   importance?: Prisma.SortOrder
+  approved?: Prisma.SortOrder
+  enabled?: Prisma.SortOrder
+  vectorId?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  lastAccessedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -535,24 +707,82 @@ export type ConversationMemoryUncheckedUpdateManyWithoutConversationNestedInput 
   deleteMany?: Prisma.ConversationMemoryScalarWhereInput | Prisma.ConversationMemoryScalarWhereInput[]
 }
 
+export type ConversationMemoryCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.ConversationMemoryCreateWithoutProjectInput, Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput> | Prisma.ConversationMemoryCreateWithoutProjectInput[] | Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ConversationMemoryCreateOrConnectWithoutProjectInput | Prisma.ConversationMemoryCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.ConversationMemoryCreateManyProjectInputEnvelope
+  connect?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+}
+
+export type ConversationMemoryUncheckedCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.ConversationMemoryCreateWithoutProjectInput, Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput> | Prisma.ConversationMemoryCreateWithoutProjectInput[] | Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ConversationMemoryCreateOrConnectWithoutProjectInput | Prisma.ConversationMemoryCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.ConversationMemoryCreateManyProjectInputEnvelope
+  connect?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+}
+
+export type ConversationMemoryUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationMemoryCreateWithoutProjectInput, Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput> | Prisma.ConversationMemoryCreateWithoutProjectInput[] | Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ConversationMemoryCreateOrConnectWithoutProjectInput | Prisma.ConversationMemoryCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.ConversationMemoryUpsertWithWhereUniqueWithoutProjectInput | Prisma.ConversationMemoryUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.ConversationMemoryCreateManyProjectInputEnvelope
+  set?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+  disconnect?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+  delete?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+  connect?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+  update?: Prisma.ConversationMemoryUpdateWithWhereUniqueWithoutProjectInput | Prisma.ConversationMemoryUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.ConversationMemoryUpdateManyWithWhereWithoutProjectInput | Prisma.ConversationMemoryUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.ConversationMemoryScalarWhereInput | Prisma.ConversationMemoryScalarWhereInput[]
+}
+
+export type ConversationMemoryUncheckedUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationMemoryCreateWithoutProjectInput, Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput> | Prisma.ConversationMemoryCreateWithoutProjectInput[] | Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ConversationMemoryCreateOrConnectWithoutProjectInput | Prisma.ConversationMemoryCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.ConversationMemoryUpsertWithWhereUniqueWithoutProjectInput | Prisma.ConversationMemoryUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.ConversationMemoryCreateManyProjectInputEnvelope
+  set?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+  disconnect?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+  delete?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+  connect?: Prisma.ConversationMemoryWhereUniqueInput | Prisma.ConversationMemoryWhereUniqueInput[]
+  update?: Prisma.ConversationMemoryUpdateWithWhereUniqueWithoutProjectInput | Prisma.ConversationMemoryUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.ConversationMemoryUpdateManyWithWhereWithoutProjectInput | Prisma.ConversationMemoryUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.ConversationMemoryScalarWhereInput | Prisma.ConversationMemoryScalarWhereInput[]
+}
+
 export type ConversationMemoryCreateWithoutUserInput = {
   id?: string
+  organizationId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conversation?: Prisma.ConversationCreateNestedOneWithoutMemoriesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutMemoriesInput
 }
 
 export type ConversationMemoryUncheckedCreateWithoutUserInput = {
   id?: string
+  organizationId?: string | null
   conversationId?: string | null
+  projectId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -589,33 +819,57 @@ export type ConversationMemoryScalarWhereInput = {
   NOT?: Prisma.ConversationMemoryScalarWhereInput | Prisma.ConversationMemoryScalarWhereInput[]
   id?: Prisma.StringFilter<"ConversationMemory"> | string
   userId?: Prisma.StringFilter<"ConversationMemory"> | string
+  organizationId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   conversationId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
+  projectId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   scope?: Prisma.StringFilter<"ConversationMemory"> | string
   key?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
   content?: Prisma.StringFilter<"ConversationMemory"> | string
   importance?: Prisma.IntFilter<"ConversationMemory"> | number
+  approved?: Prisma.BoolFilter<"ConversationMemory"> | boolean
+  enabled?: Prisma.BoolFilter<"ConversationMemory"> | boolean
+  vectorId?: Prisma.StringNullableFilter<"ConversationMemory"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"ConversationMemory">
+  expiresAt?: Prisma.DateTimeNullableFilter<"ConversationMemory"> | Date | string | null
+  lastAccessedAt?: Prisma.DateTimeNullableFilter<"ConversationMemory"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ConversationMemory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ConversationMemory"> | Date | string
 }
 
 export type ConversationMemoryCreateWithoutConversationInput = {
   id?: string
+  organizationId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutMemoriesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutMemoriesInput
 }
 
 export type ConversationMemoryUncheckedCreateWithoutConversationInput = {
   id?: string
   userId: string
+  organizationId?: string | null
+  projectId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -646,46 +900,142 @@ export type ConversationMemoryUpdateManyWithWhereWithoutConversationInput = {
   data: Prisma.XOR<Prisma.ConversationMemoryUpdateManyMutationInput, Prisma.ConversationMemoryUncheckedUpdateManyWithoutConversationInput>
 }
 
-export type ConversationMemoryCreateManyUserInput = {
+export type ConversationMemoryCreateWithoutProjectInput = {
   id?: string
+  organizationId?: string | null
+  scope?: string
+  key?: string | null
+  content: string
+  importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutMemoriesInput
+  conversation?: Prisma.ConversationCreateNestedOneWithoutMemoriesInput
+}
+
+export type ConversationMemoryUncheckedCreateWithoutProjectInput = {
+  id?: string
+  userId: string
+  organizationId?: string | null
   conversationId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ConversationMemoryCreateOrConnectWithoutProjectInput = {
+  where: Prisma.ConversationMemoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationMemoryCreateWithoutProjectInput, Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput>
+}
+
+export type ConversationMemoryCreateManyProjectInputEnvelope = {
+  data: Prisma.ConversationMemoryCreateManyProjectInput | Prisma.ConversationMemoryCreateManyProjectInput[]
+  skipDuplicates?: boolean
+}
+
+export type ConversationMemoryUpsertWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.ConversationMemoryWhereUniqueInput
+  update: Prisma.XOR<Prisma.ConversationMemoryUpdateWithoutProjectInput, Prisma.ConversationMemoryUncheckedUpdateWithoutProjectInput>
+  create: Prisma.XOR<Prisma.ConversationMemoryCreateWithoutProjectInput, Prisma.ConversationMemoryUncheckedCreateWithoutProjectInput>
+}
+
+export type ConversationMemoryUpdateWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.ConversationMemoryWhereUniqueInput
+  data: Prisma.XOR<Prisma.ConversationMemoryUpdateWithoutProjectInput, Prisma.ConversationMemoryUncheckedUpdateWithoutProjectInput>
+}
+
+export type ConversationMemoryUpdateManyWithWhereWithoutProjectInput = {
+  where: Prisma.ConversationMemoryScalarWhereInput
+  data: Prisma.XOR<Prisma.ConversationMemoryUpdateManyMutationInput, Prisma.ConversationMemoryUncheckedUpdateManyWithoutProjectInput>
+}
+
+export type ConversationMemoryCreateManyUserInput = {
+  id?: string
+  organizationId?: string | null
+  conversationId?: string | null
+  projectId?: string | null
+  scope?: string
+  key?: string | null
+  content: string
+  importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ConversationMemoryUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneWithoutMemoriesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutMemoriesNestedInput
 }
 
 export type ConversationMemoryUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationMemoryUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -693,32 +1043,56 @@ export type ConversationMemoryUncheckedUpdateManyWithoutUserInput = {
 export type ConversationMemoryCreateManyConversationInput = {
   id?: string
   userId: string
+  organizationId?: string | null
+  projectId?: string | null
   scope?: string
   key?: string | null
   content: string
   importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ConversationMemoryUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutMemoriesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutMemoriesNestedInput
 }
 
 export type ConversationMemoryUncheckedUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -726,10 +1100,94 @@ export type ConversationMemoryUncheckedUpdateWithoutConversationInput = {
 export type ConversationMemoryUncheckedUpdateManyWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ConversationMemoryCreateManyProjectInput = {
+  id?: string
+  userId: string
+  organizationId?: string | null
+  conversationId?: string | null
+  scope?: string
+  key?: string | null
+  content: string
+  importance?: number
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Date | string | null
+  lastAccessedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ConversationMemoryUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutMemoriesNestedInput
+  conversation?: Prisma.ConversationUpdateOneWithoutMemoriesNestedInput
+}
+
+export type ConversationMemoryUncheckedUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ConversationMemoryUncheckedUpdateManyWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  importance?: Prisma.IntFieldUpdateOperationsInput | number
+  approved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vectorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastAccessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -739,69 +1197,107 @@ export type ConversationMemoryUncheckedUpdateManyWithoutConversationInput = {
 export type ConversationMemorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  organizationId?: boolean
   conversationId?: boolean
+  projectId?: boolean
   scope?: boolean
   key?: boolean
   content?: boolean
   importance?: boolean
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: boolean
+  metadata?: boolean
+  expiresAt?: boolean
+  lastAccessedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationMemory$conversationArgs<ExtArgs>
+  project?: boolean | Prisma.ConversationMemory$projectArgs<ExtArgs>
 }, ExtArgs["result"]["conversationMemory"]>
 
 export type ConversationMemorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  organizationId?: boolean
   conversationId?: boolean
+  projectId?: boolean
   scope?: boolean
   key?: boolean
   content?: boolean
   importance?: boolean
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: boolean
+  metadata?: boolean
+  expiresAt?: boolean
+  lastAccessedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationMemory$conversationArgs<ExtArgs>
+  project?: boolean | Prisma.ConversationMemory$projectArgs<ExtArgs>
 }, ExtArgs["result"]["conversationMemory"]>
 
 export type ConversationMemorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  organizationId?: boolean
   conversationId?: boolean
+  projectId?: boolean
   scope?: boolean
   key?: boolean
   content?: boolean
   importance?: boolean
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: boolean
+  metadata?: boolean
+  expiresAt?: boolean
+  lastAccessedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationMemory$conversationArgs<ExtArgs>
+  project?: boolean | Prisma.ConversationMemory$projectArgs<ExtArgs>
 }, ExtArgs["result"]["conversationMemory"]>
 
 export type ConversationMemorySelectScalar = {
   id?: boolean
   userId?: boolean
+  organizationId?: boolean
   conversationId?: boolean
+  projectId?: boolean
   scope?: boolean
   key?: boolean
   content?: boolean
   importance?: boolean
+  approved?: boolean
+  enabled?: boolean
+  vectorId?: boolean
+  metadata?: boolean
+  expiresAt?: boolean
+  lastAccessedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ConversationMemoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "conversationId" | "scope" | "key" | "content" | "importance" | "createdAt" | "updatedAt", ExtArgs["result"]["conversationMemory"]>
+export type ConversationMemoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "organizationId" | "conversationId" | "projectId" | "scope" | "key" | "content" | "importance" | "approved" | "enabled" | "vectorId" | "metadata" | "expiresAt" | "lastAccessedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["conversationMemory"]>
 export type ConversationMemoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationMemory$conversationArgs<ExtArgs>
+  project?: boolean | Prisma.ConversationMemory$projectArgs<ExtArgs>
 }
 export type ConversationMemoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationMemory$conversationArgs<ExtArgs>
+  project?: boolean | Prisma.ConversationMemory$projectArgs<ExtArgs>
 }
 export type ConversationMemoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationMemory$conversationArgs<ExtArgs>
+  project?: boolean | Prisma.ConversationMemory$projectArgs<ExtArgs>
 }
 
 export type $ConversationMemoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -809,15 +1305,24 @@ export type $ConversationMemoryPayload<ExtArgs extends runtime.Types.Extensions.
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     conversation: Prisma.$ConversationPayload<ExtArgs> | null
+    project: Prisma.$ProjectPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
+    organizationId: string | null
     conversationId: string | null
+    projectId: string | null
     scope: string
     key: string | null
     content: string
     importance: number
+    approved: boolean
+    enabled: boolean
+    vectorId: string | null
+    metadata: runtime.JsonValue | null
+    expiresAt: Date | null
+    lastAccessedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["conversationMemory"]>
@@ -1216,6 +1721,7 @@ export interface Prisma__ConversationMemoryClient<T, Null = never, ExtArgs exten
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   conversation<T extends Prisma.ConversationMemory$conversationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConversationMemory$conversationArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  project<T extends Prisma.ConversationMemory$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConversationMemory$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1247,11 +1753,19 @@ export interface Prisma__ConversationMemoryClient<T, Null = never, ExtArgs exten
 export interface ConversationMemoryFieldRefs {
   readonly id: Prisma.FieldRef<"ConversationMemory", 'String'>
   readonly userId: Prisma.FieldRef<"ConversationMemory", 'String'>
+  readonly organizationId: Prisma.FieldRef<"ConversationMemory", 'String'>
   readonly conversationId: Prisma.FieldRef<"ConversationMemory", 'String'>
+  readonly projectId: Prisma.FieldRef<"ConversationMemory", 'String'>
   readonly scope: Prisma.FieldRef<"ConversationMemory", 'String'>
   readonly key: Prisma.FieldRef<"ConversationMemory", 'String'>
   readonly content: Prisma.FieldRef<"ConversationMemory", 'String'>
   readonly importance: Prisma.FieldRef<"ConversationMemory", 'Int'>
+  readonly approved: Prisma.FieldRef<"ConversationMemory", 'Boolean'>
+  readonly enabled: Prisma.FieldRef<"ConversationMemory", 'Boolean'>
+  readonly vectorId: Prisma.FieldRef<"ConversationMemory", 'String'>
+  readonly metadata: Prisma.FieldRef<"ConversationMemory", 'Json'>
+  readonly expiresAt: Prisma.FieldRef<"ConversationMemory", 'DateTime'>
+  readonly lastAccessedAt: Prisma.FieldRef<"ConversationMemory", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ConversationMemory", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ConversationMemory", 'DateTime'>
 }
@@ -1671,6 +2185,25 @@ export type ConversationMemory$conversationArgs<ExtArgs extends runtime.Types.Ex
    */
   include?: Prisma.ConversationInclude<ExtArgs> | null
   where?: Prisma.ConversationWhereInput
+}
+
+/**
+ * ConversationMemory.project
+ */
+export type ConversationMemory$projectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Project
+   */
+  select?: Prisma.ProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Project
+   */
+  omit?: Prisma.ProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectInclude<ExtArgs> | null
+  where?: Prisma.ProjectWhereInput
 }
 
 /**
