@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
 /**
  * GET /api/profile
  * Returns the current authenticated user's profile and org details.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const sessionUser = await getCurrentUser();
-    if (!sessionUser) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+    const sessionUser = auth.user;
 
     const user = await prisma.user.findUnique({
       where: { id: sessionUser.sub },
@@ -58,10 +57,9 @@ export async function GET() {
  */
 export async function PATCH(req: NextRequest) {
   try {
-    const sessionUser = await getCurrentUser();
-    if (!sessionUser) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+    const sessionUser = auth.user;
 
     const body = (await req.json()) as {
       name?: string;

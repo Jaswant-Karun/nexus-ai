@@ -262,8 +262,10 @@ export interface AwseExecutionSummary {
   selected_agents: string[];
 }
 
+import { authFetch } from "@/lib/auth-fetch";
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init);
+  const response = await authFetch(url, { credentials: "include", ...init });
   const payload = (await response.json().catch(() => null)) as
     | (T & { error?: string; detail?: string; data?: T })
     | null;

@@ -115,11 +115,25 @@ export async function comparePassword(
 }
 
 // ─── Cookie helpers ───────────────────────────────────────────────────────────
-export async function setAuthCookie(token: string): Promise<void> {
+export function shouldUseSecureCookie(req?: NextRequest): boolean {
+  const override = process.env.AUTH_COOKIE_SECURE?.trim().toLowerCase();
+  if (override === "true") return true;
+  if (override === "false") return false;
+
+  if (req) {
+    const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    if (forwardedProto) return forwardedProto === "https";
+    return req.nextUrl.protocol === "https:";
+  }
+
+  return (process.env.NEXT_PUBLIC_APP_URL ?? "").trim().toLowerCase().startsWith("https://");
+}
+
+export async function setAuthCookie(token: string, req?: NextRequest): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookie(req),
     sameSite: "lax",
     path: "/",
     maxAge: ACCESS_TOKEN_TTL_SECONDS,
@@ -129,19 +143,20 @@ export async function setAuthCookie(token: string): Promise<void> {
 export async function setAuthCookies(
   accessToken: string,
   refreshToken: string,
+  req?: NextRequest,
 ): Promise<void> {
   const cookieStore = await cookies();
-  const isProd = process.env.NODE_ENV === "production";
+  const secure = shouldUseSecureCookie(req);
   cookieStore.set(COOKIE_NAME, accessToken, {
     httpOnly: true,
-    secure: isProd,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: ACCESS_TOKEN_TTL_SECONDS,
   });
   cookieStore.set(REFRESH_COOKIE_NAME, refreshToken, {
     httpOnly: true,
-    secure: isProd,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: REFRESH_TOKEN_TTL_SECONDS,

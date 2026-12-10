@@ -4,6 +4,8 @@
  * No CORS issues, no direct browser-to-port-8001 connection needed.
  */
 
+import { authFetch } from "@/lib/auth-fetch";
+
 // In the browser we always call our own Next.js proxy at /api/ai/...
 // On the server (SSR) we call the AI service directly.
 const AI_BASE =
@@ -15,9 +17,10 @@ const AI_BASE =
 async function aiPost<T>(path: string, body: unknown): Promise<T> {
   // Strip leading /api/v1 when going through proxy (proxy re-adds it)
   const url = `${AI_BASE}${path}`;
-  const res = await fetch(url, {
+  const res = await authFetch(url, {
     method:  "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body:    JSON.stringify(body),
   });
   if (!res.ok) {
@@ -31,7 +34,7 @@ async function aiPost<T>(path: string, body: unknown): Promise<T> {
 
 async function aiGet<T>(path: string): Promise<T> {
   const url = `${AI_BASE}${path}`;
-  const res = await fetch(url);
+  const res = await authFetch(url, { credentials: "include" });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText })) as { error?: string };
     throw new Error(err.error ?? `AI service error ${res.status}`);

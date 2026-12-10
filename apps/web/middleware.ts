@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose/jwt/verify";
+import { isProtectedRoutePath } from "@/lib/protected-routes";
 
 const COOKIE_NAME = "nexus_token";
 
@@ -13,39 +14,13 @@ function getSecret(): Uint8Array {
   _cachedSecret = new TextEncoder().encode(secret);
   return _cachedSecret;
 }
-const PROTECTED_PREFIXES = [
-  "/dashboard",
-  "/chat",
-  "/workflow",
-  "/workflows",
-  "/workspace",
-  "/agents",
-  "/projects",
-  "/settings",
-  "/billing",
-  "/notifications",
-  "/profile",
-  "/analytics",
-  "/reports",
-  "/storage",
-  "/search",
-  "/knowledge-graph",
-  "/memory",
-  "/calendar",
-  "/integrations",
-  "/organization",
-  "/organization-invite",
-  "/admin",
-  "/developer",
-  "/help",
-];
-
 // Routes only for unauthenticated users (redirect to /dashboard if already logged in)
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
 async function verifyToken(token: string): Promise<{ role?: string } | null> {
   try {
     const { payload } = await jwtVerify(token, getSecret());
+    if (payload.tokenType === "2fa_challenge") return null;
     return { role: typeof payload.role === "string" ? payload.role : undefined };
   } catch {
     return null;
@@ -53,17 +28,18 @@ async function verifyToken(token: string): Promise<{ role?: string } | null> {
 }
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const token = request.cookies.get(COOKIE_NAME)?.value;
 
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
+  const isProtected = isProtectedRoutePath(pathname);
   const isAuthRoute = AUTH_ROUTES.some((p) => pathname.startsWith(p));
 
   // ── Protected route without valid token → redirect to /login ────────────
   if (isProtected) {
+    const fullTarget = `${pathname}${search}`;
     if (!token) {
       const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("from", pathname);
+      loginUrl.searchParams.set("from", fullTarget);
       return NextResponse.redirect(loginUrl);
     }
 
@@ -71,7 +47,7 @@ export async function middleware(request: NextRequest) {
     if (!payload) {
       // Invalid/expired token — send to login cleanly so client can attempt refresh
       const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("from", pathname);
+      loginUrl.searchParams.set("from", fullTarget);
       const response = NextResponse.redirect(loginUrl);
       response.cookies.delete(COOKIE_NAME);
       return response;

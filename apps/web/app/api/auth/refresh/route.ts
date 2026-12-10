@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await setAuthCookies(rotated.accessToken, rotated.refreshToken);
+    await setAuthCookies(rotated.accessToken, rotated.refreshToken, req);
 
     await logSecurityEvent({
       userId: rotated.user.id,

@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       if (refresh) {
         const rotated = await rotateRefreshSession(refresh, req);
         if (rotated) {
-          await setAuthCookies(rotated.accessToken, rotated.refreshToken);
+          await setAuthCookies(rotated.accessToken, rotated.refreshToken, req);
           jwtUser = {
             sub: rotated.user.id,
             email: rotated.user.email,

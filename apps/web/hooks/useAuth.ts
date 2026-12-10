@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { authFetch } from "@/lib/auth-fetch";
 
 export interface AuthUser {
   id: string;
@@ -30,8 +31,8 @@ export function useAuth(): UseAuthReturn {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/auth/me")
-      .then((r) => r.json())
+    authFetch("/api/auth/me", { credentials: "include", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { success: false }))
       .then((data: { success: boolean; user?: AuthUser }) => {
         if (!cancelled) setUser(data.success ? (data.user ?? null) : null);
       })
@@ -42,10 +43,10 @@ export function useAuth(): UseAuthReturn {
 
   const logout = useCallback(async () => {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await authFetch("/api/auth/logout", { method: "POST", credentials: "include" });
     } catch { /* ignore */ }
     setUser(null);
-    router.replace("/login");
+    router.replace("/login?logged_out=1");
   }, [router]);
 
   return { user, loading, logout };

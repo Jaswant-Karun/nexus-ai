@@ -62,9 +62,9 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("identity");
 
   // Form states
-  const [name, setName] = useState("Jaswant Karun");
-  const [email, setEmail] = useState("admin@nexus.ai");
-  const [title, setTitle] = useState("Senior Autonomous Systems Architect");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [title, setTitle] = useState("Autonomous Systems Architect");
   const [bio, setBio] = useState("Architecting adaptive intelligence graphs, swarm orchestrations, and deterministic LLM execution pipelines at scale.");
   const [timezone, setTimezone] = useState("Asia/Kolkata (IST)");
   const [selectedAvatar, setSelectedAvatar] = useState(AVATAR_PRESETS[0]);
@@ -82,16 +82,18 @@ export default function ProfilePage() {
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    fetch("/api/profile")
+    fetch("/api/profile", { credentials: "include" })
       .then((res) => res.json())
       .then((res) => {
         if (res.success && res.data) {
           setProfile(res.data);
-          setName(res.data.name || "Jaswant Karun");
-          setEmail(res.data.email || "admin@nexus.ai");
+          setName(res.data.name || "");
+          setEmail(res.data.email || "");
+        } else {
+          setErrorMessage(res.error || "Unable to load profile.");
         }
       })
-      .catch(() => {})
+      .catch(() => setErrorMessage("Failed to load profile."))
       .finally(() => setLoading(false));
   }, []);
 

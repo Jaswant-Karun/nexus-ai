@@ -165,7 +165,7 @@ export async function POST(req: NextRequest) {
       req,
     );
 
-    await setAuthCookies(session.accessToken, session.refreshToken);
+    await setAuthCookies(session.accessToken, session.refreshToken, req);
 
     await logSecurityEvent({
       userId: user.id,

@@ -57,6 +57,11 @@ describe("NEXUS AI authentication, RBAC, and token security", () => {
   let resetPasswordPost: typeof import("../../apps/web/app/api/auth/reset-password/route.ts").POST;
   let adminSummaryGet: typeof import("../../apps/web/app/api/admin/summary/route.ts").GET;
   let exportTrainingGet: typeof import("../../apps/web/app/api/nexus-agent/export-training-data/route.ts").GET;
+  let analyticsGet: typeof import("../../apps/web/app/api/analytics/route.ts").GET;
+  let billingGet: typeof import("../../apps/web/app/api/billing/route.ts").GET;
+  let notificationsGet: typeof import("../../apps/web/app/api/notifications/route.ts").GET;
+  let profileGet: typeof import("../../apps/web/app/api/profile/route.ts").GET;
+  let reportsGet: typeof import("../../apps/web/app/api/reports/route.ts").GET;
 
   let dbConnected = false;
   let orgId = "";
@@ -72,6 +77,11 @@ describe("NEXUS AI authentication, RBAC, and token security", () => {
     ({ POST: resetPasswordPost } = await import("../../apps/web/app/api/auth/reset-password/route.ts"));
     ({ GET: adminSummaryGet } = await import("../../apps/web/app/api/admin/summary/route.ts"));
     ({ GET: exportTrainingGet } = await import("../../apps/web/app/api/nexus-agent/export-training-data/route.ts"));
+    ({ GET: analyticsGet } = await import("../../apps/web/app/api/analytics/route.ts"));
+    ({ GET: billingGet } = await import("../../apps/web/app/api/billing/route.ts"));
+    ({ GET: notificationsGet } = await import("../../apps/web/app/api/notifications/route.ts"));
+    ({ GET: profileGet } = await import("../../apps/web/app/api/profile/route.ts"));
+    ({ GET: reportsGet } = await import("../../apps/web/app/api/reports/route.ts"));
 
     try {
       await prisma.$queryRaw`SELECT 1`;
@@ -388,6 +398,109 @@ describe("NEXUS AI authentication, RBAC, and token security", () => {
     } finally {
       if (prevResend) process.env.RESEND_API_KEY = prevResend;
       if (prevSmtpHost) process.env.SMTP_HOST = prevSmtpHost;
+    }
+  });
+
+  it("sets non-secure cookies on plain HTTP production localhost and secure cookies over HTTPS", () => {
+    const httpReq = new NextRequest("http://localhost:3000/api/auth/login");
+    assert.equal(auth.shouldUseSecureCookie(httpReq), false);
+
+    const httpsProxyReq = new NextRequest("http://localhost:3000/api/auth/login", {
+      headers: { "x-forwarded-proto": "https" },
+    });
+    assert.equal(auth.shouldUseSecureCookie(httpsProxyReq), true);
+
+    const directHttpsReq = new NextRequest("https://nexus.example.com/api/auth/login");
+    assert.equal(auth.shouldUseSecureCookie(directHttpsReq), true);
+  });
+
+  it("enforces requireAuth across analytics, billing, notifications, profile, and reports routes", async (t) => {
+    const unauthUrl = "http://localhost:3000/api/analytics";
+    for (const handler of [analyticsGet, billingGet, notificationsGet, profileGet, reportsGet]) {
+      const res = await handler(new NextRequest(unauthUrl));
+      assert.equal(res.status, 401);
+    }
+
+    if (!dbConnected) {
+      t.skip("PostgreSQL unavailable for authenticated route verification");
+      return;
+    }
+
+    const memberJwt = await auth.signToken({
+      sub: memberUserId,
+      email: memberEmail,
+      name: "Member",
+      role: "MEMBER",
+      orgId,
+      authType: "jwt",
+    });
+
+    for (const handler of [analyticsGet, billingGet, notificationsGet, profileGet, reportsGet]) {
+      const res = await handler(
+        new NextRequest(unauthUrl, {
+          headers: { Authorization: `Bearer ${memberJwt}` },
+        }),
+      );
+      assert.equal(res.status, 200);
+    }
+  });
+
+  it("deduplicates silent 401 refresh and retries protected workflow requests cleanly", async () => {
+    const { isProtectedRoutePath } = await import("../../apps/web/lib/protected-routes.ts");
+    const { authFetchWithBase } = await import("../../apps/web/lib/auth-fetch.ts");
+
+    assert.equal(isProtectedRoutePath("/workflow"), true);
+    assert.equal(isProtectedRoutePath("/knowledge"), true);
+    assert.equal(isProtectedRoutePath("/problem-understanding"), true);
+    assert.equal(isProtectedRoutePath("/prompt-builder"), true);
+    assert.equal(isProtectedRoutePath("/usage"), true);
+    assert.equal(isProtectedRoutePath("/login"), false);
+    assert.equal(isProtectedRoutePath("/"), false);
+
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    let redirectTarget = "";
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        origin: "http://localhost:3000",
+        pathname: "/workflow",
+        search: "?agent=agent-orchestrator",
+        replace: (url: string) => {
+          redirectTarget = url;
+        },
+      },
+    };
+
+    try {
+      let refreshed = false;
+      let refreshCalls = 0;
+      const fakeFetch = (async (input: RequestInfo | URL) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        if (url === "/api/auth/refresh") {
+          refreshCalls += 1;
+          await new Promise((r) => setTimeout(r, 15));
+          refreshed = true;
+          return new Response(JSON.stringify({ success: true }), { status: 200 });
+        }
+        if (!refreshed) {
+          return new Response(JSON.stringify({ success: false, error: "Authentication required." }), { status: 401 });
+        }
+        return new Response(JSON.stringify({ workflow: { name: "Generated DAG" } }), { status: 200 });
+      }) as typeof fetch;
+
+      const [r1, r2] = await Promise.all([
+        authFetchWithBase(fakeFetch, "/api/ai/api/v1/workflow-generator/generate", { method: "POST" }),
+        authFetchWithBase(fakeFetch, "/api/auth/me"),
+      ]);
+      assert.equal(refreshCalls, 1);
+      assert.equal(r1.status, 200);
+      assert.equal(r2.status, 200);
+      assert.equal(redirectTarget, "");
+    } finally {
+      if (prevWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        (globalThis as { window?: unknown }).window = prevWindow;
+      }
     }
   });
 });

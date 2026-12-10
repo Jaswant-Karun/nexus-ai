@@ -83,7 +83,15 @@ export function AppNavbar({
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand-500 ring-2 ring-white dark:ring-dark-950" />
         </Link>
 
-        {/* User dropdown */}
+        {/* User dropdown or Sign In CTA */}
+        {!loading && !user ? (
+          <Link
+            href="/login"
+            className="flex items-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors"
+          >
+            Sign in
+          </Link>
+        ) : (
         <div className="relative" ref={menuRef}>
           <button
             type="button"
@@ -93,15 +101,15 @@ export function AppNavbar({
           >
             {/* Avatar */}
             <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-[11px] font-bold text-white shadow-sm shrink-0">
-              {loading ? "…" : user ? getInitials(user.name) : "JK"}
+              {loading ? "…" : user ? getInitials(user.name) : "U"}
             </div>
             {/* Name + org */}
             <div className="hidden sm:block text-left">
               <p className="text-xs font-semibold text-slate-800 dark:text-white leading-none">
-                {loading ? "Loading…" : user?.name ?? "Jaswant Karun"}
+                {loading ? "Loading…" : user?.name ?? "User"}
               </p>
               <p className="mt-0.5 text-[10px] text-slate-500 dark:text-dark-400 leading-none">
-                {user?.organization?.name ?? "Nexus AI Labs"}
+                {user?.organization?.name ?? "Workspace"}
               </p>
             </div>
             <svg
@@ -116,29 +124,29 @@ export function AppNavbar({
           </button>
 
           {/* Dropdown menu */}
-          {menuOpen && (
+          {menuOpen && user && (
             <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-slate-200 bg-white/95 text-slate-800 shadow-xl backdrop-blur-xl dark:border-white/[0.08] dark:bg-dark-900/95 dark:text-white dark:shadow-2xl dark:shadow-black/50 overflow-hidden z-50">
               {/* User info header */}
               <div className="px-4 py-3.5 border-b border-slate-100 dark:border-white/[0.06]">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-bold text-white shrink-0">
-                    {user ? getInitials(user.name) : "JK"}
+                    {getInitials(user.name)}
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                      {user?.name ?? "Jaswant Karun"}
+                      {user.name}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-dark-400 truncate">
-                      {user?.email ?? "admin@nexus.ai"}
+                      {user.email}
                     </p>
                   </div>
                 </div>
                 <div className="mt-2.5 flex items-center justify-between">
                   <span className="text-[11px] text-slate-500 dark:text-dark-400">
-                    {user?.organization?.name ?? "Nexus AI Global Labs"}
+                    {user.organization?.name ?? "Workspace"}
                   </span>
                   <span className="rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400 px-2 py-0.5 text-[10px] font-semibold uppercase">
-                    {user?.organization?.plan ?? "Enterprise"}
+                    {user.organization?.plan ?? "FREE"}
                   </span>
                 </div>
               </div>
@@ -210,6 +218,7 @@ export function AppNavbar({
             </div>
           )}
         </div>
+        )}
       </div>
     </header>
   );

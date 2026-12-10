@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { AuthSessionProvider } from "@/components/auth/AuthSessionProvider";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 
 export const metadata: Metadata = {
@@ -69,8 +70,10 @@ export default function RootLayout({
       </head>
       <body className="font-sans transition-colors duration-200">
         <ThemeProvider>
-          <NavigationProgress />
-          {children}
+          <AuthSessionProvider>
+            <NavigationProgress />
+            {children}
+          </AuthSessionProvider>
         </ThemeProvider>
       </body>
     </html>

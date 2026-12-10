@@ -1,0 +1,40 @@
+export const PROTECTED_ROUTE_PREFIXES = [
+  "/dashboard",
+  "/chat",
+  "/workflow",
+  "/workflows",
+  "/workspace",
+  "/agents",
+  "/projects",
+  "/settings",
+  "/billing",
+  "/notifications",
+  "/profile",
+  "/analytics",
+  "/reports",
+  "/storage",
+  "/search",
+  "/knowledge",
+  "/knowledge-graph",
+  "/memory",
+  "/problem-understanding",
+  "/prompt-builder",
+  "/prompt-library",
+  "/playground",
+  "/response-viewer",
+  "/canvas",
+  "/usage",
+  "/calendar",
+  "/integrations",
+  "/organization",
+  "/organization-invite",
+  "/admin",
+  "/developer",
+  "/help",
+] as const;
+
+export function isProtectedRoutePath(pathname: string): boolean {
+  return PROTECTED_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}

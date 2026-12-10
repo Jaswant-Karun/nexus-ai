@@ -5,10 +5,37 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ZapIcon } from "@/components/ui/Icons";
 
+function resolveSafeRedirect(raw: string | null): string {
+  if (!raw) return "/dashboard";
+  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  try {
+    const parsed = new URL(raw);
+    if (
+      typeof window !== "undefined" &&
+      (parsed.origin === window.location.origin ||
+        parsed.hostname === "localhost" ||
+        parsed.hostname === "127.0.0.1")
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    // fallback below
+  }
+  return "/dashboard";
+}
+
 function LoginForm() {
   const router       = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo   = searchParams.get("from") ?? "/dashboard";
+  const redirectTo   = resolveSafeRedirect(searchParams.get("from") ?? searchParams.get("redirect"));
+
+  const navigateAfterAuth = (target: string) => {
+    if (/^https?:\/\//i.test(target)) {
+      window.location.assign(target);
+    } else {
+      router.replace(target);
+    }
+  };
 
   const [email,      setEmail]      = useState("");
   const [password,   setPassword]   = useState("");
@@ -28,7 +55,7 @@ function LoginForm() {
     fetch("/api/auth/refresh", { method: "POST", credentials: "include" })
       .then((res) => {
         if (!cancelled && res.ok) {
-          router.replace(redirectTo);
+          navigateAfterAuth(redirectTo);
         }
       })
       .catch(() => {});
@@ -71,7 +98,7 @@ function LoginForm() {
         setError(data.error ?? "Login failed. Please try again.");
         return;
       }
-      router.replace(redirectTo);
+      navigateAfterAuth(redirectTo);
     } catch {
       setError("Network error — please check your connection and try again.");
     } finally {

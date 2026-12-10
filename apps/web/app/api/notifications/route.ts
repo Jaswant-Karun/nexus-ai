@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
 interface DbNotif {
   id: string;
@@ -93,10 +93,11 @@ async function getNotificationsFromActivity(orgId: string, userId: string): Prom
   return notifs.slice(0, 20);
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+    const { user } = auth;
     const notifs = await getNotificationsFromActivity(user.orgId, user.sub);
     return NextResponse.json({ success: true, data: notifs });
   } catch (err) {
@@ -107,8 +108,8 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
     const { action } = await req.json() as { action: "read-all" };
     // In a real system this would update a notifications table
     return NextResponse.json({ success: true, action });

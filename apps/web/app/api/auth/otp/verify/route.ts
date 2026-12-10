@@ -147,7 +147,7 @@ export async function POST(req: NextRequest) {
         },
         req,
       );
-      await setAuthCookies(session.accessToken, session.refreshToken);
+      await setAuthCookies(session.accessToken, session.refreshToken, req);
 
       return NextResponse.json({
         success: true,

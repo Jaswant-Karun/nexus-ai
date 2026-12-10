@@ -97,7 +97,11 @@ function TwoFactorContent() {
         sessionStorage.removeItem("nexus_2fa_redirect");
         sessionStorage.removeItem("nexus_2fa_email");
       }
-      router.replace(redirectTo);
+      if (/^https?:\/\//i.test(redirectTo)) {
+        window.location.assign(redirectTo);
+      } else {
+        router.replace(redirectTo);
+      }
     } catch {
       setError("Network error while verifying OTP code.");
     } finally {
