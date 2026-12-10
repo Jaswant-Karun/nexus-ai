@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { prisma } from "@/lib/prisma";
-import { nexusComplete } from "@/lib/ai/nexus";
-import { anyProvidersConfigured } from "@/lib/ai/nexus";
+import { anyProvidersConfigured, chat as nexusComplete } from "@/lib/ai/nexus";
 import {
   deterministicVectorId,
   indexChunksInQdrant,

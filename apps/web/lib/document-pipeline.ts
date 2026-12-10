@@ -3,7 +3,7 @@ import path from "node:path";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { prisma } from "@/lib/prisma";
 import { getMimeCategory } from "@/lib/storage";
-import { nexusComplete } from "@/lib/ai/nexus";
+import { chat as nexusComplete } from "@/lib/ai/nexus";
 
 export const UPLOAD_DIR = process.env.UPLOAD_DIR ?? path.resolve(process.cwd(), "uploads");
 export const MAX_DOCUMENT_BYTES = parseInt(
