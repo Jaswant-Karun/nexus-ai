@@ -82,6 +82,11 @@ export type Workflow = Prisma.WorkflowModel
  */
 export type KnowledgeDocument = Prisma.KnowledgeDocumentModel
 /**
+ * Model KnowledgeChunk
+ * 
+ */
+export type KnowledgeChunk = Prisma.KnowledgeChunkModel
+/**
  * Model StorageFolder
  * 
  */

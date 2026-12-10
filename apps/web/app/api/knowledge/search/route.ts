@@ -1,35 +1,55 @@
-import { NextRequest } from "next/server";
-import { requireAuth } from "@/lib/rbac";
-import { apiError } from "@/lib/api-response";
-import { proxyToUpstream, resolveRequestId } from "@/lib/backend-client";
-
+export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/rbac";
+import { resolveRequestId } from "@/lib/backend-client";
+import { searchKnowledgeDocuments } from "@/lib/document-pipeline";
 
 export async function POST(req: NextRequest) {
   const requestId = resolveRequestId(req);
   const auth = await requireAuth(req);
   if (!auth.ok) return auth.response;
 
-  const body = (await req.json().catch(() => null)) as { query?: string; topK?: number } | null;
+  const body = (await req.json().catch(() => null)) as {
+    query?: string;
+    topK?: number;
+    mode?: "hybrid" | "semantic" | "keyword";
+    minScore?: number;
+    rerank?: boolean;
+  } | null;
+
   const query = body?.query?.trim();
-  if (!query) {
-    return apiError("query is required", 400, undefined, { requestId, code: "VALIDATION_ERROR" });
+  if (!query || query.length < 2) {
+    return NextResponse.json(
+      { success: false, error: "query (min 2 characters) is required", requestId },
+      { status: 400 },
+    );
   }
 
-  const topK = Math.min(Math.max(body?.topK ?? 5, 1), 20);
-  return proxyToUpstream({
-    service: "ai-service",
-    path: "/api/v1/vector-search/search",
-    req,
-    user: auth.user,
-    method: "POST",
-    body: {
-      collection: `nexus_docs_${auth.user.orgId}`,
+  try {
+    const result = await searchKnowledgeDocuments({
       query,
-      top_k: topK,
-      filters: { organizationId: auth.user.orgId },
-    },
-    timeoutMs: 30_000,
-    requestId,
-  });
+      organizationId: auth.user.orgId,
+      mode: body?.mode ?? "hybrid",
+      topK: Math.min(Math.max(body?.topK ?? 6, 1), 25),
+      minScore: typeof body?.minScore === "number" ? body.minScore : 0.14,
+      rerank: Boolean(body?.rerank),
+    });
+
+    return NextResponse.json({
+      success: true,
+      requestId,
+      mode: result.modeUsed,
+      reranked: result.reranked,
+      total: result.hits.length,
+      hits: result.hits,
+    });
+  } catch (err) {
+    console.error("[knowledge/search POST]", err);
+    return NextResponse.json(
+      { success: false, error: err instanceof Error ? err.message : "Knowledge search failed", requestId },
+      { status: 500 },
+    );
+  }
 }

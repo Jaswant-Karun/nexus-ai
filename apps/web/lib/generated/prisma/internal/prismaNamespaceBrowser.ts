@@ -59,6 +59,7 @@ export const ModelName = {
   ConversationMemory: 'ConversationMemory',
   Workflow: 'Workflow',
   KnowledgeDocument: 'KnowledgeDocument',
+  KnowledgeChunk: 'KnowledgeChunk',
   StorageFolder: 'StorageFolder',
   StorageFile: 'StorageFile',
   FileVersion: 'FileVersion',
@@ -212,11 +213,35 @@ export const KnowledgeDocumentScalarFieldEnum = {
   status: 'status',
   chunkCount: 'chunkCount',
   sizeBytes: 'sizeBytes',
+  checksum: 'checksum',
+  extractedText: 'extractedText',
+  ocrUsed: 'ocrUsed',
+  errorMessage: 'errorMessage',
+  retryCount: 'retryCount',
+  metadata: 'metadata',
+  processedAt: 'processedAt',
+  storageFileId: 'storageFileId',
   organizationId: 'organizationId',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type KnowledgeDocumentScalarFieldEnum = (typeof KnowledgeDocumentScalarFieldEnum)[keyof typeof KnowledgeDocumentScalarFieldEnum]
+
+
+export const KnowledgeChunkScalarFieldEnum = {
+  id: 'id',
+  vectorId: 'vectorId',
+  documentId: 'documentId',
+  organizationId: 'organizationId',
+  chunkIndex: 'chunkIndex',
+  text: 'text',
+  tokenCount: 'tokenCount',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type KnowledgeChunkScalarFieldEnum = (typeof KnowledgeChunkScalarFieldEnum)[keyof typeof KnowledgeChunkScalarFieldEnum]
 
 
 export const StorageFolderScalarFieldEnum = {
@@ -304,11 +329,15 @@ export const AiProcessingJobScalarFieldEnum = {
   jobType: 'jobType',
   status: 'status',
   progress: 'progress',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  nextRetryAt: 'nextRetryAt',
   result: 'result',
   errorMessage: 'errorMessage',
   startedAt: 'startedAt',
   completedAt: 'completedAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type AiProcessingJobScalarFieldEnum = (typeof AiProcessingJobScalarFieldEnum)[keyof typeof AiProcessingJobScalarFieldEnum]

@@ -379,6 +379,7 @@ export type StorageFileWhereInput = {
   shares?: Prisma.FileShareListRelationFilter
   aiJobs?: Prisma.AiProcessingJobListRelationFilter
   accessLogs?: Prisma.AccessLogListRelationFilter
+  knowledgeDocs?: Prisma.KnowledgeDocumentListRelationFilter
 }
 
 export type StorageFileOrderByWithRelationInput = {
@@ -414,6 +415,7 @@ export type StorageFileOrderByWithRelationInput = {
   shares?: Prisma.FileShareOrderByRelationAggregateInput
   aiJobs?: Prisma.AiProcessingJobOrderByRelationAggregateInput
   accessLogs?: Prisma.AccessLogOrderByRelationAggregateInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentOrderByRelationAggregateInput
 }
 
 export type StorageFileWhereUniqueInput = Prisma.AtLeast<{
@@ -452,6 +454,7 @@ export type StorageFileWhereUniqueInput = Prisma.AtLeast<{
   shares?: Prisma.FileShareListRelationFilter
   aiJobs?: Prisma.AiProcessingJobListRelationFilter
   accessLogs?: Prisma.AccessLogListRelationFilter
+  knowledgeDocs?: Prisma.KnowledgeDocumentListRelationFilter
 }, "id">
 
 export type StorageFileOrderByWithAggregationInput = {
@@ -548,6 +551,7 @@ export type StorageFileCreateInput = {
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUncheckedCreateInput = {
@@ -580,6 +584,7 @@ export type StorageFileUncheckedCreateInput = {
   shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUpdateInput = {
@@ -612,6 +617,7 @@ export type StorageFileUpdateInput = {
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateInput = {
@@ -644,6 +650,7 @@ export type StorageFileUncheckedUpdateInput = {
   shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileCreateManyInput = {
@@ -735,6 +742,11 @@ export type StorageFileListRelationFilter = {
 
 export type StorageFileOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type StorageFileNullableScalarRelationFilter = {
+  is?: Prisma.StorageFileWhereInput | null
+  isNot?: Prisma.StorageFileWhereInput | null
 }
 
 export type StringNullableListFilter<$PrismaModel = never> = {
@@ -924,6 +936,22 @@ export type StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput = {
   deleteMany?: Prisma.StorageFileScalarWhereInput | Prisma.StorageFileScalarWhereInput[]
 }
 
+export type StorageFileCreateNestedOneWithoutKnowledgeDocsInput = {
+  create?: Prisma.XOR<Prisma.StorageFileCreateWithoutKnowledgeDocsInput, Prisma.StorageFileUncheckedCreateWithoutKnowledgeDocsInput>
+  connectOrCreate?: Prisma.StorageFileCreateOrConnectWithoutKnowledgeDocsInput
+  connect?: Prisma.StorageFileWhereUniqueInput
+}
+
+export type StorageFileUpdateOneWithoutKnowledgeDocsNestedInput = {
+  create?: Prisma.XOR<Prisma.StorageFileCreateWithoutKnowledgeDocsInput, Prisma.StorageFileUncheckedCreateWithoutKnowledgeDocsInput>
+  connectOrCreate?: Prisma.StorageFileCreateOrConnectWithoutKnowledgeDocsInput
+  upsert?: Prisma.StorageFileUpsertWithoutKnowledgeDocsInput
+  disconnect?: Prisma.StorageFileWhereInput | boolean
+  delete?: Prisma.StorageFileWhereInput | boolean
+  connect?: Prisma.StorageFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StorageFileUpdateToOneWithWhereWithoutKnowledgeDocsInput, Prisma.StorageFileUpdateWithoutKnowledgeDocsInput>, Prisma.StorageFileUncheckedUpdateWithoutKnowledgeDocsInput>
+}
+
 export type StorageFileCreateNestedManyWithoutFolderInput = {
   create?: Prisma.XOR<Prisma.StorageFileCreateWithoutFolderInput, Prisma.StorageFileUncheckedCreateWithoutFolderInput> | Prisma.StorageFileCreateWithoutFolderInput[] | Prisma.StorageFileUncheckedCreateWithoutFolderInput[]
   connectOrCreate?: Prisma.StorageFileCreateOrConnectWithoutFolderInput | Prisma.StorageFileCreateOrConnectWithoutFolderInput[]
@@ -1081,6 +1109,7 @@ export type StorageFileCreateWithoutOrganizationInput = {
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUncheckedCreateWithoutOrganizationInput = {
@@ -1112,6 +1141,7 @@ export type StorageFileUncheckedCreateWithoutOrganizationInput = {
   shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileCreateOrConnectWithoutOrganizationInput = {
@@ -1200,6 +1230,7 @@ export type StorageFileCreateWithoutUploadedByInput = {
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUncheckedCreateWithoutUploadedByInput = {
@@ -1231,6 +1262,7 @@ export type StorageFileUncheckedCreateWithoutUploadedByInput = {
   shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileCreateOrConnectWithoutUploadedByInput = {
@@ -1257,6 +1289,150 @@ export type StorageFileUpdateWithWhereUniqueWithoutUploadedByInput = {
 export type StorageFileUpdateManyWithWhereWithoutUploadedByInput = {
   where: Prisma.StorageFileScalarWhereInput
   data: Prisma.XOR<Prisma.StorageFileUpdateManyMutationInput, Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByInput>
+}
+
+export type StorageFileCreateWithoutKnowledgeDocsInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  category: string
+  sizeBytes: bigint | number
+  storageUrl: string
+  thumbnailUrl?: string | null
+  folderPath?: string
+  isStarred?: boolean
+  isTrashed?: boolean
+  trashedAt?: Date | string | null
+  checksum: string
+  virusScanStatus?: $Enums.VirusScanStatus
+  downloadCount?: number
+  tags?: Prisma.StorageFileCreatetagsInput | string[]
+  aiSummary?: string | null
+  aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
+  aiExtractedText?: string | null
+  encryptionKey?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
+  uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
+  shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
+  aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+}
+
+export type StorageFileUncheckedCreateWithoutKnowledgeDocsInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  category: string
+  sizeBytes: bigint | number
+  storageUrl: string
+  thumbnailUrl?: string | null
+  folderId?: string | null
+  folderPath?: string
+  isStarred?: boolean
+  isTrashed?: boolean
+  trashedAt?: Date | string | null
+  checksum: string
+  virusScanStatus?: $Enums.VirusScanStatus
+  downloadCount?: number
+  tags?: Prisma.StorageFileCreatetagsInput | string[]
+  aiSummary?: string | null
+  aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
+  aiExtractedText?: string | null
+  encryptionKey?: string | null
+  organizationId: string
+  uploadedById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  versions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutFileInput
+  shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
+  aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+}
+
+export type StorageFileCreateOrConnectWithoutKnowledgeDocsInput = {
+  where: Prisma.StorageFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StorageFileCreateWithoutKnowledgeDocsInput, Prisma.StorageFileUncheckedCreateWithoutKnowledgeDocsInput>
+}
+
+export type StorageFileUpsertWithoutKnowledgeDocsInput = {
+  update: Prisma.XOR<Prisma.StorageFileUpdateWithoutKnowledgeDocsInput, Prisma.StorageFileUncheckedUpdateWithoutKnowledgeDocsInput>
+  create: Prisma.XOR<Prisma.StorageFileCreateWithoutKnowledgeDocsInput, Prisma.StorageFileUncheckedCreateWithoutKnowledgeDocsInput>
+  where?: Prisma.StorageFileWhereInput
+}
+
+export type StorageFileUpdateToOneWithWhereWithoutKnowledgeDocsInput = {
+  where?: Prisma.StorageFileWhereInput
+  data: Prisma.XOR<Prisma.StorageFileUpdateWithoutKnowledgeDocsInput, Prisma.StorageFileUncheckedUpdateWithoutKnowledgeDocsInput>
+}
+
+export type StorageFileUpdateWithoutKnowledgeDocsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  storageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderPath?: Prisma.StringFieldUpdateOperationsInput | string
+  isStarred?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isTrashed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trashedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  virusScanStatus?: Prisma.EnumVirusScanStatusFieldUpdateOperationsInput | $Enums.VirusScanStatus
+  downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  tags?: Prisma.StorageFileUpdatetagsInput | string[]
+  aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
+  aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
+  versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
+  shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
+  aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+}
+
+export type StorageFileUncheckedUpdateWithoutKnowledgeDocsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  storageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderPath?: Prisma.StringFieldUpdateOperationsInput | string
+  isStarred?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isTrashed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trashedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  virusScanStatus?: Prisma.EnumVirusScanStatusFieldUpdateOperationsInput | $Enums.VirusScanStatus
+  downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  tags?: Prisma.StorageFileUpdatetagsInput | string[]
+  aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
+  aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  versions?: Prisma.FileVersionUncheckedUpdateManyWithoutFileNestedInput
+  shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
+  aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
 }
 
 export type StorageFileCreateWithoutFolderInput = {
@@ -1288,6 +1464,7 @@ export type StorageFileCreateWithoutFolderInput = {
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUncheckedCreateWithoutFolderInput = {
@@ -1319,6 +1496,7 @@ export type StorageFileUncheckedCreateWithoutFolderInput = {
   shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileCreateOrConnectWithoutFolderInput = {
@@ -1376,6 +1554,7 @@ export type StorageFileCreateWithoutVersionsInput = {
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUncheckedCreateWithoutVersionsInput = {
@@ -1407,6 +1586,7 @@ export type StorageFileUncheckedCreateWithoutVersionsInput = {
   shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileCreateOrConnectWithoutVersionsInput = {
@@ -1454,6 +1634,7 @@ export type StorageFileUpdateWithoutVersionsInput = {
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateWithoutVersionsInput = {
@@ -1485,6 +1666,7 @@ export type StorageFileUncheckedUpdateWithoutVersionsInput = {
   shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileCreateWithoutSharesInput = {
@@ -1516,6 +1698,7 @@ export type StorageFileCreateWithoutSharesInput = {
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUncheckedCreateWithoutSharesInput = {
@@ -1547,6 +1730,7 @@ export type StorageFileUncheckedCreateWithoutSharesInput = {
   versions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileCreateOrConnectWithoutSharesInput = {
@@ -1594,6 +1778,7 @@ export type StorageFileUpdateWithoutSharesInput = {
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateWithoutSharesInput = {
@@ -1625,6 +1810,7 @@ export type StorageFileUncheckedUpdateWithoutSharesInput = {
   versions?: Prisma.FileVersionUncheckedUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileCreateWithoutAiJobsInput = {
@@ -1656,6 +1842,7 @@ export type StorageFileCreateWithoutAiJobsInput = {
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUncheckedCreateWithoutAiJobsInput = {
@@ -1687,6 +1874,7 @@ export type StorageFileUncheckedCreateWithoutAiJobsInput = {
   versions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutFileInput
   shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
   accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileCreateOrConnectWithoutAiJobsInput = {
@@ -1734,6 +1922,7 @@ export type StorageFileUpdateWithoutAiJobsInput = {
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateWithoutAiJobsInput = {
@@ -1765,6 +1954,7 @@ export type StorageFileUncheckedUpdateWithoutAiJobsInput = {
   versions?: Prisma.FileVersionUncheckedUpdateManyWithoutFileNestedInput
   shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileCreateWithoutAccessLogsInput = {
@@ -1796,6 +1986,7 @@ export type StorageFileCreateWithoutAccessLogsInput = {
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileUncheckedCreateWithoutAccessLogsInput = {
@@ -1827,6 +2018,7 @@ export type StorageFileUncheckedCreateWithoutAccessLogsInput = {
   versions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutFileInput
   shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
   aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
 }
 
 export type StorageFileCreateOrConnectWithoutAccessLogsInput = {
@@ -1874,6 +2066,7 @@ export type StorageFileUpdateWithoutAccessLogsInput = {
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateWithoutAccessLogsInput = {
@@ -1905,6 +2098,7 @@ export type StorageFileUncheckedUpdateWithoutAccessLogsInput = {
   versions?: Prisma.FileVersionUncheckedUpdateManyWithoutFileNestedInput
   shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileCreateManyOrganizationInput = {
@@ -1963,6 +2157,7 @@ export type StorageFileUpdateWithoutOrganizationInput = {
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateWithoutOrganizationInput = {
@@ -1994,6 +2189,7 @@ export type StorageFileUncheckedUpdateWithoutOrganizationInput = {
   shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2079,6 +2275,7 @@ export type StorageFileUpdateWithoutUploadedByInput = {
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateWithoutUploadedByInput = {
@@ -2110,6 +2307,7 @@ export type StorageFileUncheckedUpdateWithoutUploadedByInput = {
   shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateManyWithoutUploadedByInput = {
@@ -2195,6 +2393,7 @@ export type StorageFileUpdateWithoutFolderInput = {
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateWithoutFolderInput = {
@@ -2226,6 +2425,7 @@ export type StorageFileUncheckedUpdateWithoutFolderInput = {
   shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
   aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
   accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
 }
 
 export type StorageFileUncheckedUpdateManyWithoutFolderInput = {
@@ -2265,6 +2465,7 @@ export type StorageFileCountOutputType = {
   shares: number
   aiJobs: number
   accessLogs: number
+  knowledgeDocs: number
 }
 
 export type StorageFileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2272,6 +2473,7 @@ export type StorageFileCountOutputTypeSelect<ExtArgs extends runtime.Types.Exten
   shares?: boolean | StorageFileCountOutputTypeCountSharesArgs
   aiJobs?: boolean | StorageFileCountOutputTypeCountAiJobsArgs
   accessLogs?: boolean | StorageFileCountOutputTypeCountAccessLogsArgs
+  knowledgeDocs?: boolean | StorageFileCountOutputTypeCountKnowledgeDocsArgs
 }
 
 /**
@@ -2312,6 +2514,13 @@ export type StorageFileCountOutputTypeCountAccessLogsArgs<ExtArgs extends runtim
   where?: Prisma.AccessLogWhereInput
 }
 
+/**
+ * StorageFileCountOutputType without action
+ */
+export type StorageFileCountOutputTypeCountKnowledgeDocsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KnowledgeDocumentWhereInput
+}
+
 
 export type StorageFileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2346,6 +2555,7 @@ export type StorageFileSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   shares?: boolean | Prisma.StorageFile$sharesArgs<ExtArgs>
   aiJobs?: boolean | Prisma.StorageFile$aiJobsArgs<ExtArgs>
   accessLogs?: boolean | Prisma.StorageFile$accessLogsArgs<ExtArgs>
+  knowledgeDocs?: boolean | Prisma.StorageFile$knowledgeDocsArgs<ExtArgs>
   _count?: boolean | Prisma.StorageFileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["storageFile"]>
 
@@ -2448,6 +2658,7 @@ export type StorageFileInclude<ExtArgs extends runtime.Types.Extensions.Internal
   shares?: boolean | Prisma.StorageFile$sharesArgs<ExtArgs>
   aiJobs?: boolean | Prisma.StorageFile$aiJobsArgs<ExtArgs>
   accessLogs?: boolean | Prisma.StorageFile$accessLogsArgs<ExtArgs>
+  knowledgeDocs?: boolean | Prisma.StorageFile$knowledgeDocsArgs<ExtArgs>
   _count?: boolean | Prisma.StorageFileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StorageFileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2471,6 +2682,7 @@ export type $StorageFilePayload<ExtArgs extends runtime.Types.Extensions.Interna
     shares: Prisma.$FileSharePayload<ExtArgs>[]
     aiJobs: Prisma.$AiProcessingJobPayload<ExtArgs>[]
     accessLogs: Prisma.$AccessLogPayload<ExtArgs>[]
+    knowledgeDocs: Prisma.$KnowledgeDocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2899,6 +3111,7 @@ export interface Prisma__StorageFileClient<T, Null = never, ExtArgs extends runt
   shares<T extends Prisma.StorageFile$sharesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StorageFile$sharesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiJobs<T extends Prisma.StorageFile$aiJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StorageFile$aiJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiProcessingJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   accessLogs<T extends Prisma.StorageFile$accessLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StorageFile$accessLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccessLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  knowledgeDocs<T extends Prisma.StorageFile$knowledgeDocsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StorageFile$knowledgeDocsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KnowledgeDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3466,6 +3679,30 @@ export type StorageFile$accessLogsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.AccessLogScalarFieldEnum | Prisma.AccessLogScalarFieldEnum[]
+}
+
+/**
+ * StorageFile.knowledgeDocs
+ */
+export type StorageFile$knowledgeDocsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KnowledgeDocument
+   */
+  select?: Prisma.KnowledgeDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KnowledgeDocument
+   */
+  omit?: Prisma.KnowledgeDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KnowledgeDocumentInclude<ExtArgs> | null
+  where?: Prisma.KnowledgeDocumentWhereInput
+  orderBy?: Prisma.KnowledgeDocumentOrderByWithRelationInput | Prisma.KnowledgeDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.KnowledgeDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KnowledgeDocumentScalarFieldEnum | Prisma.KnowledgeDocumentScalarFieldEnum[]
 }
 
 /**

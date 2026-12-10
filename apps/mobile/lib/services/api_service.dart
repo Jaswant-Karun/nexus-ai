@@ -158,6 +158,76 @@ class ApiService {
     }
   }
 
+  Future<dynamic> uploadMultipartWithProgress(
+    String url, {
+    required String filename,
+    required List<int> bytes,
+    String mimeType = 'application/octet-stream',
+    Map<String, String>? fields,
+    void Function(double progress)? onProgress,
+    Duration timeout = const Duration(seconds: 90),
+    bool retryOnUnauthorized = true,
+  }) async {
+    await ApiConfig.init();
+    final requestId = generateRequestId();
+    try {
+      final total = bytes.isEmpty ? 1 : bytes.length;
+      const chunkSize = 16384;
+      var sent = 0;
+      Stream<List<int>> chunkStream() async* {
+        for (var i = 0; i < bytes.length; i += chunkSize) {
+          final end = (i + chunkSize < bytes.length) ? i + chunkSize : bytes.length;
+          sent = end;
+          onProgress?.call((sent / total).clamp(0.05, 0.95));
+          yield bytes.sublist(i, end);
+        }
+      }
+
+      final req = http.MultipartRequest('POST', Uri.parse(url));
+      final hdrs = buildHeaders(null, requestId)..remove('Content-Type');
+      req.headers.addAll(hdrs);
+      if (fields != null) req.fields.addAll(fields);
+      req.files.add(
+        http.MultipartFile(
+          'file',
+          bytes.isEmpty ? Stream.value(const <int>[]) : chunkStream(),
+          bytes.length,
+          filename: filename,
+        ),
+      );
+
+      final streamed = await _client.send(req).timeout(timeout);
+      final res = await http.Response.fromStream(streamed);
+      onProgress?.call(1.0);
+
+      if (res.statusCode == 401 && retryOnUnauthorized) {
+        final refreshed = await AuthService.instance.refreshSession();
+        if (refreshed) {
+          return await uploadMultipartWithProgress(
+            url,
+            filename: filename,
+            bytes: bytes,
+            mimeType: mimeType,
+            fields: fields,
+            onProgress: onProgress,
+            timeout: timeout,
+            retryOnUnauthorized: false,
+          );
+        }
+      }
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return res.body.isEmpty ? null : jsonDecode(res.body);
+      }
+      throw _parseErrorResponse(res, 'Upload failed (HTTP ${res.statusCode})');
+    } on ApiException {
+      rethrow;
+    } on TimeoutException {
+      throw ApiException('Upload timed out after ${timeout.inSeconds}s.', statusCode: 504, code: 'TIMEOUT', requestId: requestId);
+    } catch (err) {
+      throw ApiException('Upload failed ($url): $err', statusCode: 503, code: 'UNAVAILABLE', requestId: requestId);
+    }
+  }
+
   Future<dynamic> patch(
     String url, {
     Object? body,
@@ -230,6 +300,76 @@ class ApiService {
       throw ApiException('Request timed out after ${timeout.inSeconds}s.', statusCode: 504, code: 'TIMEOUT', requestId: requestId);
     } catch (err) {
       throw ApiException('Service unavailable ($url): $err', statusCode: 503, code: 'UNAVAILABLE', requestId: requestId);
+    }
+  }
+
+  Future<dynamic> uploadMultipartWithProgress(
+    String url, {
+    required String filename,
+    required List<int> bytes,
+    String mimeType = 'application/octet-stream',
+    Map<String, String>? fields,
+    void Function(double progress)? onProgress,
+    Duration timeout = const Duration(seconds: 90),
+    bool retryOnUnauthorized = true,
+  }) async {
+    await ApiConfig.init();
+    final requestId = generateRequestId();
+    try {
+      final total = bytes.isEmpty ? 1 : bytes.length;
+      const chunkSize = 16384;
+      var sent = 0;
+      Stream<List<int>> chunkStream() async* {
+        for (var i = 0; i < bytes.length; i += chunkSize) {
+          final end = (i + chunkSize < bytes.length) ? i + chunkSize : bytes.length;
+          sent = end;
+          onProgress?.call((sent / total).clamp(0.05, 0.95));
+          yield bytes.sublist(i, end);
+        }
+      }
+
+      final req = http.MultipartRequest('POST', Uri.parse(url));
+      final hdrs = buildHeaders(null, requestId)..remove('Content-Type');
+      req.headers.addAll(hdrs);
+      if (fields != null) req.fields.addAll(fields);
+      req.files.add(
+        http.MultipartFile(
+          'file',
+          bytes.isEmpty ? Stream.value(const <int>[]) : chunkStream(),
+          bytes.length,
+          filename: filename,
+        ),
+      );
+
+      final streamed = await _client.send(req).timeout(timeout);
+      final res = await http.Response.fromStream(streamed);
+      onProgress?.call(1.0);
+
+      if (res.statusCode == 401 && retryOnUnauthorized) {
+        final refreshed = await AuthService.instance.refreshSession();
+        if (refreshed) {
+          return await uploadMultipartWithProgress(
+            url,
+            filename: filename,
+            bytes: bytes,
+            mimeType: mimeType,
+            fields: fields,
+            onProgress: onProgress,
+            timeout: timeout,
+            retryOnUnauthorized: false,
+          );
+        }
+      }
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return res.body.isEmpty ? null : jsonDecode(res.body);
+      }
+      throw _parseErrorResponse(res, 'Upload failed (HTTP ${res.statusCode})');
+    } on ApiException {
+      rethrow;
+    } on TimeoutException {
+      throw ApiException('Upload timed out after ${timeout.inSeconds}s.', statusCode: 504, code: 'TIMEOUT', requestId: requestId);
+    } catch (err) {
+      throw ApiException('Upload failed ($url): $err', statusCode: 503, code: 'UNAVAILABLE', requestId: requestId);
     }
   }
 

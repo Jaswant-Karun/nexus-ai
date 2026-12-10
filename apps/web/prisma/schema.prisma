@@ -208,16 +208,46 @@ model Workflow {
 }
 
 model KnowledgeDocument {
-  id             String       @id @default(cuid())
+  id             String           @id @default(cuid())
   title          String
   sourceUrl      String?
   mimeType       String
-  status         String       @default("PENDING")
-  chunkCount     Int          @default(0)
-  sizeBytes      Int          @default(0)
+  status         String           @default("PENDING")
+  chunkCount     Int              @default(0)
+  sizeBytes      Int              @default(0)
+  checksum       String?
+  extractedText  String?          @db.Text
+  ocrUsed        Boolean          @default(false)
+  errorMessage   String?          @db.Text
+  retryCount     Int              @default(0)
+  metadata       Json?
+  processedAt    DateTime?
+  storageFileId  String?
+  storageFile    StorageFile?     @relation(fields: [storageFileId], references: [id], onDelete: SetNull)
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  createdAt      DateTime     @default(now())
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @default(now()) @updatedAt
+
+  chunks         KnowledgeChunk[]
+
+  @@index([organizationId, status, createdAt])
+  @@index([storageFileId])
+}
+
+model KnowledgeChunk {
+  id             String            @id @default(cuid())
+  vectorId       String            @unique
+  documentId     String
+  document       KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  organizationId String
+  chunkIndex     Int
+  text           String            @db.Text
+  tokenCount     Int               @default(0)
+  metadata       Json?
+  createdAt      DateTime          @default(now())
+
+  @@index([organizationId, documentId, chunkIndex])
 }
 
 // ─── Storage Service models ───────────────────────────────────────────────────
@@ -269,10 +299,11 @@ model StorageFile {
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
-  versions     FileVersion[]
-  shares       FileShare[]
-  aiJobs       AiProcessingJob[]
-  accessLogs   AccessLog[]
+  versions      FileVersion[]
+  shares        FileShare[]
+  aiJobs        AiProcessingJob[]
+  accessLogs    AccessLog[]
+  knowledgeDocs KnowledgeDocument[]
 }
 
 model FileVersion {
@@ -313,11 +344,18 @@ model AiProcessingJob {
   jobType       AiJobType
   status        AiJobStatus @default(PENDING)
   progress      Int         @default(0)
+  attempts      Int         @default(0)
+  maxAttempts   Int         @default(3)
+  nextRetryAt   DateTime?
   result        Json?
-  errorMessage  String?
+  errorMessage  String?     @db.Text
   startedAt     DateTime?
   completedAt   DateTime?
   createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now()) @updatedAt
+
+  @@index([status, nextRetryAt, createdAt])
+  @@index([fileId, jobType])
 }
 
 model AccessLog {

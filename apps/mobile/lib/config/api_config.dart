@@ -241,6 +241,7 @@ class ApiConfig {
   static String messageFeedbackUrl(String conversationId, String messageId) =>
       '$webApiBaseUrl/api/conversations/$conversationId/messages/$messageId/feedback';
   static String get storageFilesUrl => '$webApiBaseUrl/api/storage/files';
+  static String get storageUploadUrl => '$webApiBaseUrl/api/storage/upload';
   static String get memoryUrl => '$webApiBaseUrl/api/memory';
   static String get nexusAgentStreamUrl => '$webApiBaseUrl/api/nexus-agent';
   static String get feedbackUrl => '$webApiBaseUrl/api/nexus-agent/feedback';
@@ -251,6 +252,11 @@ class ApiConfig {
   static String get n8nWorkflowsUrl => '$webApiBaseUrl/api/workflows/n8n';
   static String get backendOrchestrationUrl => '$webApiBaseUrl/api/orchestration/execute';
   static String get knowledgeUrl => '$webApiBaseUrl/api/knowledge';
+  static String knowledgeDetailUrl(String id) => '$webApiBaseUrl/api/knowledge/$id';
+  static String knowledgeRetryUrl(String id) => '$webApiBaseUrl/api/knowledge/$id/retry';
+  static String get knowledgeSearchUrl => '$webApiBaseUrl/api/knowledge/search';
+  static String get knowledgeQaUrl => '$webApiBaseUrl/api/knowledge/qa';
+  static String get knowledgeJobsUrl => '$webApiBaseUrl/api/knowledge/jobs';
   static String get profileUrl => '$webApiBaseUrl/api/profile';
 
   /// Probe connectivity against Web API Gateway, FastAPI Gateway, and Core Backend.

@@ -28,10 +28,14 @@ export type AggregateAiProcessingJob = {
 
 export type AiProcessingJobAvgAggregateOutputType = {
   progress: number | null
+  attempts: number | null
+  maxAttempts: number | null
 }
 
 export type AiProcessingJobSumAggregateOutputType = {
   progress: number | null
+  attempts: number | null
+  maxAttempts: number | null
 }
 
 export type AiProcessingJobMinAggregateOutputType = {
@@ -40,10 +44,14 @@ export type AiProcessingJobMinAggregateOutputType = {
   jobType: $Enums.AiJobType | null
   status: $Enums.AiJobStatus | null
   progress: number | null
+  attempts: number | null
+  maxAttempts: number | null
+  nextRetryAt: Date | null
   errorMessage: string | null
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type AiProcessingJobMaxAggregateOutputType = {
@@ -52,10 +60,14 @@ export type AiProcessingJobMaxAggregateOutputType = {
   jobType: $Enums.AiJobType | null
   status: $Enums.AiJobStatus | null
   progress: number | null
+  attempts: number | null
+  maxAttempts: number | null
+  nextRetryAt: Date | null
   errorMessage: string | null
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type AiProcessingJobCountAggregateOutputType = {
@@ -64,21 +76,29 @@ export type AiProcessingJobCountAggregateOutputType = {
   jobType: number
   status: number
   progress: number
+  attempts: number
+  maxAttempts: number
+  nextRetryAt: number
   result: number
   errorMessage: number
   startedAt: number
   completedAt: number
   createdAt: number
+  updatedAt: number
   _all: number
 }
 
 
 export type AiProcessingJobAvgAggregateInputType = {
   progress?: true
+  attempts?: true
+  maxAttempts?: true
 }
 
 export type AiProcessingJobSumAggregateInputType = {
   progress?: true
+  attempts?: true
+  maxAttempts?: true
 }
 
 export type AiProcessingJobMinAggregateInputType = {
@@ -87,10 +107,14 @@ export type AiProcessingJobMinAggregateInputType = {
   jobType?: true
   status?: true
   progress?: true
+  attempts?: true
+  maxAttempts?: true
+  nextRetryAt?: true
   errorMessage?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type AiProcessingJobMaxAggregateInputType = {
@@ -99,10 +123,14 @@ export type AiProcessingJobMaxAggregateInputType = {
   jobType?: true
   status?: true
   progress?: true
+  attempts?: true
+  maxAttempts?: true
+  nextRetryAt?: true
   errorMessage?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type AiProcessingJobCountAggregateInputType = {
@@ -111,11 +139,15 @@ export type AiProcessingJobCountAggregateInputType = {
   jobType?: true
   status?: true
   progress?: true
+  attempts?: true
+  maxAttempts?: true
+  nextRetryAt?: true
   result?: true
   errorMessage?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -211,11 +243,15 @@ export type AiProcessingJobGroupByOutputType = {
   jobType: $Enums.AiJobType
   status: $Enums.AiJobStatus
   progress: number
+  attempts: number
+  maxAttempts: number
+  nextRetryAt: Date | null
   result: runtime.JsonValue | null
   errorMessage: string | null
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date
+  updatedAt: Date
   _count: AiProcessingJobCountAggregateOutputType | null
   _avg: AiProcessingJobAvgAggregateOutputType | null
   _sum: AiProcessingJobSumAggregateOutputType | null
@@ -247,11 +283,15 @@ export type AiProcessingJobWhereInput = {
   jobType?: Prisma.EnumAiJobTypeFilter<"AiProcessingJob"> | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFilter<"AiProcessingJob"> | $Enums.AiJobStatus
   progress?: Prisma.IntFilter<"AiProcessingJob"> | number
+  attempts?: Prisma.IntFilter<"AiProcessingJob"> | number
+  maxAttempts?: Prisma.IntFilter<"AiProcessingJob"> | number
+  nextRetryAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   result?: Prisma.JsonNullableFilter<"AiProcessingJob">
   errorMessage?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AiProcessingJob"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"AiProcessingJob"> | Date | string
   file?: Prisma.XOR<Prisma.StorageFileScalarRelationFilter, Prisma.StorageFileWhereInput>
 }
 
@@ -261,11 +301,15 @@ export type AiProcessingJobOrderByWithRelationInput = {
   jobType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   progress?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
+  nextRetryAt?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   file?: Prisma.StorageFileOrderByWithRelationInput
 }
 
@@ -278,11 +322,15 @@ export type AiProcessingJobWhereUniqueInput = Prisma.AtLeast<{
   jobType?: Prisma.EnumAiJobTypeFilter<"AiProcessingJob"> | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFilter<"AiProcessingJob"> | $Enums.AiJobStatus
   progress?: Prisma.IntFilter<"AiProcessingJob"> | number
+  attempts?: Prisma.IntFilter<"AiProcessingJob"> | number
+  maxAttempts?: Prisma.IntFilter<"AiProcessingJob"> | number
+  nextRetryAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   result?: Prisma.JsonNullableFilter<"AiProcessingJob">
   errorMessage?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AiProcessingJob"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"AiProcessingJob"> | Date | string
   file?: Prisma.XOR<Prisma.StorageFileScalarRelationFilter, Prisma.StorageFileWhereInput>
 }, "id">
 
@@ -292,11 +340,15 @@ export type AiProcessingJobOrderByWithAggregationInput = {
   jobType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   progress?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
+  nextRetryAt?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.AiProcessingJobCountOrderByAggregateInput
   _avg?: Prisma.AiProcessingJobAvgOrderByAggregateInput
   _max?: Prisma.AiProcessingJobMaxOrderByAggregateInput
@@ -313,11 +365,15 @@ export type AiProcessingJobScalarWhereWithAggregatesInput = {
   jobType?: Prisma.EnumAiJobTypeWithAggregatesFilter<"AiProcessingJob"> | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusWithAggregatesFilter<"AiProcessingJob"> | $Enums.AiJobStatus
   progress?: Prisma.IntWithAggregatesFilter<"AiProcessingJob"> | number
+  attempts?: Prisma.IntWithAggregatesFilter<"AiProcessingJob"> | number
+  maxAttempts?: Prisma.IntWithAggregatesFilter<"AiProcessingJob"> | number
+  nextRetryAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiProcessingJob"> | Date | string | null
   result?: Prisma.JsonNullableWithAggregatesFilter<"AiProcessingJob">
   errorMessage?: Prisma.StringNullableWithAggregatesFilter<"AiProcessingJob"> | string | null
   startedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiProcessingJob"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiProcessingJob"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AiProcessingJob"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AiProcessingJob"> | Date | string
 }
 
 export type AiProcessingJobCreateInput = {
@@ -325,11 +381,15 @@ export type AiProcessingJobCreateInput = {
   jobType: $Enums.AiJobType
   status?: $Enums.AiJobStatus
   progress?: number
+  attempts?: number
+  maxAttempts?: number
+  nextRetryAt?: Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
   file: Prisma.StorageFileCreateNestedOneWithoutAiJobsInput
 }
 
@@ -339,11 +399,15 @@ export type AiProcessingJobUncheckedCreateInput = {
   jobType: $Enums.AiJobType
   status?: $Enums.AiJobStatus
   progress?: number
+  attempts?: number
+  maxAttempts?: number
+  nextRetryAt?: Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type AiProcessingJobUpdateInput = {
@@ -351,11 +415,15 @@ export type AiProcessingJobUpdateInput = {
   jobType?: Prisma.EnumAiJobTypeFieldUpdateOperationsInput | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFieldUpdateOperationsInput | $Enums.AiJobStatus
   progress?: Prisma.IntFieldUpdateOperationsInput | number
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   file?: Prisma.StorageFileUpdateOneRequiredWithoutAiJobsNestedInput
 }
 
@@ -365,11 +433,15 @@ export type AiProcessingJobUncheckedUpdateInput = {
   jobType?: Prisma.EnumAiJobTypeFieldUpdateOperationsInput | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFieldUpdateOperationsInput | $Enums.AiJobStatus
   progress?: Prisma.IntFieldUpdateOperationsInput | number
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiProcessingJobCreateManyInput = {
@@ -378,11 +450,15 @@ export type AiProcessingJobCreateManyInput = {
   jobType: $Enums.AiJobType
   status?: $Enums.AiJobStatus
   progress?: number
+  attempts?: number
+  maxAttempts?: number
+  nextRetryAt?: Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type AiProcessingJobUpdateManyMutationInput = {
@@ -390,11 +466,15 @@ export type AiProcessingJobUpdateManyMutationInput = {
   jobType?: Prisma.EnumAiJobTypeFieldUpdateOperationsInput | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFieldUpdateOperationsInput | $Enums.AiJobStatus
   progress?: Prisma.IntFieldUpdateOperationsInput | number
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiProcessingJobUncheckedUpdateManyInput = {
@@ -403,11 +483,15 @@ export type AiProcessingJobUncheckedUpdateManyInput = {
   jobType?: Prisma.EnumAiJobTypeFieldUpdateOperationsInput | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFieldUpdateOperationsInput | $Enums.AiJobStatus
   progress?: Prisma.IntFieldUpdateOperationsInput | number
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiProcessingJobListRelationFilter = {
@@ -426,15 +510,21 @@ export type AiProcessingJobCountOrderByAggregateInput = {
   jobType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   progress?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
+  nextRetryAt?: Prisma.SortOrder
   result?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type AiProcessingJobAvgOrderByAggregateInput = {
   progress?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
 }
 
 export type AiProcessingJobMaxOrderByAggregateInput = {
@@ -443,10 +533,14 @@ export type AiProcessingJobMaxOrderByAggregateInput = {
   jobType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   progress?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
+  nextRetryAt?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type AiProcessingJobMinOrderByAggregateInput = {
@@ -455,14 +549,20 @@ export type AiProcessingJobMinOrderByAggregateInput = {
   jobType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   progress?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
+  nextRetryAt?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type AiProcessingJobSumOrderByAggregateInput = {
   progress?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
 }
 
 export type AiProcessingJobCreateNestedManyWithoutFileInput = {
@@ -520,11 +620,15 @@ export type AiProcessingJobCreateWithoutFileInput = {
   jobType: $Enums.AiJobType
   status?: $Enums.AiJobStatus
   progress?: number
+  attempts?: number
+  maxAttempts?: number
+  nextRetryAt?: Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type AiProcessingJobUncheckedCreateWithoutFileInput = {
@@ -532,11 +636,15 @@ export type AiProcessingJobUncheckedCreateWithoutFileInput = {
   jobType: $Enums.AiJobType
   status?: $Enums.AiJobStatus
   progress?: number
+  attempts?: number
+  maxAttempts?: number
+  nextRetryAt?: Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type AiProcessingJobCreateOrConnectWithoutFileInput = {
@@ -574,11 +682,15 @@ export type AiProcessingJobScalarWhereInput = {
   jobType?: Prisma.EnumAiJobTypeFilter<"AiProcessingJob"> | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFilter<"AiProcessingJob"> | $Enums.AiJobStatus
   progress?: Prisma.IntFilter<"AiProcessingJob"> | number
+  attempts?: Prisma.IntFilter<"AiProcessingJob"> | number
+  maxAttempts?: Prisma.IntFilter<"AiProcessingJob"> | number
+  nextRetryAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   result?: Prisma.JsonNullableFilter<"AiProcessingJob">
   errorMessage?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AiProcessingJob"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"AiProcessingJob"> | Date | string
 }
 
 export type AiProcessingJobCreateManyFileInput = {
@@ -586,11 +698,15 @@ export type AiProcessingJobCreateManyFileInput = {
   jobType: $Enums.AiJobType
   status?: $Enums.AiJobStatus
   progress?: number
+  attempts?: number
+  maxAttempts?: number
+  nextRetryAt?: Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type AiProcessingJobUpdateWithoutFileInput = {
@@ -598,11 +714,15 @@ export type AiProcessingJobUpdateWithoutFileInput = {
   jobType?: Prisma.EnumAiJobTypeFieldUpdateOperationsInput | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFieldUpdateOperationsInput | $Enums.AiJobStatus
   progress?: Prisma.IntFieldUpdateOperationsInput | number
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiProcessingJobUncheckedUpdateWithoutFileInput = {
@@ -610,11 +730,15 @@ export type AiProcessingJobUncheckedUpdateWithoutFileInput = {
   jobType?: Prisma.EnumAiJobTypeFieldUpdateOperationsInput | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFieldUpdateOperationsInput | $Enums.AiJobStatus
   progress?: Prisma.IntFieldUpdateOperationsInput | number
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiProcessingJobUncheckedUpdateManyWithoutFileInput = {
@@ -622,11 +746,15 @@ export type AiProcessingJobUncheckedUpdateManyWithoutFileInput = {
   jobType?: Prisma.EnumAiJobTypeFieldUpdateOperationsInput | $Enums.AiJobType
   status?: Prisma.EnumAiJobStatusFieldUpdateOperationsInput | $Enums.AiJobStatus
   progress?: Prisma.IntFieldUpdateOperationsInput | number
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -637,11 +765,15 @@ export type AiProcessingJobSelect<ExtArgs extends runtime.Types.Extensions.Inter
   jobType?: boolean
   status?: boolean
   progress?: boolean
+  attempts?: boolean
+  maxAttempts?: boolean
+  nextRetryAt?: boolean
   result?: boolean
   errorMessage?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   file?: boolean | Prisma.StorageFileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiProcessingJob"]>
 
@@ -651,11 +783,15 @@ export type AiProcessingJobSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   jobType?: boolean
   status?: boolean
   progress?: boolean
+  attempts?: boolean
+  maxAttempts?: boolean
+  nextRetryAt?: boolean
   result?: boolean
   errorMessage?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   file?: boolean | Prisma.StorageFileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiProcessingJob"]>
 
@@ -665,11 +801,15 @@ export type AiProcessingJobSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   jobType?: boolean
   status?: boolean
   progress?: boolean
+  attempts?: boolean
+  maxAttempts?: boolean
+  nextRetryAt?: boolean
   result?: boolean
   errorMessage?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   file?: boolean | Prisma.StorageFileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiProcessingJob"]>
 
@@ -679,14 +819,18 @@ export type AiProcessingJobSelectScalar = {
   jobType?: boolean
   status?: boolean
   progress?: boolean
+  attempts?: boolean
+  maxAttempts?: boolean
+  nextRetryAt?: boolean
   result?: boolean
   errorMessage?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type AiProcessingJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fileId" | "jobType" | "status" | "progress" | "result" | "errorMessage" | "startedAt" | "completedAt" | "createdAt", ExtArgs["result"]["aiProcessingJob"]>
+export type AiProcessingJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fileId" | "jobType" | "status" | "progress" | "attempts" | "maxAttempts" | "nextRetryAt" | "result" | "errorMessage" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["aiProcessingJob"]>
 export type AiProcessingJobInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   file?: boolean | Prisma.StorageFileDefaultArgs<ExtArgs>
 }
@@ -708,11 +852,15 @@ export type $AiProcessingJobPayload<ExtArgs extends runtime.Types.Extensions.Int
     jobType: $Enums.AiJobType
     status: $Enums.AiJobStatus
     progress: number
+    attempts: number
+    maxAttempts: number
+    nextRetryAt: Date | null
     result: runtime.JsonValue | null
     errorMessage: string | null
     startedAt: Date | null
     completedAt: Date | null
     createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["aiProcessingJob"]>
   composites: {}
 }
@@ -1142,11 +1290,15 @@ export interface AiProcessingJobFieldRefs {
   readonly jobType: Prisma.FieldRef<"AiProcessingJob", 'AiJobType'>
   readonly status: Prisma.FieldRef<"AiProcessingJob", 'AiJobStatus'>
   readonly progress: Prisma.FieldRef<"AiProcessingJob", 'Int'>
+  readonly attempts: Prisma.FieldRef<"AiProcessingJob", 'Int'>
+  readonly maxAttempts: Prisma.FieldRef<"AiProcessingJob", 'Int'>
+  readonly nextRetryAt: Prisma.FieldRef<"AiProcessingJob", 'DateTime'>
   readonly result: Prisma.FieldRef<"AiProcessingJob", 'Json'>
   readonly errorMessage: Prisma.FieldRef<"AiProcessingJob", 'String'>
   readonly startedAt: Prisma.FieldRef<"AiProcessingJob", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"AiProcessingJob", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AiProcessingJob", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"AiProcessingJob", 'DateTime'>
 }
     
 

@@ -29,11 +29,13 @@ export type AggregateKnowledgeDocument = {
 export type KnowledgeDocumentAvgAggregateOutputType = {
   chunkCount: number | null
   sizeBytes: number | null
+  retryCount: number | null
 }
 
 export type KnowledgeDocumentSumAggregateOutputType = {
   chunkCount: number | null
   sizeBytes: number | null
+  retryCount: number | null
 }
 
 export type KnowledgeDocumentMinAggregateOutputType = {
@@ -44,8 +46,16 @@ export type KnowledgeDocumentMinAggregateOutputType = {
   status: string | null
   chunkCount: number | null
   sizeBytes: number | null
+  checksum: string | null
+  extractedText: string | null
+  ocrUsed: boolean | null
+  errorMessage: string | null
+  retryCount: number | null
+  processedAt: Date | null
+  storageFileId: string | null
   organizationId: string | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type KnowledgeDocumentMaxAggregateOutputType = {
@@ -56,8 +66,16 @@ export type KnowledgeDocumentMaxAggregateOutputType = {
   status: string | null
   chunkCount: number | null
   sizeBytes: number | null
+  checksum: string | null
+  extractedText: string | null
+  ocrUsed: boolean | null
+  errorMessage: string | null
+  retryCount: number | null
+  processedAt: Date | null
+  storageFileId: string | null
   organizationId: string | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type KnowledgeDocumentCountAggregateOutputType = {
@@ -68,8 +86,17 @@ export type KnowledgeDocumentCountAggregateOutputType = {
   status: number
   chunkCount: number
   sizeBytes: number
+  checksum: number
+  extractedText: number
+  ocrUsed: number
+  errorMessage: number
+  retryCount: number
+  metadata: number
+  processedAt: number
+  storageFileId: number
   organizationId: number
   createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -77,11 +104,13 @@ export type KnowledgeDocumentCountAggregateOutputType = {
 export type KnowledgeDocumentAvgAggregateInputType = {
   chunkCount?: true
   sizeBytes?: true
+  retryCount?: true
 }
 
 export type KnowledgeDocumentSumAggregateInputType = {
   chunkCount?: true
   sizeBytes?: true
+  retryCount?: true
 }
 
 export type KnowledgeDocumentMinAggregateInputType = {
@@ -92,8 +121,16 @@ export type KnowledgeDocumentMinAggregateInputType = {
   status?: true
   chunkCount?: true
   sizeBytes?: true
+  checksum?: true
+  extractedText?: true
+  ocrUsed?: true
+  errorMessage?: true
+  retryCount?: true
+  processedAt?: true
+  storageFileId?: true
   organizationId?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type KnowledgeDocumentMaxAggregateInputType = {
@@ -104,8 +141,16 @@ export type KnowledgeDocumentMaxAggregateInputType = {
   status?: true
   chunkCount?: true
   sizeBytes?: true
+  checksum?: true
+  extractedText?: true
+  ocrUsed?: true
+  errorMessage?: true
+  retryCount?: true
+  processedAt?: true
+  storageFileId?: true
   organizationId?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type KnowledgeDocumentCountAggregateInputType = {
@@ -116,8 +161,17 @@ export type KnowledgeDocumentCountAggregateInputType = {
   status?: true
   chunkCount?: true
   sizeBytes?: true
+  checksum?: true
+  extractedText?: true
+  ocrUsed?: true
+  errorMessage?: true
+  retryCount?: true
+  metadata?: true
+  processedAt?: true
+  storageFileId?: true
   organizationId?: true
   createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -215,8 +269,17 @@ export type KnowledgeDocumentGroupByOutputType = {
   status: string
   chunkCount: number
   sizeBytes: number
+  checksum: string | null
+  extractedText: string | null
+  ocrUsed: boolean
+  errorMessage: string | null
+  retryCount: number
+  metadata: runtime.JsonValue | null
+  processedAt: Date | null
+  storageFileId: string | null
   organizationId: string
   createdAt: Date
+  updatedAt: Date
   _count: KnowledgeDocumentCountAggregateOutputType | null
   _avg: KnowledgeDocumentAvgAggregateOutputType | null
   _sum: KnowledgeDocumentSumAggregateOutputType | null
@@ -250,9 +313,20 @@ export type KnowledgeDocumentWhereInput = {
   status?: Prisma.StringFilter<"KnowledgeDocument"> | string
   chunkCount?: Prisma.IntFilter<"KnowledgeDocument"> | number
   sizeBytes?: Prisma.IntFilter<"KnowledgeDocument"> | number
+  checksum?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  extractedText?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  ocrUsed?: Prisma.BoolFilter<"KnowledgeDocument"> | boolean
+  errorMessage?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  retryCount?: Prisma.IntFilter<"KnowledgeDocument"> | number
+  metadata?: Prisma.JsonNullableFilter<"KnowledgeDocument">
+  processedAt?: Prisma.DateTimeNullableFilter<"KnowledgeDocument"> | Date | string | null
+  storageFileId?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
   organizationId?: Prisma.StringFilter<"KnowledgeDocument"> | string
   createdAt?: Prisma.DateTimeFilter<"KnowledgeDocument"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"KnowledgeDocument"> | Date | string
+  storageFile?: Prisma.XOR<Prisma.StorageFileNullableScalarRelationFilter, Prisma.StorageFileWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  chunks?: Prisma.KnowledgeChunkListRelationFilter
 }
 
 export type KnowledgeDocumentOrderByWithRelationInput = {
@@ -263,9 +337,20 @@ export type KnowledgeDocumentOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   chunkCount?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
+  checksum?: Prisma.SortOrderInput | Prisma.SortOrder
+  extractedText?: Prisma.SortOrderInput | Prisma.SortOrder
+  ocrUsed?: Prisma.SortOrder
+  errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  retryCount?: Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  processedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  storageFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  storageFile?: Prisma.StorageFileOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  chunks?: Prisma.KnowledgeChunkOrderByRelationAggregateInput
 }
 
 export type KnowledgeDocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -279,9 +364,20 @@ export type KnowledgeDocumentWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"KnowledgeDocument"> | string
   chunkCount?: Prisma.IntFilter<"KnowledgeDocument"> | number
   sizeBytes?: Prisma.IntFilter<"KnowledgeDocument"> | number
+  checksum?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  extractedText?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  ocrUsed?: Prisma.BoolFilter<"KnowledgeDocument"> | boolean
+  errorMessage?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  retryCount?: Prisma.IntFilter<"KnowledgeDocument"> | number
+  metadata?: Prisma.JsonNullableFilter<"KnowledgeDocument">
+  processedAt?: Prisma.DateTimeNullableFilter<"KnowledgeDocument"> | Date | string | null
+  storageFileId?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
   organizationId?: Prisma.StringFilter<"KnowledgeDocument"> | string
   createdAt?: Prisma.DateTimeFilter<"KnowledgeDocument"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"KnowledgeDocument"> | Date | string
+  storageFile?: Prisma.XOR<Prisma.StorageFileNullableScalarRelationFilter, Prisma.StorageFileWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  chunks?: Prisma.KnowledgeChunkListRelationFilter
 }, "id">
 
 export type KnowledgeDocumentOrderByWithAggregationInput = {
@@ -292,8 +388,17 @@ export type KnowledgeDocumentOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   chunkCount?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
+  checksum?: Prisma.SortOrderInput | Prisma.SortOrder
+  extractedText?: Prisma.SortOrderInput | Prisma.SortOrder
+  ocrUsed?: Prisma.SortOrder
+  errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  retryCount?: Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  processedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  storageFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.KnowledgeDocumentCountOrderByAggregateInput
   _avg?: Prisma.KnowledgeDocumentAvgOrderByAggregateInput
   _max?: Prisma.KnowledgeDocumentMaxOrderByAggregateInput
@@ -312,8 +417,17 @@ export type KnowledgeDocumentScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"KnowledgeDocument"> | string
   chunkCount?: Prisma.IntWithAggregatesFilter<"KnowledgeDocument"> | number
   sizeBytes?: Prisma.IntWithAggregatesFilter<"KnowledgeDocument"> | number
+  checksum?: Prisma.StringNullableWithAggregatesFilter<"KnowledgeDocument"> | string | null
+  extractedText?: Prisma.StringNullableWithAggregatesFilter<"KnowledgeDocument"> | string | null
+  ocrUsed?: Prisma.BoolWithAggregatesFilter<"KnowledgeDocument"> | boolean
+  errorMessage?: Prisma.StringNullableWithAggregatesFilter<"KnowledgeDocument"> | string | null
+  retryCount?: Prisma.IntWithAggregatesFilter<"KnowledgeDocument"> | number
+  metadata?: Prisma.JsonNullableWithAggregatesFilter<"KnowledgeDocument">
+  processedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"KnowledgeDocument"> | Date | string | null
+  storageFileId?: Prisma.StringNullableWithAggregatesFilter<"KnowledgeDocument"> | string | null
   organizationId?: Prisma.StringWithAggregatesFilter<"KnowledgeDocument"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"KnowledgeDocument"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"KnowledgeDocument"> | Date | string
 }
 
 export type KnowledgeDocumentCreateInput = {
@@ -324,8 +438,18 @@ export type KnowledgeDocumentCreateInput = {
   status?: string
   chunkCount?: number
   sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
+  storageFile?: Prisma.StorageFileCreateNestedOneWithoutKnowledgeDocsInput
   organization: Prisma.OrganizationCreateNestedOneWithoutKnowledgeDocumentsInput
+  chunks?: Prisma.KnowledgeChunkCreateNestedManyWithoutDocumentInput
 }
 
 export type KnowledgeDocumentUncheckedCreateInput = {
@@ -336,8 +460,18 @@ export type KnowledgeDocumentUncheckedCreateInput = {
   status?: string
   chunkCount?: number
   sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  storageFileId?: string | null
   organizationId: string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  chunks?: Prisma.KnowledgeChunkUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type KnowledgeDocumentUpdateInput = {
@@ -348,8 +482,18 @@ export type KnowledgeDocumentUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storageFile?: Prisma.StorageFileUpdateOneWithoutKnowledgeDocsNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutKnowledgeDocumentsNestedInput
+  chunks?: Prisma.KnowledgeChunkUpdateManyWithoutDocumentNestedInput
 }
 
 export type KnowledgeDocumentUncheckedUpdateInput = {
@@ -360,8 +504,18 @@ export type KnowledgeDocumentUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  chunks?: Prisma.KnowledgeChunkUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type KnowledgeDocumentCreateManyInput = {
@@ -372,8 +526,17 @@ export type KnowledgeDocumentCreateManyInput = {
   status?: string
   chunkCount?: number
   sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  storageFileId?: string | null
   organizationId: string
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type KnowledgeDocumentUpdateManyMutationInput = {
@@ -384,7 +547,15 @@ export type KnowledgeDocumentUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type KnowledgeDocumentUncheckedUpdateManyInput = {
@@ -395,8 +566,17 @@ export type KnowledgeDocumentUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type KnowledgeDocumentListRelationFilter = {
@@ -417,13 +597,23 @@ export type KnowledgeDocumentCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   chunkCount?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
+  checksum?: Prisma.SortOrder
+  extractedText?: Prisma.SortOrder
+  ocrUsed?: Prisma.SortOrder
+  errorMessage?: Prisma.SortOrder
+  retryCount?: Prisma.SortOrder
+  metadata?: Prisma.SortOrder
+  processedAt?: Prisma.SortOrder
+  storageFileId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type KnowledgeDocumentAvgOrderByAggregateInput = {
   chunkCount?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
+  retryCount?: Prisma.SortOrder
 }
 
 export type KnowledgeDocumentMaxOrderByAggregateInput = {
@@ -434,8 +624,16 @@ export type KnowledgeDocumentMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   chunkCount?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
+  checksum?: Prisma.SortOrder
+  extractedText?: Prisma.SortOrder
+  ocrUsed?: Prisma.SortOrder
+  errorMessage?: Prisma.SortOrder
+  retryCount?: Prisma.SortOrder
+  processedAt?: Prisma.SortOrder
+  storageFileId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type KnowledgeDocumentMinOrderByAggregateInput = {
@@ -446,13 +644,27 @@ export type KnowledgeDocumentMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   chunkCount?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
+  checksum?: Prisma.SortOrder
+  extractedText?: Prisma.SortOrder
+  ocrUsed?: Prisma.SortOrder
+  errorMessage?: Prisma.SortOrder
+  retryCount?: Prisma.SortOrder
+  processedAt?: Prisma.SortOrder
+  storageFileId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type KnowledgeDocumentSumOrderByAggregateInput = {
   chunkCount?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
+  retryCount?: Prisma.SortOrder
+}
+
+export type KnowledgeDocumentScalarRelationFilter = {
+  is?: Prisma.KnowledgeDocumentWhereInput
+  isNot?: Prisma.KnowledgeDocumentWhereInput
 }
 
 export type KnowledgeDocumentCreateNestedManyWithoutOrganizationInput = {
@@ -497,6 +709,62 @@ export type KnowledgeDocumentUncheckedUpdateManyWithoutOrganizationNestedInput =
   deleteMany?: Prisma.KnowledgeDocumentScalarWhereInput | Prisma.KnowledgeDocumentScalarWhereInput[]
 }
 
+export type KnowledgeDocumentCreateNestedOneWithoutChunksInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutChunksInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutChunksInput>
+  connectOrCreate?: Prisma.KnowledgeDocumentCreateOrConnectWithoutChunksInput
+  connect?: Prisma.KnowledgeDocumentWhereUniqueInput
+}
+
+export type KnowledgeDocumentUpdateOneRequiredWithoutChunksNestedInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutChunksInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutChunksInput>
+  connectOrCreate?: Prisma.KnowledgeDocumentCreateOrConnectWithoutChunksInput
+  upsert?: Prisma.KnowledgeDocumentUpsertWithoutChunksInput
+  connect?: Prisma.KnowledgeDocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.KnowledgeDocumentUpdateToOneWithWhereWithoutChunksInput, Prisma.KnowledgeDocumentUpdateWithoutChunksInput>, Prisma.KnowledgeDocumentUncheckedUpdateWithoutChunksInput>
+}
+
+export type KnowledgeDocumentCreateNestedManyWithoutStorageFileInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutStorageFileInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput> | Prisma.KnowledgeDocumentCreateWithoutStorageFileInput[] | Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput[]
+  connectOrCreate?: Prisma.KnowledgeDocumentCreateOrConnectWithoutStorageFileInput | Prisma.KnowledgeDocumentCreateOrConnectWithoutStorageFileInput[]
+  createMany?: Prisma.KnowledgeDocumentCreateManyStorageFileInputEnvelope
+  connect?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+}
+
+export type KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutStorageFileInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput> | Prisma.KnowledgeDocumentCreateWithoutStorageFileInput[] | Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput[]
+  connectOrCreate?: Prisma.KnowledgeDocumentCreateOrConnectWithoutStorageFileInput | Prisma.KnowledgeDocumentCreateOrConnectWithoutStorageFileInput[]
+  createMany?: Prisma.KnowledgeDocumentCreateManyStorageFileInputEnvelope
+  connect?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+}
+
+export type KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutStorageFileInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput> | Prisma.KnowledgeDocumentCreateWithoutStorageFileInput[] | Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput[]
+  connectOrCreate?: Prisma.KnowledgeDocumentCreateOrConnectWithoutStorageFileInput | Prisma.KnowledgeDocumentCreateOrConnectWithoutStorageFileInput[]
+  upsert?: Prisma.KnowledgeDocumentUpsertWithWhereUniqueWithoutStorageFileInput | Prisma.KnowledgeDocumentUpsertWithWhereUniqueWithoutStorageFileInput[]
+  createMany?: Prisma.KnowledgeDocumentCreateManyStorageFileInputEnvelope
+  set?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+  disconnect?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+  delete?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+  connect?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+  update?: Prisma.KnowledgeDocumentUpdateWithWhereUniqueWithoutStorageFileInput | Prisma.KnowledgeDocumentUpdateWithWhereUniqueWithoutStorageFileInput[]
+  updateMany?: Prisma.KnowledgeDocumentUpdateManyWithWhereWithoutStorageFileInput | Prisma.KnowledgeDocumentUpdateManyWithWhereWithoutStorageFileInput[]
+  deleteMany?: Prisma.KnowledgeDocumentScalarWhereInput | Prisma.KnowledgeDocumentScalarWhereInput[]
+}
+
+export type KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput = {
+  create?: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutStorageFileInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput> | Prisma.KnowledgeDocumentCreateWithoutStorageFileInput[] | Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput[]
+  connectOrCreate?: Prisma.KnowledgeDocumentCreateOrConnectWithoutStorageFileInput | Prisma.KnowledgeDocumentCreateOrConnectWithoutStorageFileInput[]
+  upsert?: Prisma.KnowledgeDocumentUpsertWithWhereUniqueWithoutStorageFileInput | Prisma.KnowledgeDocumentUpsertWithWhereUniqueWithoutStorageFileInput[]
+  createMany?: Prisma.KnowledgeDocumentCreateManyStorageFileInputEnvelope
+  set?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+  disconnect?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+  delete?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+  connect?: Prisma.KnowledgeDocumentWhereUniqueInput | Prisma.KnowledgeDocumentWhereUniqueInput[]
+  update?: Prisma.KnowledgeDocumentUpdateWithWhereUniqueWithoutStorageFileInput | Prisma.KnowledgeDocumentUpdateWithWhereUniqueWithoutStorageFileInput[]
+  updateMany?: Prisma.KnowledgeDocumentUpdateManyWithWhereWithoutStorageFileInput | Prisma.KnowledgeDocumentUpdateManyWithWhereWithoutStorageFileInput[]
+  deleteMany?: Prisma.KnowledgeDocumentScalarWhereInput | Prisma.KnowledgeDocumentScalarWhereInput[]
+}
+
 export type KnowledgeDocumentCreateWithoutOrganizationInput = {
   id?: string
   title: string
@@ -505,7 +773,17 @@ export type KnowledgeDocumentCreateWithoutOrganizationInput = {
   status?: string
   chunkCount?: number
   sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
+  storageFile?: Prisma.StorageFileCreateNestedOneWithoutKnowledgeDocsInput
+  chunks?: Prisma.KnowledgeChunkCreateNestedManyWithoutDocumentInput
 }
 
 export type KnowledgeDocumentUncheckedCreateWithoutOrganizationInput = {
@@ -516,7 +794,17 @@ export type KnowledgeDocumentUncheckedCreateWithoutOrganizationInput = {
   status?: string
   chunkCount?: number
   sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  storageFileId?: string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
+  chunks?: Prisma.KnowledgeChunkUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type KnowledgeDocumentCreateOrConnectWithoutOrganizationInput = {
@@ -556,8 +844,185 @@ export type KnowledgeDocumentScalarWhereInput = {
   status?: Prisma.StringFilter<"KnowledgeDocument"> | string
   chunkCount?: Prisma.IntFilter<"KnowledgeDocument"> | number
   sizeBytes?: Prisma.IntFilter<"KnowledgeDocument"> | number
+  checksum?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  extractedText?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  ocrUsed?: Prisma.BoolFilter<"KnowledgeDocument"> | boolean
+  errorMessage?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
+  retryCount?: Prisma.IntFilter<"KnowledgeDocument"> | number
+  metadata?: Prisma.JsonNullableFilter<"KnowledgeDocument">
+  processedAt?: Prisma.DateTimeNullableFilter<"KnowledgeDocument"> | Date | string | null
+  storageFileId?: Prisma.StringNullableFilter<"KnowledgeDocument"> | string | null
   organizationId?: Prisma.StringFilter<"KnowledgeDocument"> | string
   createdAt?: Prisma.DateTimeFilter<"KnowledgeDocument"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"KnowledgeDocument"> | Date | string
+}
+
+export type KnowledgeDocumentCreateWithoutChunksInput = {
+  id?: string
+  title: string
+  sourceUrl?: string | null
+  mimeType: string
+  status?: string
+  chunkCount?: number
+  sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  storageFile?: Prisma.StorageFileCreateNestedOneWithoutKnowledgeDocsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutKnowledgeDocumentsInput
+}
+
+export type KnowledgeDocumentUncheckedCreateWithoutChunksInput = {
+  id?: string
+  title: string
+  sourceUrl?: string | null
+  mimeType: string
+  status?: string
+  chunkCount?: number
+  sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  storageFileId?: string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type KnowledgeDocumentCreateOrConnectWithoutChunksInput = {
+  where: Prisma.KnowledgeDocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutChunksInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutChunksInput>
+}
+
+export type KnowledgeDocumentUpsertWithoutChunksInput = {
+  update: Prisma.XOR<Prisma.KnowledgeDocumentUpdateWithoutChunksInput, Prisma.KnowledgeDocumentUncheckedUpdateWithoutChunksInput>
+  create: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutChunksInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutChunksInput>
+  where?: Prisma.KnowledgeDocumentWhereInput
+}
+
+export type KnowledgeDocumentUpdateToOneWithWhereWithoutChunksInput = {
+  where?: Prisma.KnowledgeDocumentWhereInput
+  data: Prisma.XOR<Prisma.KnowledgeDocumentUpdateWithoutChunksInput, Prisma.KnowledgeDocumentUncheckedUpdateWithoutChunksInput>
+}
+
+export type KnowledgeDocumentUpdateWithoutChunksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storageFile?: Prisma.StorageFileUpdateOneWithoutKnowledgeDocsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutKnowledgeDocumentsNestedInput
+}
+
+export type KnowledgeDocumentUncheckedUpdateWithoutChunksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type KnowledgeDocumentCreateWithoutStorageFileInput = {
+  id?: string
+  title: string
+  sourceUrl?: string | null
+  mimeType: string
+  status?: string
+  chunkCount?: number
+  sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutKnowledgeDocumentsInput
+  chunks?: Prisma.KnowledgeChunkCreateNestedManyWithoutDocumentInput
+}
+
+export type KnowledgeDocumentUncheckedCreateWithoutStorageFileInput = {
+  id?: string
+  title: string
+  sourceUrl?: string | null
+  mimeType: string
+  status?: string
+  chunkCount?: number
+  sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  chunks?: Prisma.KnowledgeChunkUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type KnowledgeDocumentCreateOrConnectWithoutStorageFileInput = {
+  where: Prisma.KnowledgeDocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutStorageFileInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput>
+}
+
+export type KnowledgeDocumentCreateManyStorageFileInputEnvelope = {
+  data: Prisma.KnowledgeDocumentCreateManyStorageFileInput | Prisma.KnowledgeDocumentCreateManyStorageFileInput[]
+  skipDuplicates?: boolean
+}
+
+export type KnowledgeDocumentUpsertWithWhereUniqueWithoutStorageFileInput = {
+  where: Prisma.KnowledgeDocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.KnowledgeDocumentUpdateWithoutStorageFileInput, Prisma.KnowledgeDocumentUncheckedUpdateWithoutStorageFileInput>
+  create: Prisma.XOR<Prisma.KnowledgeDocumentCreateWithoutStorageFileInput, Prisma.KnowledgeDocumentUncheckedCreateWithoutStorageFileInput>
+}
+
+export type KnowledgeDocumentUpdateWithWhereUniqueWithoutStorageFileInput = {
+  where: Prisma.KnowledgeDocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.KnowledgeDocumentUpdateWithoutStorageFileInput, Prisma.KnowledgeDocumentUncheckedUpdateWithoutStorageFileInput>
+}
+
+export type KnowledgeDocumentUpdateManyWithWhereWithoutStorageFileInput = {
+  where: Prisma.KnowledgeDocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.KnowledgeDocumentUpdateManyMutationInput, Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileInput>
 }
 
 export type KnowledgeDocumentCreateManyOrganizationInput = {
@@ -568,7 +1033,16 @@ export type KnowledgeDocumentCreateManyOrganizationInput = {
   status?: string
   chunkCount?: number
   sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  storageFileId?: string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type KnowledgeDocumentUpdateWithoutOrganizationInput = {
@@ -579,7 +1053,17 @@ export type KnowledgeDocumentUpdateWithoutOrganizationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storageFile?: Prisma.StorageFileUpdateOneWithoutKnowledgeDocsNestedInput
+  chunks?: Prisma.KnowledgeChunkUpdateManyWithoutDocumentNestedInput
 }
 
 export type KnowledgeDocumentUncheckedUpdateWithoutOrganizationInput = {
@@ -590,7 +1074,17 @@ export type KnowledgeDocumentUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  chunks?: Prisma.KnowledgeChunkUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type KnowledgeDocumentUncheckedUpdateManyWithoutOrganizationInput = {
@@ -601,9 +1095,129 @@ export type KnowledgeDocumentUncheckedUpdateManyWithoutOrganizationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type KnowledgeDocumentCreateManyStorageFileInput = {
+  id?: string
+  title: string
+  sourceUrl?: string | null
+  mimeType: string
+  status?: string
+  chunkCount?: number
+  sizeBytes?: number
+  checksum?: string | null
+  extractedText?: string | null
+  ocrUsed?: boolean
+  errorMessage?: string | null
+  retryCount?: number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type KnowledgeDocumentUpdateWithoutStorageFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutKnowledgeDocumentsNestedInput
+  chunks?: Prisma.KnowledgeChunkUpdateManyWithoutDocumentNestedInput
+}
+
+export type KnowledgeDocumentUncheckedUpdateWithoutStorageFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  chunks?: Prisma.KnowledgeChunkUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  chunkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  checksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ocrUsed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  retryCount?: Prisma.IntFieldUpdateOperationsInput | number
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type KnowledgeDocumentCountOutputType
+ */
+
+export type KnowledgeDocumentCountOutputType = {
+  chunks: number
+}
+
+export type KnowledgeDocumentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  chunks?: boolean | KnowledgeDocumentCountOutputTypeCountChunksArgs
+}
+
+/**
+ * KnowledgeDocumentCountOutputType without action
+ */
+export type KnowledgeDocumentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KnowledgeDocumentCountOutputType
+   */
+  select?: Prisma.KnowledgeDocumentCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * KnowledgeDocumentCountOutputType without action
+ */
+export type KnowledgeDocumentCountOutputTypeCountChunksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KnowledgeChunkWhereInput
+}
 
 
 export type KnowledgeDocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -614,9 +1228,21 @@ export type KnowledgeDocumentSelect<ExtArgs extends runtime.Types.Extensions.Int
   status?: boolean
   chunkCount?: boolean
   sizeBytes?: boolean
+  checksum?: boolean
+  extractedText?: boolean
+  ocrUsed?: boolean
+  errorMessage?: boolean
+  retryCount?: boolean
+  metadata?: boolean
+  processedAt?: boolean
+  storageFileId?: boolean
   organizationId?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
+  storageFile?: boolean | Prisma.KnowledgeDocument$storageFileArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  chunks?: boolean | Prisma.KnowledgeDocument$chunksArgs<ExtArgs>
+  _count?: boolean | Prisma.KnowledgeDocumentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["knowledgeDocument"]>
 
 export type KnowledgeDocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -627,8 +1253,18 @@ export type KnowledgeDocumentSelectCreateManyAndReturn<ExtArgs extends runtime.T
   status?: boolean
   chunkCount?: boolean
   sizeBytes?: boolean
+  checksum?: boolean
+  extractedText?: boolean
+  ocrUsed?: boolean
+  errorMessage?: boolean
+  retryCount?: boolean
+  metadata?: boolean
+  processedAt?: boolean
+  storageFileId?: boolean
   organizationId?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
+  storageFile?: boolean | Prisma.KnowledgeDocument$storageFileArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["knowledgeDocument"]>
 
@@ -640,8 +1276,18 @@ export type KnowledgeDocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   status?: boolean
   chunkCount?: boolean
   sizeBytes?: boolean
+  checksum?: boolean
+  extractedText?: boolean
+  ocrUsed?: boolean
+  errorMessage?: boolean
+  retryCount?: boolean
+  metadata?: boolean
+  processedAt?: boolean
+  storageFileId?: boolean
   organizationId?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
+  storageFile?: boolean | Prisma.KnowledgeDocument$storageFileArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["knowledgeDocument"]>
 
@@ -653,25 +1299,41 @@ export type KnowledgeDocumentSelectScalar = {
   status?: boolean
   chunkCount?: boolean
   sizeBytes?: boolean
+  checksum?: boolean
+  extractedText?: boolean
+  ocrUsed?: boolean
+  errorMessage?: boolean
+  retryCount?: boolean
+  metadata?: boolean
+  processedAt?: boolean
+  storageFileId?: boolean
   organizationId?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type KnowledgeDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "sourceUrl" | "mimeType" | "status" | "chunkCount" | "sizeBytes" | "organizationId" | "createdAt", ExtArgs["result"]["knowledgeDocument"]>
+export type KnowledgeDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "sourceUrl" | "mimeType" | "status" | "chunkCount" | "sizeBytes" | "checksum" | "extractedText" | "ocrUsed" | "errorMessage" | "retryCount" | "metadata" | "processedAt" | "storageFileId" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["knowledgeDocument"]>
 export type KnowledgeDocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  storageFile?: boolean | Prisma.KnowledgeDocument$storageFileArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  chunks?: boolean | Prisma.KnowledgeDocument$chunksArgs<ExtArgs>
+  _count?: boolean | Prisma.KnowledgeDocumentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type KnowledgeDocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  storageFile?: boolean | Prisma.KnowledgeDocument$storageFileArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 export type KnowledgeDocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  storageFile?: boolean | Prisma.KnowledgeDocument$storageFileArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $KnowledgeDocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "KnowledgeDocument"
   objects: {
+    storageFile: Prisma.$StorageFilePayload<ExtArgs> | null
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    chunks: Prisma.$KnowledgeChunkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -681,8 +1343,17 @@ export type $KnowledgeDocumentPayload<ExtArgs extends runtime.Types.Extensions.I
     status: string
     chunkCount: number
     sizeBytes: number
+    checksum: string | null
+    extractedText: string | null
+    ocrUsed: boolean
+    errorMessage: string | null
+    retryCount: number
+    metadata: runtime.JsonValue | null
+    processedAt: Date | null
+    storageFileId: string | null
     organizationId: string
     createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["knowledgeDocument"]>
   composites: {}
 }
@@ -1077,7 +1748,9 @@ readonly fields: KnowledgeDocumentFieldRefs;
  */
 export interface Prisma__KnowledgeDocumentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  storageFile<T extends Prisma.KnowledgeDocument$storageFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KnowledgeDocument$storageFileArgs<ExtArgs>>): Prisma.Prisma__StorageFileClient<runtime.Types.Result.GetResult<Prisma.$StorageFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  chunks<T extends Prisma.KnowledgeDocument$chunksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KnowledgeDocument$chunksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KnowledgeChunkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1114,8 +1787,17 @@ export interface KnowledgeDocumentFieldRefs {
   readonly status: Prisma.FieldRef<"KnowledgeDocument", 'String'>
   readonly chunkCount: Prisma.FieldRef<"KnowledgeDocument", 'Int'>
   readonly sizeBytes: Prisma.FieldRef<"KnowledgeDocument", 'Int'>
+  readonly checksum: Prisma.FieldRef<"KnowledgeDocument", 'String'>
+  readonly extractedText: Prisma.FieldRef<"KnowledgeDocument", 'String'>
+  readonly ocrUsed: Prisma.FieldRef<"KnowledgeDocument", 'Boolean'>
+  readonly errorMessage: Prisma.FieldRef<"KnowledgeDocument", 'String'>
+  readonly retryCount: Prisma.FieldRef<"KnowledgeDocument", 'Int'>
+  readonly metadata: Prisma.FieldRef<"KnowledgeDocument", 'Json'>
+  readonly processedAt: Prisma.FieldRef<"KnowledgeDocument", 'DateTime'>
+  readonly storageFileId: Prisma.FieldRef<"KnowledgeDocument", 'String'>
   readonly organizationId: Prisma.FieldRef<"KnowledgeDocument", 'String'>
   readonly createdAt: Prisma.FieldRef<"KnowledgeDocument", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"KnowledgeDocument", 'DateTime'>
 }
     
 
@@ -1514,6 +2196,49 @@ export type KnowledgeDocumentDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many KnowledgeDocuments to delete.
    */
   limit?: number
+}
+
+/**
+ * KnowledgeDocument.storageFile
+ */
+export type KnowledgeDocument$storageFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StorageFile
+   */
+  select?: Prisma.StorageFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StorageFile
+   */
+  omit?: Prisma.StorageFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StorageFileInclude<ExtArgs> | null
+  where?: Prisma.StorageFileWhereInput
+}
+
+/**
+ * KnowledgeDocument.chunks
+ */
+export type KnowledgeDocument$chunksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KnowledgeChunk
+   */
+  select?: Prisma.KnowledgeChunkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KnowledgeChunk
+   */
+  omit?: Prisma.KnowledgeChunkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KnowledgeChunkInclude<ExtArgs> | null
+  where?: Prisma.KnowledgeChunkWhereInput
+  orderBy?: Prisma.KnowledgeChunkOrderByWithRelationInput | Prisma.KnowledgeChunkOrderByWithRelationInput[]
+  cursor?: Prisma.KnowledgeChunkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KnowledgeChunkScalarFieldEnum | Prisma.KnowledgeChunkScalarFieldEnum[]
 }
 
 /**

@@ -607,7 +607,13 @@ def _collect_rag_and_memory_context(
 
     if rag_required:
         try:
-            hits = search_documents(request.problem, limit=5)
+            hits = search_documents(
+                request.problem,
+                limit=5,
+                organization_id=plan.org_id or "default",
+                mode="hybrid",
+                min_score=0.14,
+            )
             for hit in hits:
                 docs.append(f"[{hit.source}] {hit.text}")
                 evidence.append(

@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unlink } from "node:fs/promises";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
+import { deleteVectorsFromQdrant, resolveStorageDiskPath } from "@/lib/document-pipeline";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
 
     const { searchParams } = req.nextUrl;
     const folderId  = searchParams.get("folderId") ?? undefined;
@@ -67,16 +70,43 @@ export async function GET(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req, { roles: ["ADMIN", "MEMBER", "SYSTEM"] });
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
 
-    const { ids, permanent } = await req.json() as { ids: string[]; permanent?: boolean };
+    const { ids, permanent } = (await req.json()) as { ids: string[]; permanent?: boolean };
     if (!ids?.length) return NextResponse.json({ success: false, error: "No file IDs provided" }, { status: 400 });
 
     if (permanent) {
-      await prisma.storageFile.deleteMany({
-        where: { id: { in: ids }, organizationId: user.orgId, isTrashed: true },
+      const filesToDelete = await prisma.storageFile.findMany({
+        where: { id: { in: ids }, organizationId: user.orgId },
+        include: {
+          knowledgeDocs: {
+            include: { chunks: { select: { vectorId: true } } },
+          },
+        },
       });
+
+      for (const f of filesToDelete) {
+        for (const kdoc of f.knowledgeDocs) {
+          const vectorIds = kdoc.chunks.map((c) => c.vectorId);
+          await deleteVectorsFromQdrant(user.orgId, kdoc.id, vectorIds);
+          await prisma.knowledgeChunk.deleteMany({ where: { documentId: kdoc.id } });
+          await prisma.knowledgeDocument.delete({ where: { id: kdoc.id } }).catch(() => undefined);
+        }
+      }
+
+      await prisma.storageFile.deleteMany({
+        where: { id: { in: ids }, organizationId: user.orgId },
+      });
+
+      for (const f of filesToDelete) {
+        const stillReferenced = await prisma.storageFile.count({ where: { storageUrl: f.storageUrl } });
+        if (stillReferenced === 0) {
+          const diskPath = await resolveStorageDiskPath(user.orgId, f.storageUrl);
+          await unlink(diskPath).catch(() => undefined);
+        }
+      }
     } else {
       await prisma.storageFile.updateMany({
         where: { id: { in: ids }, organizationId: user.orgId },
@@ -93,8 +123,9 @@ export async function DELETE(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req, { roles: ["ADMIN", "MEMBER", "SYSTEM"] });
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
 
     const { id, action, ...data } = await req.json() as {
       id: string;
