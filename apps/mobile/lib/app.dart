@@ -12,6 +12,7 @@ import 'screens/guide/how_to_use_screen.dart';
 import 'screens/knowledge/knowledge_screen.dart';
 import 'screens/knowledge/knowledge_graph_screen.dart';
 import 'screens/memory/memory_screen.dart';
+import 'screens/search/search_research_screen.dart';
 import 'screens/notifications/notification_list.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/profile/profile_screen.dart';
@@ -55,6 +56,7 @@ class NexusApp extends StatelessWidget {
             AppRoutes.knowledge: (_) => const KnowledgeScreen(),
             AppRoutes.memory: (_) => const MemoryScreen(),
             AppRoutes.knowledgeGraph: (_) => const KnowledgeGraphScreen(),
+            AppRoutes.search: (_) => const SearchResearchScreen(),
             AppRoutes.howToUse: (_) => const HowToUseScreen(),
             AppRoutes.tokens: (_) => const TokenScreen(),
           },

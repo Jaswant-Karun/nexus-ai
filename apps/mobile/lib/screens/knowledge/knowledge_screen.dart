@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../services/storage_service.dart';
 import '../../theme/app_theme.dart';
 import '../memory/memory_screen.dart';
+import '../search/search_research_screen.dart';
 import 'knowledge_graph_screen.dart';
 
 class KnowledgeScreen extends StatefulWidget {
@@ -351,6 +352,11 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> with SingleTickerProv
             tooltip: 'AI Memory',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MemoryScreen())),
             icon: const Icon(Icons.memory_rounded),
+          ),
+          IconButton(
+            tooltip: 'Search & Research',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchResearchScreen())),
+            icon: const Icon(Icons.travel_explore_rounded),
           ),
           IconButton(
             tooltip: 'Knowledge Graph',

@@ -8,6 +8,7 @@ import '../guide/how_to_use_screen.dart';
 import '../knowledge/knowledge_screen.dart';
 import '../knowledge/knowledge_graph_screen.dart';
 import '../memory/memory_screen.dart';
+import '../search/search_research_screen.dart';
 import '../notifications/notification_list.dart';
 import '../profile/profile_screen.dart';
 import '../projects/project_list_screen.dart';
@@ -559,12 +560,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 10),
         Row(
           children: [
+            _actionBtn(context, Icons.travel_explore_rounded, 'Web Search & Research', const Color(0xff38bdf8), () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SearchResearchScreen()),
+              );
+            }),
+            const SizedBox(width: 10),
             _actionBtn(context, Icons.insights_rounded, 'Live Analytics', const Color(0xfff59e0b), () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const AnalyticsDashboardScreen()),
               );
             }),
-            const SizedBox(width: 10),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
             _actionBtn(context, Icons.settings_rounded, 'Platform Config', const Color(0xff64748b), () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SettingsScreen()),

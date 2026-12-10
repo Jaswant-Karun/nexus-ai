@@ -251,6 +251,10 @@ class ApiConfig {
   static String kgEntityNeighborsUrl(String id, {int depth = 1}) =>
       '$webApiBaseUrl/api/knowledge-graph/entities/$id/neighbors?depth=$depth';
   static String get kgRelationshipsUrl => '$webApiBaseUrl/api/knowledge-graph/relationships';
+  static String get searchUrl => '$webApiBaseUrl/api/search';
+  static String get researchUrl => '$webApiBaseUrl/api/research';
+  static String get searchHistoryUrl => '$webApiBaseUrl/api/search/history';
+  static String get searchSavedUrl => '$webApiBaseUrl/api/search/saved';
   static String get nexusAgentStreamUrl => '$webApiBaseUrl/api/nexus-agent';
   static String get feedbackUrl => '$webApiBaseUrl/api/nexus-agent/feedback';
   static String get exportTrainingDataUrl => '$webApiBaseUrl/api/nexus-agent/export-training-data';
