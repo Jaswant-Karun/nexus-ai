@@ -3,130 +3,142 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Sliders, Search, ArrowRight, Layers, Bot, Database, Calendar } from 'lucide-react';
-
-const searchSubnav = [
-  { label: 'Search Home', href: '/search' },
-  { label: 'Semantic Search', href: '/search/semantic' },
-  { label: 'Advanced Filters', href: '/search/advanced' },
-  { label: 'Saved Queries', href: '/search/saved' },
-  { label: 'Search History', href: '/search/history' },
-];
+import { searchSubnav } from '@/services/search.service';
+import type { DateRangeFilter, ResearchDepth, SearchMode } from '@/lib/search-engine';
+import { ArrowRight, Globe, Sliders } from 'lucide-react';
 
 export default function SearchAdvancedPage() {
   const router = useRouter();
   const [keyword, setKeyword] = useState('');
-  const [category, setCategory] = useState('all');
-  const [model, setModel] = useState('all');
-  const [author, setAuthor] = useState('all');
-  const [dateRange, setDateRange] = useState('30d');
+  const [mode, setMode] = useState<SearchMode>('all');
+  const [dateRange, setDateRange] = useState<DateRangeFilter>('30d');
+  const [domains, setDomains] = useState('');
+  const [depth, setDepth] = useState<ResearchDepth>('standard');
+  const [withResearch, setWithResearch] = useState(true);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(`/search/results?q=${encodeURIComponent(keyword)}&cat=${category}&model=${model}`);
+    if (keyword.trim().length < 2) return;
+    const qs = new URLSearchParams({
+      q: keyword.trim(),
+      mode,
+      dateRange,
+      depth,
+    });
+    if (domains.trim()) qs.set('domains', domains.trim());
+    if (withResearch) qs.set('research', '1');
+    router.push(`/search/results?${qs.toString()}`);
   };
 
   return (
     <ModuleLayout
-      title="Parametric & Faceted Search"
-      subtitle="Refine multi-entity search across metadata attributes, authors, model families, and time ranges"
+      title="Advanced Search & Research Filters"
+      subtitle="Refine external web + workspace queries with domain allowlists, publication timeframes, and synthesis depth"
       subnav={searchSubnav}
     >
       <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
+        <div className="p-4 sm:p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-indigo-400" /> Advanced Filter Criteria
+            <Sliders className="w-4 h-4 text-indigo-400" /> Search Parameters
           </h3>
 
           <div>
-            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-2">
-              Keyword or Query Phrase
+            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
+              Query or Topic
             </label>
             <input
               type="text"
+              required
+              minLength={2}
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="e.g. Food Delivery Dispatch Schema"
-              className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:border-indigo-500 outline-none"
+              placeholder="e.g. Low-cost smart irrigation soil moisture LoRa telemetry"
+              className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-2">
-                Entity Category
+              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
+                Retrieval Source Scope
               </label>
               <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:border-indigo-500 outline-none"
+                value={mode}
+                onChange={(e) => setMode(e.target.value as SearchMode)}
+                className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white"
               >
-                <option value="all">All Entities</option>
-                <option value="workflows">Workflow DAGs</option>
-                <option value="documents">Storage Documents & Markdown</option>
-                <option value="agents">Agent Personas & Memories</option>
-                <option value="reports">Audit Reports & Whitepapers</option>
+                <option value="all">All (External + Workspace)</option>
+                <option value="workspace">Workspace Only (RAG + Memory + KG)</option>
+                <option value="external">External Web Providers</option>
+                <option value="semantic">Semantic Vector Search</option>
               </select>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-2">
-                Model Family
+              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
+                Time Range
               </label>
               <select
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:border-indigo-500 outline-none"
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value as DateRangeFilter)}
+                className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white"
               >
-                <option value="all">Any Model Provider</option>
-                <option value="gpt-4o">OpenAI GPT-4o</option>
-                <option value="claude-3-5">Anthropic Claude 3.5 Sonnet</option>
-                <option value="gemini">Google Gemini 1.5 Pro</option>
-                <option value="deepseek">DeepSeek V3</option>
+                <option value="all">Any Time</option>
+                <option value="24h">Last 24 Hours</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="1y">Last Year</option>
               </select>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-2">
-                Created By / Contributor
+              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
+                Allowed Domains (comma-separated)
               </label>
-              <select
-                value={author}
-                onChange={(e) => setAuthor(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:border-indigo-500 outline-none"
-              >
-                <option value="all">Anyone</option>
-                <option value="jaswant">Jaswant Karun</option>
-                <option value="agents">Autonomous Agents</option>
-                <option value="system">System Background Jobs</option>
-              </select>
+              <input
+                type="text"
+                value={domains}
+                onChange={(e) => setDomains(e.target.value)}
+                placeholder="arxiv.org, ieee.org, fao.org"
+                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white"
+              />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-2">
-                Timestamp Window
+              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
+                Research Depth
               </label>
               <select
-                value={dateRange}
-                onChange={(e) => setDateRange(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:border-indigo-500 outline-none"
+                value={depth}
+                onChange={(e) => setDepth(e.target.value as ResearchDepth)}
+                className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white"
               >
-                <option value="24h">Last 24 Hours</option>
-                <option value="7d">Last 7 Days</option>
-                <option value="30d">Last 30 Days</option>
-                <option value="all">All Time</option>
+                <option value="brief">Brief Synthesis</option>
+                <option value="standard">Standard Research Brief</option>
+                <option value="deep">Deep Technical Synthesis</option>
               </select>
             </div>
           </div>
+
+          <label className="flex items-center gap-2 text-xs text-slate-300 pt-1">
+            <input
+              type="checkbox"
+              checked={withResearch}
+              onChange={(e) => setWithResearch(e.target.checked)}
+              className="accent-indigo-600"
+            />
+            Generate grounded Research Brief separating Retrieved Facts, Assumptions, and Model Analysis
+          </label>
         </div>
 
         <button
           type="submit"
-          className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2"
+          className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-2"
         >
-          <Search className="w-4 h-4" /> Run Parametric Search
+          <Globe className="w-4 h-4" />
+          Execute Filtered Search <ArrowRight className="w-4 h-4" />
         </button>
       </form>
     </ModuleLayout>
