@@ -305,6 +305,8 @@ export type UserWhereInput = {
   memoryPolicy?: Prisma.XOR<Prisma.MemoryPolicyNullableScalarRelationFilter, Prisma.MemoryPolicyWhereInput> | null
   ownedProjects?: Prisma.ProjectListRelationFilter
   projectMemberships?: Prisma.ProjectMemberListRelationFilter
+  searchLogs?: Prisma.SearchLogListRelationFilter
+  savedSearches?: Prisma.SavedSearchListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -339,6 +341,8 @@ export type UserOrderByWithRelationInput = {
   memoryPolicy?: Prisma.MemoryPolicyOrderByWithRelationInput
   ownedProjects?: Prisma.ProjectOrderByRelationAggregateInput
   projectMemberships?: Prisma.ProjectMemberOrderByRelationAggregateInput
+  searchLogs?: Prisma.SearchLogOrderByRelationAggregateInput
+  savedSearches?: Prisma.SavedSearchOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -376,6 +380,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   memoryPolicy?: Prisma.XOR<Prisma.MemoryPolicyNullableScalarRelationFilter, Prisma.MemoryPolicyWhereInput> | null
   ownedProjects?: Prisma.ProjectListRelationFilter
   projectMemberships?: Prisma.ProjectMemberListRelationFilter
+  searchLogs?: Prisma.SearchLogListRelationFilter
+  savedSearches?: Prisma.SavedSearchListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -451,6 +457,8 @@ export type UserCreateInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -484,6 +492,8 @@ export type UserUncheckedCreateInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -517,6 +527,8 @@ export type UserUpdateInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -550,6 +562,8 @@ export type UserUncheckedUpdateInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -977,6 +991,34 @@ export type UserUpdateOneWithoutSecurityLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSecurityLogsInput, Prisma.UserUpdateWithoutSecurityLogsInput>, Prisma.UserUncheckedUpdateWithoutSecurityLogsInput>
 }
 
+export type UserCreateNestedOneWithoutSearchLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSearchLogsInput, Prisma.UserUncheckedCreateWithoutSearchLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSearchLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSearchLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSearchLogsInput, Prisma.UserUncheckedCreateWithoutSearchLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSearchLogsInput
+  upsert?: Prisma.UserUpsertWithoutSearchLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSearchLogsInput, Prisma.UserUpdateWithoutSearchLogsInput>, Prisma.UserUncheckedUpdateWithoutSearchLogsInput>
+}
+
+export type UserCreateNestedOneWithoutSavedSearchesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSavedSearchesInput, Prisma.UserUncheckedCreateWithoutSavedSearchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSavedSearchesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSavedSearchesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSavedSearchesInput, Prisma.UserUncheckedCreateWithoutSavedSearchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSavedSearchesInput
+  upsert?: Prisma.UserUpsertWithoutSavedSearchesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSavedSearchesInput, Prisma.UserUpdateWithoutSavedSearchesInput>, Prisma.UserUncheckedUpdateWithoutSavedSearchesInput>
+}
+
 export type UserCreateWithoutOrganizationInput = {
   id?: string
   email: string
@@ -1007,6 +1049,8 @@ export type UserCreateWithoutOrganizationInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -1039,6 +1083,8 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -1117,6 +1163,8 @@ export type UserCreateWithoutAgentsInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAgentsInput = {
@@ -1149,6 +1197,8 @@ export type UserUncheckedCreateWithoutAgentsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAgentsInput = {
@@ -1197,6 +1247,8 @@ export type UserUpdateWithoutAgentsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgentsInput = {
@@ -1229,6 +1281,8 @@ export type UserUncheckedUpdateWithoutAgentsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationsInput = {
@@ -1261,6 +1315,8 @@ export type UserCreateWithoutConversationsInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInput = {
@@ -1293,6 +1349,8 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInput = {
@@ -1341,6 +1399,8 @@ export type UserUpdateWithoutConversationsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -1373,6 +1433,8 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOwnedProjectsInput = {
@@ -1405,6 +1467,8 @@ export type UserCreateWithoutOwnedProjectsInput = {
   memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedProjectsInput = {
@@ -1437,6 +1501,8 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedProjectsInput = {
@@ -1485,6 +1551,8 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
@@ -1517,6 +1585,8 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProjectMembershipsInput = {
@@ -1549,6 +1619,8 @@ export type UserCreateWithoutProjectMembershipsInput = {
   memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectMembershipsInput = {
@@ -1581,6 +1653,8 @@ export type UserUncheckedCreateWithoutProjectMembershipsInput = {
   memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectMembershipsInput = {
@@ -1629,6 +1703,8 @@ export type UserUpdateWithoutProjectMembershipsInput = {
   memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
@@ -1661,6 +1737,8 @@ export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
   memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMemoriesInput = {
@@ -1693,6 +1771,8 @@ export type UserCreateWithoutMemoriesInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoriesInput = {
@@ -1725,6 +1805,8 @@ export type UserUncheckedCreateWithoutMemoriesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoriesInput = {
@@ -1773,6 +1855,8 @@ export type UserUpdateWithoutMemoriesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoriesInput = {
@@ -1805,6 +1889,8 @@ export type UserUncheckedUpdateWithoutMemoriesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMemoryPolicyInput = {
@@ -1837,6 +1923,8 @@ export type UserCreateWithoutMemoryPolicyInput = {
   memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoryPolicyInput = {
@@ -1869,6 +1957,8 @@ export type UserUncheckedCreateWithoutMemoryPolicyInput = {
   memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoryPolicyInput = {
@@ -1917,6 +2007,8 @@ export type UserUpdateWithoutMemoryPolicyInput = {
   memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoryPolicyInput = {
@@ -1949,6 +2041,8 @@ export type UserUncheckedUpdateWithoutMemoryPolicyInput = {
   memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowsInput = {
@@ -1981,6 +2075,8 @@ export type UserCreateWithoutWorkflowsInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowsInput = {
@@ -2013,6 +2109,8 @@ export type UserUncheckedCreateWithoutWorkflowsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowsInput = {
@@ -2061,6 +2159,8 @@ export type UserUpdateWithoutWorkflowsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowsInput = {
@@ -2093,6 +2193,8 @@ export type UserUncheckedUpdateWithoutWorkflowsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedFilesInput = {
@@ -2125,6 +2227,8 @@ export type UserCreateWithoutUploadedFilesInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedFilesInput = {
@@ -2157,6 +2261,8 @@ export type UserUncheckedCreateWithoutUploadedFilesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedFilesInput = {
@@ -2205,6 +2311,8 @@ export type UserUpdateWithoutUploadedFilesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedFilesInput = {
@@ -2237,6 +2345,8 @@ export type UserUncheckedUpdateWithoutUploadedFilesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFileVersionsInput = {
@@ -2269,6 +2379,8 @@ export type UserCreateWithoutFileVersionsInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFileVersionsInput = {
@@ -2301,6 +2413,8 @@ export type UserUncheckedCreateWithoutFileVersionsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFileVersionsInput = {
@@ -2349,6 +2463,8 @@ export type UserUpdateWithoutFileVersionsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFileVersionsInput = {
@@ -2381,6 +2497,8 @@ export type UserUncheckedUpdateWithoutFileVersionsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFileSharesInput = {
@@ -2413,6 +2531,8 @@ export type UserCreateWithoutFileSharesInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFileSharesInput = {
@@ -2445,6 +2565,8 @@ export type UserUncheckedCreateWithoutFileSharesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFileSharesInput = {
@@ -2493,6 +2615,8 @@ export type UserUpdateWithoutFileSharesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFileSharesInput = {
@@ -2525,6 +2649,8 @@ export type UserUncheckedUpdateWithoutFileSharesInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccessLogsInput = {
@@ -2557,6 +2683,8 @@ export type UserCreateWithoutAccessLogsInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccessLogsInput = {
@@ -2589,6 +2717,8 @@ export type UserUncheckedCreateWithoutAccessLogsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccessLogsInput = {
@@ -2637,6 +2767,8 @@ export type UserUpdateWithoutAccessLogsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccessLogsInput = {
@@ -2669,6 +2801,8 @@ export type UserUncheckedUpdateWithoutAccessLogsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -2701,6 +2835,8 @@ export type UserCreateWithoutSessionsInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -2733,6 +2869,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -2781,6 +2919,8 @@ export type UserUpdateWithoutSessionsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -2813,6 +2953,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerificationTokensInput = {
@@ -2845,6 +2987,8 @@ export type UserCreateWithoutVerificationTokensInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerificationTokensInput = {
@@ -2877,6 +3021,8 @@ export type UserUncheckedCreateWithoutVerificationTokensInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerificationTokensInput = {
@@ -2925,6 +3071,8 @@ export type UserUpdateWithoutVerificationTokensInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerificationTokensInput = {
@@ -2957,6 +3105,8 @@ export type UserUncheckedUpdateWithoutVerificationTokensInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentInvitationsInput = {
@@ -2989,6 +3139,8 @@ export type UserCreateWithoutSentInvitationsInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -3021,6 +3173,8 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -3069,6 +3223,8 @@ export type UserUpdateWithoutSentInvitationsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -3101,6 +3257,8 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApiTokensInput = {
@@ -3133,6 +3291,8 @@ export type UserCreateWithoutApiTokensInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApiTokensInput = {
@@ -3165,6 +3325,8 @@ export type UserUncheckedCreateWithoutApiTokensInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApiTokensInput = {
@@ -3213,6 +3375,8 @@ export type UserUpdateWithoutApiTokensInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApiTokensInput = {
@@ -3245,6 +3409,8 @@ export type UserUncheckedUpdateWithoutApiTokensInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSecurityLogsInput = {
@@ -3277,6 +3443,8 @@ export type UserCreateWithoutSecurityLogsInput = {
   memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSecurityLogsInput = {
@@ -3309,6 +3477,8 @@ export type UserUncheckedCreateWithoutSecurityLogsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSecurityLogsInput = {
@@ -3357,6 +3527,8 @@ export type UserUpdateWithoutSecurityLogsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityLogsInput = {
@@ -3389,6 +3561,312 @@ export type UserUncheckedUpdateWithoutSecurityLogsInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSearchLogsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSearchLogsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSearchLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSearchLogsInput, Prisma.UserUncheckedCreateWithoutSearchLogsInput>
+}
+
+export type UserUpsertWithoutSearchLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSearchLogsInput, Prisma.UserUncheckedUpdateWithoutSearchLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSearchLogsInput, Prisma.UserUncheckedCreateWithoutSearchLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSearchLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSearchLogsInput, Prisma.UserUncheckedUpdateWithoutSearchLogsInput>
+}
+
+export type UserUpdateWithoutSearchLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSearchLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSavedSearchesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSavedSearchesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSavedSearchesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSavedSearchesInput, Prisma.UserUncheckedCreateWithoutSavedSearchesInput>
+}
+
+export type UserUpsertWithoutSavedSearchesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSavedSearchesInput, Prisma.UserUncheckedUpdateWithoutSavedSearchesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSavedSearchesInput, Prisma.UserUncheckedCreateWithoutSavedSearchesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSavedSearchesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSavedSearchesInput, Prisma.UserUncheckedUpdateWithoutSavedSearchesInput>
+}
+
+export type UserUpdateWithoutSavedSearchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSavedSearchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -3437,6 +3915,8 @@ export type UserUpdateWithoutOrganizationInput = {
   memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -3469,6 +3949,8 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -3508,6 +3990,8 @@ export type UserCountOutputType = {
   memories: number
   ownedProjects: number
   projectMemberships: number
+  searchLogs: number
+  savedSearches: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3526,6 +4010,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   memories?: boolean | UserCountOutputTypeCountMemoriesArgs
   ownedProjects?: boolean | UserCountOutputTypeCountOwnedProjectsArgs
   projectMemberships?: boolean | UserCountOutputTypeCountProjectMembershipsArgs
+  searchLogs?: boolean | UserCountOutputTypeCountSearchLogsArgs
+  savedSearches?: boolean | UserCountOutputTypeCountSavedSearchesArgs
 }
 
 /**
@@ -3643,6 +4129,20 @@ export type UserCountOutputTypeCountProjectMembershipsArgs<ExtArgs extends runti
   where?: Prisma.ProjectMemberWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSearchLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SearchLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSavedSearchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SavedSearchWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3676,6 +4176,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   memoryPolicy?: boolean | Prisma.User$memoryPolicyArgs<ExtArgs>
   ownedProjects?: boolean | Prisma.User$ownedProjectsArgs<ExtArgs>
   projectMemberships?: boolean | Prisma.User$projectMembershipsArgs<ExtArgs>
+  searchLogs?: boolean | Prisma.User$searchLogsArgs<ExtArgs>
+  savedSearches?: boolean | Prisma.User$savedSearchesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3751,6 +4253,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   memoryPolicy?: boolean | Prisma.User$memoryPolicyArgs<ExtArgs>
   ownedProjects?: boolean | Prisma.User$ownedProjectsArgs<ExtArgs>
   projectMemberships?: boolean | Prisma.User$projectMembershipsArgs<ExtArgs>
+  searchLogs?: boolean | Prisma.User$searchLogsArgs<ExtArgs>
+  savedSearches?: boolean | Prisma.User$savedSearchesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3780,6 +4284,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     memoryPolicy: Prisma.$MemoryPolicyPayload<ExtArgs> | null
     ownedProjects: Prisma.$ProjectPayload<ExtArgs>[]
     projectMemberships: Prisma.$ProjectMemberPayload<ExtArgs>[]
+    searchLogs: Prisma.$SearchLogPayload<ExtArgs>[]
+    savedSearches: Prisma.$SavedSearchPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4207,6 +4713,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   memoryPolicy<T extends Prisma.User$memoryPolicyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$memoryPolicyArgs<ExtArgs>>): Prisma.Prisma__MemoryPolicyClient<runtime.Types.Result.GetResult<Prisma.$MemoryPolicyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ownedProjects<T extends Prisma.User$ownedProjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedProjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projectMemberships<T extends Prisma.User$projectMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$projectMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  searchLogs<T extends Prisma.User$searchLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$searchLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SearchLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  savedSearches<T extends Prisma.User$savedSearchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$savedSearchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedSearchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5027,6 +5535,54 @@ export type User$projectMembershipsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.ProjectMemberScalarFieldEnum | Prisma.ProjectMemberScalarFieldEnum[]
+}
+
+/**
+ * User.searchLogs
+ */
+export type User$searchLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SearchLog
+   */
+  select?: Prisma.SearchLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SearchLog
+   */
+  omit?: Prisma.SearchLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SearchLogInclude<ExtArgs> | null
+  where?: Prisma.SearchLogWhereInput
+  orderBy?: Prisma.SearchLogOrderByWithRelationInput | Prisma.SearchLogOrderByWithRelationInput[]
+  cursor?: Prisma.SearchLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SearchLogScalarFieldEnum | Prisma.SearchLogScalarFieldEnum[]
+}
+
+/**
+ * User.savedSearches
+ */
+export type User$savedSearchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SavedSearch
+   */
+  select?: Prisma.SavedSearchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SavedSearch
+   */
+  omit?: Prisma.SavedSearchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SavedSearchInclude<ExtArgs> | null
+  where?: Prisma.SavedSearchWhereInput
+  orderBy?: Prisma.SavedSearchOrderByWithRelationInput | Prisma.SavedSearchOrderByWithRelationInput[]
+  cursor?: Prisma.SavedSearchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SavedSearchScalarFieldEnum | Prisma.SavedSearchScalarFieldEnum[]
 }
 
 /**

@@ -76,7 +76,9 @@ export const ModelName = {
   VerificationToken: 'VerificationToken',
   OrganizationInvitation: 'OrganizationInvitation',
   ApiToken: 'ApiToken',
-  SecurityAuditLog: 'SecurityAuditLog'
+  SecurityAuditLog: 'SecurityAuditLog',
+  SearchLog: 'SearchLog',
+  SavedSearch: 'SavedSearch'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -551,6 +553,39 @@ export const SecurityAuditLogScalarFieldEnum = {
 } as const
 
 export type SecurityAuditLogScalarFieldEnum = (typeof SecurityAuditLogScalarFieldEnum)[keyof typeof SecurityAuditLogScalarFieldEnum]
+
+
+export const SearchLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  query: 'query',
+  mode: 'mode',
+  kind: 'kind',
+  providerUsed: 'providerUsed',
+  status: 'status',
+  resultCount: 'resultCount',
+  latencyMs: 'latencyMs',
+  filters: 'filters',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt'
+} as const
+
+export type SearchLogScalarFieldEnum = (typeof SearchLogScalarFieldEnum)[keyof typeof SearchLogScalarFieldEnum]
+
+
+export const SavedSearchScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  title: 'title',
+  query: 'query',
+  mode: 'mode',
+  filters: 'filters',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedSearchScalarFieldEnum = (typeof SavedSearchScalarFieldEnum)[keyof typeof SavedSearchScalarFieldEnum]
 
 
 export const SortOrder = {

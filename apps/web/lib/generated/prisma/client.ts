@@ -171,3 +171,13 @@ export type ApiToken = Prisma.ApiTokenModel
  * 
  */
 export type SecurityAuditLog = Prisma.SecurityAuditLogModel
+/**
+ * Model SearchLog
+ * 
+ */
+export type SearchLog = Prisma.SearchLogModel
+/**
+ * Model SavedSearch
+ * 
+ */
+export type SavedSearch = Prisma.SavedSearchModel
