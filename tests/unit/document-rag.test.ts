@@ -206,8 +206,14 @@ describe("NEXUS AI Document Intelligence, Background Jobs & Hybrid RAG", () => {
       return origFetch(input, init);
     });
 
-    const prevGeminiKey = process.env.GOOGLE_AI_API_KEY;
+    const envKeys = ["GOOGLE_AI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "XAI_API_KEY", "DEEPSEEK_API_KEY", "AI_PRIMARY_PROVIDER"];
+    const savedEnv = Object.fromEntries(envKeys.map((k) => [k, process.env[k]]));
     process.env.GOOGLE_AI_API_KEY = "AIzaSy-test-rag-key-for-mock";
+    process.env.OPENAI_API_KEY = "";
+    process.env.ANTHROPIC_API_KEY = "";
+    process.env.XAI_API_KEY = "";
+    process.env.DEEPSEEK_API_KEY = "";
+    process.env.AI_PRIMARY_PROVIDER = "gemini";
 
     try {
       // 1. Upload & synchronously execute background pipeline
@@ -266,7 +272,7 @@ describe("NEXUS AI Document Intelligence, Background Jobs & Hybrid RAG", () => {
           body: JSON.stringify({ query: "How does Qdrant scope embeddings?", mode: "hybrid" }),
         }),
       );
-      assert.equal(qaRes.status, 200);
+      assert.equal(qaRes.status, 200, `Unexpected QA status: ${await qaRes.clone().text()}`);
       const qaJson = (await qaRes.json()) as { data: { grounded: boolean; citations: Array<{ documentId: string }> } };
       assert.equal(qaJson.data.grounded, true);
       assert.equal(qaJson.data.citations[0]?.documentId, createdDocId);
@@ -319,8 +325,10 @@ describe("NEXUS AI Document Intelligence, Background Jobs & Hybrid RAG", () => {
       );
       assert.equal(afterGet.status, 404);
     } finally {
-      if (prevGeminiKey === undefined) delete process.env.GOOGLE_AI_API_KEY;
-      else process.env.GOOGLE_AI_API_KEY = prevGeminiKey;
+      for (const [k, v] of Object.entries(savedEnv)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
       fetchMock.mock.restore();
     }
   });
