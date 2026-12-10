@@ -12,6 +12,8 @@ class AppRoutes {
   static const String analytics = '/analytics';
   static const String workflows = '/workflows';
   static const String knowledge = '/knowledge';
+  static const String memory = '/memory';
+  static const String knowledgeGraph = '/knowledge-graph';
   static const String howToUse = '/how-to-use';
   static const String tokens = '/tokens';
   static const String register = '/register';

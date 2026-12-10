@@ -1,123 +1,179 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Database, Search, Trash2, Sparkles, RefreshCw, Layers } from 'lucide-react';
-
-const memorySubnav = [
-  { label: 'Memory Hub', href: '/memory' },
-  { label: 'Session Memory', href: '/memory/session' },
-  { label: 'Long-Term Storage', href: '/memory/long-term' },
-  { label: 'Context Windows', href: '/memory/context' },
-  { label: 'Memory Settings', href: '/memory/settings' },
-];
-
-const mockLongTerm = [
-  {
-    id: 'lt-1',
-    concept: 'Food Delivery System Core Architecture Blueprint',
-    embeddingDimensions: 1536,
-    indexedFrom: 'Nexus_AI_Architecture.md',
-    tokens: 1240,
-    created: 'Sep 4, 2026',
-    vectorSnippet: '[-0.0124, 0.0892, -0.0412, ...]'
-  },
-  {
-    id: 'lt-2',
-    concept: 'OpenAI Consensus Critic Consensus Protocol',
-    embeddingDimensions: 1536,
-    indexedFrom: 'System Multi-Agent Specification',
-    tokens: 890,
-    created: 'Sep 5, 2026',
-    vectorSnippet: '[0.0481, -0.0118, 0.0715, ...]'
-  },
-  {
-    id: 'lt-3',
-    concept: 'PostgreSQL pgvector IVFFlat vs HNSW Recall Benchmarks',
-    embeddingDimensions: 1536,
-    indexedFrom: 'Performance Benchmark Log',
-    tokens: 640,
-    created: 'Sep 6, 2026',
-    vectorSnippet: '[-0.0381, 0.0219, -0.0094, ...]'
-  }
-];
+import { memorySubnav } from '@/app/memory/page';
+import { memoryService, type MemoryRecord } from '@/services/memory.service';
+import { Check, Loader2, ShieldCheck, Trash2, Sparkles } from 'lucide-react';
 
 export default function LongTermMemoryPage() {
-  const [items, setItems] = useState(mockLongTerm);
-  const [search, setSearch] = useState('');
+  const [memories, setMemories] = useState<MemoryRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [fact, setFact] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const filtered = items.filter(i =>
-    i.concept.toLowerCase().includes(search.toLowerCase()) ||
-    i.indexedFrom.toLowerCase().includes(search.toLowerCase())
-  );
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await memoryService.list({ scope: 'long_term' });
+      if (res.success) {
+        setMemories(res.data ?? []);
+      } else {
+        setError(res.error || 'Failed to load long-term memories.');
+      }
+    } catch {
+      setError('Failed to reach memory API.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const handleAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fact.trim()) return;
+    setSaving(true);
+    try {
+      const res = await memoryService.create({
+        content: fact.trim(),
+        scope: 'long_term',
+        importance: 9,
+        approved: true,
+      });
+      if (res.success) {
+        setFact('');
+        await load();
+      } else {
+        setError(res.error || 'Could not add long-term memory.');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const pending = memories.filter((m) => !m.approved);
+  const approved = memories.filter((m) => m.approved);
 
   return (
     <ModuleLayout
-      title="Long-Term Vector Memory (pgvector)"
-      subtitle="Persistent semantic vector database enabling cross-session knowledge recall and RAG grounding"
+      title="Long-Term User-Approved Memory"
+      subtitle="Review suggested long-term facts extracted from conversations and manage approved persistent knowledge"
       subnav={memorySubnav}
-      actions={
-        <button
-          onClick={() => alert("Vacuuming and optimizing pgvector HNSW index.")}
-          className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5"
-        >
-          <RefreshCw className="w-3.5 h-3.5" /> Optimize Vector Index
-        </button>
-      }
     >
       <div className="space-y-6">
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <div className="relative w-full max-w-md">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search vector memories by concept or source..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-            />
+        {error && (
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+            {error}
           </div>
-          <span className="text-xs text-slate-400 font-mono">
-            {filtered.length} Vectors Indexed
-          </span>
-        </div>
+        )}
 
-        <div className="space-y-3">
-          {filtered.map(item => (
-            <div
-              key={item.id}
-              className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-            >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Database className="w-4 h-4 text-emerald-400" />
-                  <h4 className="text-sm font-bold text-white">{item.concept}</h4>
-                </div>
-                <div className="font-mono text-xs text-slate-500 bg-slate-950 px-2.5 py-1 rounded border border-slate-800 inline-block">
-                  {item.vectorSnippet}
-                </div>
-                <div className="flex items-center gap-3 text-xs text-slate-400 pt-1">
-                  <span>Source: <strong className="text-slate-200">{item.indexedFrom}</strong></span>
-                  <span>•</span>
-                  <span>{item.tokens} tokens</span>
-                  <span>•</span>
-                  <span>{item.embeddingDimensions} dimensions</span>
-                  <span>•</span>
-                  <span>{item.created}</span>
-                </div>
-              </div>
+        <form onSubmit={handleAdd} className="p-4 sm:p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            value={fact}
+            onChange={(e) => setFact(e.target.value)}
+            placeholder="Add an approved long-term preference or engineering constraint..."
+            className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
+          />
+          <button
+            type="submit"
+            disabled={saving || !fact.trim()}
+            className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white shrink-0"
+          >
+            {saving ? 'Saving...' : 'Store Fact'}
+          </button>
+        </form>
 
-              <button
-                onClick={() => setItems(items.filter(x => x.id !== item.id))}
-                className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors self-end sm:self-center"
-                title="Delete Vector"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+        {loading ? (
+          <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-400">
+            <Loader2 className="w-4 h-4 animate-spin" /> Loading long-term facts...
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Pending Approval Queue */}
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold text-amber-300 flex items-center gap-2">
+                <Sparkles className="w-4 h-4" /> Pending User Approval ({pending.length})
+              </h2>
+              {pending.length === 0 ? (
+                <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 text-xs text-slate-500">
+                  No unapproved memory candidates waiting in queue.
+                </div>
+              ) : (
+                pending.map((m) => (
+                  <div
+                    key={m.id}
+                    className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <p className="text-xs sm:text-sm text-slate-200">{m.content}</p>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={async () => {
+                          await memoryService.update({ id: m.id, approved: true });
+                          await load();
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white flex items-center gap-1"
+                      >
+                        <Check className="w-3.5 h-3.5" /> Approve
+                      </button>
+                      <button
+                        onClick={async () => {
+                          await memoryService.remove(m.id);
+                          await load();
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-xs text-slate-300 hover:text-rose-300 flex items-center gap-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Reject
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-          ))}
-        </div>
+
+            {/* Approved Facts */}
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold text-emerald-300 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" /> Approved Long-Term Memory ({approved.length})
+              </h2>
+              {approved.length === 0 ? (
+                <div className="p-6 text-center rounded-2xl bg-slate-900/40 border border-slate-800 text-xs text-slate-500">
+                  No approved long-term facts yet.
+                </div>
+              ) : (
+                approved.map((m) => (
+                  <div
+                    key={m.id}
+                    className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <p className="text-xs sm:text-sm text-slate-200">{m.content}</p>
+                      <div className="text-[11px] text-slate-500 flex flex-wrap gap-3">
+                        <span>Importance {m.importance}/10</span>
+                        <span>Added {new Date(m.createdAt).toLocaleDateString()}</span>
+                        {m.expiresAt && <span>Retention until {new Date(m.expiresAt).toLocaleDateString()}</span>}
+                      </div>
+                    </div>
+                    <button
+                      onClick={async () => {
+                        await memoryService.remove(m.id);
+                        await load();
+                      }}
+                      className="self-start sm:self-center p-2 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </ModuleLayout>
   );

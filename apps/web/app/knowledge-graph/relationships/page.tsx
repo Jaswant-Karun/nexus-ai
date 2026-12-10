@@ -1,81 +1,183 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Share2, Search, Plus, ArrowRight } from 'lucide-react';
+import { kgSubnav } from '@/app/knowledge-graph/page';
+import {
+  knowledgeGraphService,
+  type KnowledgeEntityRecord,
+  type KnowledgeRelationshipRecord,
+} from '@/services/knowledge-graph.service';
+import { Loader2, Plus, Search, Trash2 } from 'lucide-react';
 
-const kgSubnav = [
-  { label: 'Graph Hub', href: '/knowledge-graph' },
-  { label: 'Spatial Visualization', href: '/knowledge-graph/visualization' },
-  { label: 'Entity Nodes', href: '/knowledge-graph/nodes' },
-  { label: 'Relationships', href: '/knowledge-graph/relationships' },
-  { label: 'Graph Search', href: '/knowledge-graph/search' },
-];
+export default function KnowledgeRelationshipsPage() {
+  const [entities, setEntities] = useState<KnowledgeEntityRecord[]>([]);
+  const [rels, setRels] = useState<KnowledgeRelationshipRecord[]>([]);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-const mockTriples = [
-  { source: 'NEXUS Master Orchestrator', predicate: 'ORCHESTRATES', target: 'Food Delivery System DAG', confidence: '1.00' },
-  { source: 'Food Delivery System DAG', predicate: 'DEPENDS_ON', target: 'OpenAI Consensus Critic', confidence: '0.99' },
-  { source: 'OpenAI Consensus Critic', predicate: 'VERIFIES', target: 'Nexus_AI_Architecture.md', confidence: '0.98' },
-  { source: 'Food Delivery System DAG', predicate: 'PERSISTS_TO', target: 'PostgreSQL pgvector', confidence: '1.00' },
-  { source: 'Deep Research Agent', predicate: 'QUERIES', target: 'Google Search API', confidence: '0.95' },
-];
+  const [subjectId, setSubjectId] = useState('');
+  const [predicate, setPredicate] = useState('depends_on');
+  const [objectId, setObjectId] = useState('');
+  const [source, setSource] = useState('manual');
+  const [saving, setSaving] = useState(false);
 
-export default function KnowledgeGraphRelationshipsPage() {
-  const [search, setSearch] = useState('');
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [entRes, relRes] = await Promise.all([
+        knowledgeGraphService.listEntities(),
+        knowledgeGraphService.listRelationships({ q: query.trim() || undefined }),
+      ]);
+      const entList = entRes.data ?? [];
+      setEntities(entList);
+      setRels(relRes.data ?? []);
+      if (!subjectId && entList.length >= 1) setSubjectId(entList[0].id);
+      if (!objectId && entList.length >= 2) setObjectId(entList[1].id);
+    } finally {
+      setLoading(false);
+    }
+  }, [query, subjectId, objectId]);
 
-  const filtered = mockTriples.filter(t =>
-    t.source.toLowerCase().includes(search.toLowerCase()) ||
-    t.predicate.toLowerCase().includes(search.toLowerCase()) ||
-    t.target.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subjectId || !predicate.trim() || !objectId) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await knowledgeGraphService.createRelationship({
+        subjectId,
+        predicate: predicate.trim(),
+        objectId,
+        source: source.trim() || 'manual',
+      });
+      if (!res.success) {
+        setError(res.error || 'Failed to create relationship.');
+      } else {
+        await load();
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <ModuleLayout
-      title="Graph Semantic Relationship Triples"
-      subtitle="Subject-Predicate-Object bindings enforcing formal enterprise knowledge topology"
+      title="Semantic Relationships & Triples"
+      subtitle="Connect graph entities with directed predicates, provenance sources, and confidence scores"
       subnav={kgSubnav}
     >
       <div className="space-y-6">
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <div className="relative w-full max-w-md">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search relationship triples..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-            />
+        {error && (
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+            {error}
           </div>
-          <span className="text-xs text-slate-400 font-mono">{filtered.length} Triples</span>
-        </div>
+        )}
 
-        <div className="space-y-3">
-          {filtered.map((triple, idx) => (
-            <div
-              key={idx}
-              className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
-            >
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-white bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
-                  {triple.source}
-                </span>
-                <span className="font-mono text-indigo-400 font-bold px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20">
-                  [{triple.predicate}]
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
-                <span className="font-bold text-white bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
-                  {triple.target}
-                </span>
-              </div>
-
-              <span className="text-emerald-400 font-mono text-[11px] self-end sm:self-center">
-                Confidence: {triple.confidence}
-              </span>
+        <form onSubmit={handleCreate} className="p-4 sm:p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
+          <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <Plus className="w-4 h-4 text-cyan-400" /> Create Relationship Triple
+          </h2>
+          {entities.length < 2 ? (
+            <p className="text-xs text-amber-300">Create at least two entities first to connect them.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select
+                value={subjectId}
+                onChange={(e) => setSubjectId(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100"
+              >
+                {entities.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.label} ({e.category})
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={predicate}
+                onChange={(e) => setPredicate(e.target.value)}
+                placeholder="predicate (e.g. powers)"
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-indigo-300 font-mono"
+              />
+              <select
+                value={objectId}
+                onChange={(e) => setObjectId(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100"
+              >
+                {entities.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.label} ({e.category})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white"
+              >
+                {saving ? 'Linking...' : 'Link Entities'}
+              </button>
             </div>
-          ))}
+          )}
+        </form>
+
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search triples by subject, predicate, or object..."
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+          />
         </div>
+
+        {loading ? (
+          <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-400">
+            <Loader2 className="w-4 h-4 animate-spin" /> Loading relationships...
+          </div>
+        ) : rels.length === 0 ? (
+          <div className="p-8 text-center rounded-2xl bg-slate-900/40 border border-slate-800 text-xs text-slate-500">
+            No relationships found.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {rels.map((r) => (
+              <div
+                key={r.id}
+                className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                  <span className="font-semibold text-white">{r.subject.label}</span>
+                  <span className="px-2.5 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-mono text-[11px]">
+                    — {r.predicate} →
+                  </span>
+                  <span className="font-semibold text-cyan-300">{r.object.label}</span>
+                </div>
+                <div className="flex items-center gap-3 text-[11px] text-slate-400 shrink-0">
+                  <span>src: {r.source}</span>
+                  <span>{(r.confidence * 100).toFixed(0)}%</span>
+                  <button
+                    onClick={async () => {
+                      await knowledgeGraphService.deleteRelationship(r.id);
+                      await load();
+                    }}
+                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </ModuleLayout>
   );

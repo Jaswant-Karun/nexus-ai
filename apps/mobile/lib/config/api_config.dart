@@ -243,6 +243,14 @@ class ApiConfig {
   static String get storageFilesUrl => '$webApiBaseUrl/api/storage/files';
   static String get storageUploadUrl => '$webApiBaseUrl/api/storage/upload';
   static String get memoryUrl => '$webApiBaseUrl/api/memory';
+  static String get memorySearchUrl => '$webApiBaseUrl/api/memory/search';
+  static String get memoryPolicyUrl => '$webApiBaseUrl/api/memory/policy';
+  static String get projectsUrl => '$webApiBaseUrl/api/projects';
+  static String get kgStatsUrl => '$webApiBaseUrl/api/knowledge-graph/stats';
+  static String get kgEntitiesUrl => '$webApiBaseUrl/api/knowledge-graph/entities';
+  static String kgEntityNeighborsUrl(String id, {int depth = 1}) =>
+      '$webApiBaseUrl/api/knowledge-graph/entities/$id/neighbors?depth=$depth';
+  static String get kgRelationshipsUrl => '$webApiBaseUrl/api/knowledge-graph/relationships';
   static String get nexusAgentStreamUrl => '$webApiBaseUrl/api/nexus-agent';
   static String get feedbackUrl => '$webApiBaseUrl/api/nexus-agent/feedback';
   static String get exportTrainingDataUrl => '$webApiBaseUrl/api/nexus-agent/export-training-data';

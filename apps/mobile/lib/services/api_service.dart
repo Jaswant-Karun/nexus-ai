@@ -243,6 +243,21 @@ class ApiService {
     );
   }
 
+  Future<dynamic> put(
+    String url, {
+    Object? body,
+    Duration timeout = const Duration(seconds: 15),
+    bool retryOnUnauthorized = true,
+  }) async {
+    return _sendJsonMethod(
+      'PUT',
+      url,
+      body: body,
+      timeout: timeout,
+      retryOnUnauthorized: retryOnUnauthorized,
+    );
+  }
+
   Future<dynamic> delete(
     String url, {
     Object? body,

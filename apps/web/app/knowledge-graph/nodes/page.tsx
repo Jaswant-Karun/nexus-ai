@@ -1,108 +1,269 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Layers, Search, Plus, Trash2, ArrowUpRight } from 'lucide-react';
-import { searchKnowledgeGraph } from '@/services/knowledge-graph.service';
+import { kgSubnav } from '@/app/knowledge-graph/page';
+import {
+  knowledgeGraphService,
+  type KnowledgeEntityRecord,
+} from '@/services/knowledge-graph.service';
+import { Loader2, Plus, Search, Trash2, GitBranch } from 'lucide-react';
 
-const kgSubnav = [
-  { label: 'Graph Hub', href: '/knowledge-graph' },
-  { label: 'Spatial Visualization', href: '/knowledge-graph/visualization' },
-  { label: 'Entity Nodes', href: '/knowledge-graph/nodes' },
-  { label: 'Relationships', href: '/knowledge-graph/relationships' },
-  { label: 'Graph Search', href: '/knowledge-graph/search' },
-];
+export default function KnowledgeEntitiesPage() {
+  const [entities, setEntities] = useState<KnowledgeEntityRecord[]>([]);
+  const [query, setQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
-const mockNodes = [
-  { id: 'node-1', label: 'NEXUS Master Orchestrator', category: 'Agent', degree: 14, source: 'System Core' },
-  { id: 'node-2', label: 'Food Delivery System DAG', category: 'Workflow', degree: 8, source: 'User Project' },
-  { id: 'node-3', label: 'PostgreSQL pgvector', category: 'Database', degree: 22, source: 'Infrastructure' },
-  { id: 'node-4', label: 'OpenAI Consensus Critic (Agent 3)', category: 'Agent', degree: 11, source: 'System Core' },
-  { id: 'node-5', label: 'Nexus_AI_Architecture.md', category: 'Document', degree: 6, source: 'Workspace Storage' },
-];
+  const [label, setLabel] = useState('');
+  const [category, setCategory] = useState('technology');
+  const [source, setSource] = useState('manual');
+  const [attrKey, setAttrKey] = useState('');
+  const [attrVal, setAttrVal] = useState('');
+  const [confidence, setConfidence] = useState(0.9);
+  const [saving, setSaving] = useState(false);
 
-export default function KnowledgeGraphNodesPage() {
-  const [search, setSearch] = useState('');
-  const [liveNodes, setLiveNodes] = useState<typeof mockNodes>([]);
+  const [selectedNeighbors, setSelectedNeighbors] = useState<{
+    rootLabel: string;
+    neighbors: Array<{
+      direction: string;
+      predicate: string;
+      entity: KnowledgeEntityRecord;
+    }>;
+  } | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await knowledgeGraphService.listEntities({
+        q: query.trim() || undefined,
+        category: categoryFilter || undefined,
+      });
+      setEntities(res.data ?? []);
+    } finally {
+      setLoading(false);
+    }
+  }, [query, categoryFilter]);
 
   useEffect(() => {
-    if (search.trim().length < 2) {
-      setLiveNodes([]);
-      return;
-    }
-    let cancelled = false;
-    searchKnowledgeGraph(search.trim())
-      .then((results) => {
-        if (!cancelled) setLiveNodes(results.map(({ entity, degree }) => ({ id: entity.id, label: entity.label, category: entity.category, degree, source: entity.source })));
-      })
-      .catch(() => {
-        if (!cancelled) setLiveNodes([]);
-      });
-    return () => { cancelled = true; };
-  }, [search]);
+    void load();
+  }, [load]);
 
-  const sourceNodes = search.trim().length >= 2 && liveNodes.length > 0 ? liveNodes : mockNodes;
-  const filtered = sourceNodes.filter(n =>
-    n.label.toLowerCase().includes(search.toLowerCase()) ||
-    n.category.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!label.trim()) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const attributes = attrKey.trim() ? { [attrKey.trim()]: attrVal.trim() } : {};
+      const res = await knowledgeGraphService.createEntity({
+        label: label.trim(),
+        category: category.trim(),
+        source: source.trim() || 'manual',
+        confidence,
+        attributes,
+      });
+      if (res.success) {
+        setFeedback(res.deduplicated ? 'Merged into existing matching entity.' : 'Created new entity.');
+        setLabel('');
+        setAttrKey('');
+        setAttrVal('');
+        await load();
+      } else {
+        setFeedback(res.error || 'Failed to save entity.');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const inspectNeighbors = async (entity: KnowledgeEntityRecord) => {
+    const res = await knowledgeGraphService.getNeighbors(entity.id, 1);
+    if (res.success && res.data) {
+      setSelectedNeighbors({
+        rootLabel: entity.label,
+        neighbors: res.data.neighbors,
+      });
+    }
+  };
 
   return (
     <ModuleLayout
-      title="Knowledge Graph Entity Nodes"
-      subtitle="Canonical inventory of all ontologically registered concepts, agents, and data objects"
+      title="Knowledge Entities & Attributes"
+      subtitle="Create, deduplicate, annotate with provenance, and inspect entity connections"
       subnav={kgSubnav}
-      actions={
-        <button
-          onClick={() => alert("Register new entity node modal")}
-          className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-600/30 flex items-center gap-1.5"
-        >
-          <Plus className="w-3.5 h-3.5" /> Register Entity Node
-        </button>
-      }
     >
       <div className="space-y-6">
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <div className="relative w-full max-w-md">
+        {feedback && (
+          <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200">
+            {feedback}
+          </div>
+        )}
+
+        <form onSubmit={handleCreate} className="p-4 sm:p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
+          <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <Plus className="w-4 h-4 text-indigo-400" /> Add Entity with Provenance & Attributes
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <input
+              type="text"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder="Entity label (e.g. PostgreSQL 16)"
+              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+            />
+            <input
+              type="text"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="Category (e.g. database, system)"
+              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+            />
+            <input
+              type="text"
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              placeholder="Source provenance (e.g. architecture-doc.pdf)"
+              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+            />
+            <input
+              type="text"
+              value={attrKey}
+              onChange={(e) => setAttrKey(e.target.value)}
+              placeholder="Attribute key (optional)"
+              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+            />
+            <input
+              type="text"
+              value={attrVal}
+              onChange={(e) => setAttrVal(e.target.value)}
+              placeholder="Attribute value (optional)"
+              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+            />
+            <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">
+              <span>Confidence:</span>
+              <input
+                type="number"
+                min={0.1}
+                max={1}
+                step={0.05}
+                value={confidence}
+                onChange={(e) => setConfidence(Number(e.target.value))}
+                className="w-16 bg-transparent text-indigo-300 font-mono"
+              />
+            </label>
+          </div>
+          <button
+            type="submit"
+            disabled={saving || !label.trim()}
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white"
+          >
+            {saving ? 'Saving...' : 'Save Entity'}
+          </button>
+        </form>
+
+        {/* Filter */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search entity nodes..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter entities by label, category, or source..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
             />
           </div>
-          <span className="text-xs text-slate-400 font-mono">{filtered.length} Entities</span>
+          <input
+            type="text"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            placeholder="Category filter (optional)"
+            className="sm:w-52 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+          />
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/40 overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/80 text-slate-400 border-b border-slate-800 font-mono uppercase tracking-wider">
-              <tr>
-                <th className="px-6 py-3">Node Label</th>
-                <th className="px-6 py-3">Entity Type</th>
-                <th className="px-6 py-3">Degree (Connections)</th>
-                <th className="px-6 py-3">Origin Source</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300">
-              {filtered.map(n => (
-                <tr key={n.id} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="px-6 py-4 font-bold text-white">{n.label}</td>
-                  <td className="px-6 py-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                      {n.category}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 font-mono">{n.degree} links</td>
-                  <td className="px-6 py-4 text-slate-400">{n.source}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {selectedNeighbors && (
+          <div className="p-4 rounded-2xl bg-cyan-500/5 border border-cyan-500/30 space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold text-cyan-300">
+                1-Hop Neighbors of {selectedNeighbors.rootLabel} ({selectedNeighbors.neighbors.length})
+              </h3>
+              <button onClick={() => setSelectedNeighbors(null)} className="text-xs text-slate-400 underline">
+                Close
+              </button>
+            </div>
+            {selectedNeighbors.neighbors.length === 0 ? (
+              <p className="text-xs text-slate-500">No linked entities yet.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {selectedNeighbors.neighbors.map((n, idx) => (
+                  <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200">
+                    {n.direction === 'outgoing' ? '→' : '←'} <em>{n.predicate}</em> {n.entity.label}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-400">
+            <Loader2 className="w-4 h-4 animate-spin" /> Loading entities...
+          </div>
+        ) : entities.length === 0 ? (
+          <div className="p-8 text-center rounded-2xl bg-slate-900/40 border border-slate-800 text-xs text-slate-500">
+            No entities found. Create your first node above.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {entities.map((e) => (
+              <div key={e.id} className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">{e.label}</h3>
+                    <div className="flex flex-wrap gap-1.5 mt-1 text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 uppercase">
+                        {e.category}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                        src: {e.source}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+                        {(e.confidence * 100).toFixed(0)}% conf
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => void inspectNeighbors(e)}
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-cyan-300"
+                      title="Inspect neighbors"
+                    >
+                      <GitBranch className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={async () => {
+                        await knowledgeGraphService.deleteEntity(e.id);
+                        await load();
+                      }}
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300"
+                      title="Delete entity"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                {e.attributes && Object.keys(e.attributes).length > 0 && (
+                  <pre className="p-2 rounded-lg bg-slate-950 text-[11px] text-slate-400 overflow-x-auto">
+                    {JSON.stringify(e.attributes)}
+                  </pre>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </ModuleLayout>
   );
