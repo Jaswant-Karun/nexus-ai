@@ -1,4 +1,9 @@
 import { prisma } from "@/lib/prisma";
+import {
+  createMemoryEntry,
+  getOrCreateMemoryPolicy,
+  searchMemoriesSemanticHybrid,
+} from "@/lib/memory-service";
 
 export interface RecalledMemory {
   id: string;
@@ -9,82 +14,80 @@ export interface RecalledMemory {
   createdAt: Date;
 }
 
-function tokenizeQuery(text: string): string[] {
-  return Array.from(
-    new Set(
-      text
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, " ")
-        .split(/\s+/)
-        .filter((w) => w.length >= 3),
-    ),
-  );
-}
-
 /**
- * Retrieve persistent memories isolated to the authenticated user.
+ * Retrieve persistent memories isolated to the authenticated user & organization.
  */
 export async function recallMemories(params: {
   userId: string;
+  organizationId?: string;
   conversationId?: string;
+  projectId?: string;
   query: string;
   limit?: number;
 }): Promise<RecalledMemory[]> {
-  const limit = Math.min(Math.max(params.limit ?? 6, 1), 20);
-  const candidates = await prisma.conversationMemory.findMany({
-    where: {
-      userId: params.userId,
-      OR: params.conversationId
-        ? [{ conversationId: params.conversationId }, { scope: "long_term" }]
-        : [{ scope: "long_term" }],
-    },
-    orderBy: [{ importance: "desc" }, { createdAt: "desc" }],
-    take: 40,
-    select: {
-      id: true,
-      scope: true,
-      key: true,
-      content: true,
-      importance: true,
-      createdAt: true,
-    },
-  });
-
-  if (candidates.length === 0) return [];
-
-  const queryTerms = tokenizeQuery(params.query);
-  if (queryTerms.length === 0) {
-    return candidates.slice(0, limit);
+  let orgId = params.organizationId;
+  if (!orgId) {
+    const user = await prisma.user.findUnique({
+      where: { id: params.userId },
+      select: { organizationId: true },
+    });
+    orgId = user?.organizationId ?? "default";
   }
 
-  const scored = candidates.map((m) => {
-    const lower = m.content.toLowerCase();
-    const matches = queryTerms.reduce((acc, term) => acc + (lower.includes(term) ? 1 : 0), 0);
-    const recencyBoost = 1;
-    const score = matches * 4 + m.importance + (m.scope === "session" ? 2 : 0) + recencyBoost;
-    return { item: m, score };
+  const hits = await searchMemoriesSemanticHybrid({
+    userId: params.userId,
+    organizationId: orgId,
+    conversationId: params.conversationId,
+    projectId: params.projectId,
+    query: params.query,
+    limit: params.limit ?? 6,
   });
 
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, limit).map((s) => s.item);
+  return hits.map((h) => ({
+    id: h.id,
+    scope: h.scope,
+    key: h.key,
+    content: h.content,
+    importance: h.importance,
+    createdAt: h.createdAt,
+  }));
 }
 
 /**
  * Extract explicit durable facts/preferences or topic anchors from a user turn
- * and persist them cleanly in PostgreSQL.
+ * and persist them respecting user MemoryPolicy and long-term approval gates.
  */
 export async function recordTurnMemories(params: {
   userId: string;
+  organizationId?: string;
   conversationId: string;
+  projectId?: string;
   userMessage: string;
   assistantMessage: string;
 }): Promise<void> {
   const userText = params.userMessage.trim();
   if (!userText) return;
 
-  const memoriesToSave: Array<{ scope: "session" | "long_term"; key: string; content: string; importance: number }> = [];
+  let orgId = params.organizationId;
+  if (!orgId) {
+    const user = await prisma.user.findUnique({
+      where: { id: params.userId },
+      select: { organizationId: true },
+    });
+    orgId = user?.organizationId ?? "default";
+  }
 
-  // Long-term preference / identity cues
+  const policy = await getOrCreateMemoryPolicy(params.userId, orgId);
+  if (!policy.memoryEnabled) return;
+
+  const memoriesToSave: Array<{
+    scope: "session" | "long_term" | "working";
+    key: string;
+    content: string;
+    importance: number;
+    isSuggested: boolean;
+  }> = [];
+
   const lower = userText.toLowerCase();
   if (
     lower.includes("my name is ") ||
@@ -99,47 +102,37 @@ export async function recordTurnMemories(params: {
       scope: "long_term",
       key: "user_context",
       content: userText.slice(0, 500),
-      importance: 8,
+      importance: 9,
+      isSuggested: true,
     });
-  } else if (userText.length >= 25) {
-    // Concise session memory note so follow-ups can recall earlier decisions
-    const assistantPreview = params.assistantMessage
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 220);
+  } else if (userText.length >= 24) {
     memoriesToSave.push({
-      scope: "session",
-      key: "turn_anchor",
-      content: `Topic: ${userText.slice(0, 180)}${assistantPreview ? ` | Outcome: ${assistantPreview}` : ""}`,
-      importance: 5,
+      scope: "working",
+      key: "turn_topic",
+      content: `User asked about: ${userText.slice(0, 220)}`,
+      importance: 4,
+      isSuggested: false,
     });
   }
 
   for (const mem of memoriesToSave) {
-    const duplicate = await prisma.conversationMemory.findFirst({
-      where: {
-        userId: params.userId,
-        scope: mem.scope,
-        conversationId: mem.scope === "session" ? params.conversationId : null,
-        content: mem.content,
+    await createMemoryEntry({
+      userId: params.userId,
+      organizationId: orgId,
+      conversationId: mem.scope === "long_term" ? null : params.conversationId,
+      projectId: params.projectId ?? null,
+      scope: mem.scope,
+      key: mem.key,
+      content: mem.content,
+      importance: mem.importance,
+      isSuggested: mem.isSuggested,
+      metadata: {
+        source: "chat_turn",
+        conversationId: params.conversationId,
       },
-      select: { id: true },
-    });
-    if (duplicate) continue;
-
-    await prisma.conversationMemory.create({
-      data: {
-        userId: params.userId,
-        conversationId: mem.scope === "session" ? params.conversationId : null,
-        scope: mem.scope,
-        key: mem.key,
-        content: mem.content,
-        importance: mem.importance,
-      },
-    });
+    }).catch(() => undefined);
   }
 
-  // Keep a concise rolling conversation summary updated when message count grows
   const totalMessages = await prisma.message.count({
     where: { conversationId: params.conversationId },
   });

@@ -1,114 +1,173 @@
-import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { requireAuth } from "@/lib/rbac";
+export const dynamic = "force-dynamic";
 
-export const runtime = "nodejs";
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/rbac";
+import {
+  createMemoryEntry,
+  deleteMemoryEntry,
+  getOrCreateMemoryPolicy,
+  listMemoriesForUser,
+  MemoryAccessError,
+  purgeMemoriesForUser,
+  updateMemoryEntry,
+} from "@/lib/memory-service";
 
 export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
+  const sp = req.nextUrl.searchParams;
+  const scope = sp.get("scope");
+  const projectId = sp.get("projectId");
+  const conversationId = sp.get("conversationId");
+  const query = sp.get("q");
+  const includeUnapproved = sp.get("includeUnapproved") !== "false";
+
   try {
-    const auth = await requireAuth(req);
-    if (!auth.ok) return auth.response;
-
-    const conversationId = req.nextUrl.searchParams.get("conversationId")?.trim() || undefined;
-    const scope = req.nextUrl.searchParams.get("scope")?.trim() || undefined;
-
-    const memories = await prisma.conversationMemory.findMany({
-      where: {
+    const [memories, policy] = await Promise.all([
+      listMemoriesForUser({
         userId: auth.user.sub,
-        ...(conversationId ? { conversationId } : {}),
-        ...(scope ? { scope } : {}),
-      },
-      orderBy: [{ importance: "desc" }, { createdAt: "desc" }],
-      take: 50,
-    });
+        organizationId: auth.user.orgId,
+        scope,
+        projectId,
+        conversationId,
+        includeUnapproved,
+        query,
+      }),
+      getOrCreateMemoryPolicy(auth.user.sub, auth.user.orgId),
+    ]);
 
-    return NextResponse.json({ success: true, data: memories });
+    return NextResponse.json({ success: true, data: memories, policy });
   } catch (err) {
+    if (err instanceof MemoryAccessError) {
+      return NextResponse.json({ success: false, error: err.message }, { status: err.status });
+    }
     console.error("[memory GET]", err);
-    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Failed to load memories" }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const auth = await requireAuth(req);
-    if (!auth.ok) return auth.response;
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
 
-    const body = (await req.json().catch(() => null)) as {
+  try {
+    const body = (await req.json()) as {
       content?: string;
       scope?: string;
       key?: string;
-      conversationId?: string;
       importance?: number;
-    } | null;
+      conversationId?: string;
+      projectId?: string;
+      approved?: boolean;
+      enabled?: boolean;
+      ttlHours?: number;
+      metadata?: Record<string, unknown>;
+      isSuggested?: boolean;
+    };
 
-    const content = body?.content?.trim();
+    const content = body.content?.trim();
     if (!content) {
       return NextResponse.json({ success: false, error: "content is required" }, { status: 400 });
     }
 
-    const scope = body?.scope === "long_term" ? "long_term" : "session";
-    let conversationId: string | null = null;
-    if (body?.conversationId) {
-      const conv = await prisma.conversation.findFirst({
-        where: { id: body.conversationId, userId: auth.user.sub },
-        select: { id: true },
-      });
-      if (!conv) {
-        return NextResponse.json({ success: false, error: "Conversation not found" }, { status: 404 });
-      }
-      conversationId = conv.id;
-    }
-
-    const created = await prisma.conversationMemory.create({
-      data: {
-        userId: auth.user.sub,
-        conversationId,
-        scope,
-        key: body?.key?.trim() || null,
-        content: content.slice(0, 2000),
-        importance: Math.min(Math.max(Number(body?.importance ?? 5), 1), 10),
-      },
+    const created = await createMemoryEntry({
+      userId: auth.user.sub,
+      organizationId: auth.user.orgId,
+      content,
+      scope: body.scope,
+      key: body.key,
+      importance: body.importance,
+      conversationId: body.conversationId,
+      projectId: body.projectId,
+      approved: body.approved,
+      enabled: body.enabled,
+      ttlHours: body.ttlHours,
+      metadata: body.metadata,
+      isSuggested: body.isSuggested,
     });
 
     return NextResponse.json({ success: true, data: created }, { status: 201 });
   } catch (err) {
+    if (err instanceof MemoryAccessError) {
+      return NextResponse.json({ success: false, error: err.message }, { status: err.status });
+    }
     console.error("[memory POST]", err);
-    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Failed to store memory" }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
+  try {
+    const body = (await req.json()) as {
+      id?: string;
+      content?: string;
+      importance?: number;
+      approved?: boolean;
+      enabled?: boolean;
+      key?: string | null;
+      ttlHours?: number | null;
+    };
+
+    if (!body.id) {
+      return NextResponse.json({ success: false, error: "id is required" }, { status: 400 });
+    }
+
+    const updated = await updateMemoryEntry({
+      id: body.id,
+      userId: auth.user.sub,
+      organizationId: auth.user.orgId,
+      content: body.content,
+      importance: body.importance,
+      approved: body.approved,
+      enabled: body.enabled,
+      key: body.key,
+      ttlHours: body.ttlHours,
+    });
+
+    return NextResponse.json({ success: true, data: updated });
+  } catch (err) {
+    if (err instanceof MemoryAccessError) {
+      return NextResponse.json({ success: false, error: err.message }, { status: err.status });
+    }
+    console.error("[memory PATCH]", err);
+    return NextResponse.json({ success: false, error: "Failed to update memory" }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  try {
-    const auth = await requireAuth(req);
-    if (!auth.ok) return auth.response;
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
 
-    const id = req.nextUrl.searchParams.get("id")?.trim();
-    const conversationId = req.nextUrl.searchParams.get("conversationId")?.trim();
+  try {
+    const id = req.nextUrl.searchParams.get("id");
+    const scope = req.nextUrl.searchParams.get("scope");
+    const projectId = req.nextUrl.searchParams.get("projectId");
 
     if (id) {
-      const deleted = await prisma.conversationMemory.deleteMany({
-        where: { id, userId: auth.user.sub },
+      await deleteMemoryEntry({
+        id,
+        userId: auth.user.sub,
+        organizationId: auth.user.orgId,
       });
-      if (deleted.count === 0) {
-        return NextResponse.json({ success: false, error: "Memory not found" }, { status: 404 });
-      }
-      return NextResponse.json({ success: true, deleted: deleted.count });
+      return NextResponse.json({ success: true, deleted: true });
     }
 
-    if (conversationId) {
-      const deleted = await prisma.conversationMemory.deleteMany({
-        where: { conversationId, userId: auth.user.sub },
-      });
-      return NextResponse.json({ success: true, deleted: deleted.count });
-    }
-
-    return NextResponse.json(
-      { success: false, error: "Specify memory id or conversationId to delete." },
-      { status: 400 },
-    );
+    const cleared = await purgeMemoriesForUser({
+      userId: auth.user.sub,
+      organizationId: auth.user.orgId,
+      scope,
+      projectId,
+    });
+    return NextResponse.json({ success: true, cleared });
   } catch (err) {
+    if (err instanceof MemoryAccessError) {
+      return NextResponse.json({ success: false, error: err.message }, { status: err.status });
+    }
     console.error("[memory DELETE]", err);
-    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Failed to delete memory" }, { status: 500 });
   }
 }
