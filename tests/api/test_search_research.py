@@ -11,12 +11,10 @@ import httpx
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 AGENTS_DIR = ROOT_DIR / "agents"
-AI_SVC_DIR = ROOT_DIR / "ai-service"
-CORE_API_DIR = ROOT_DIR / "backend" / "api"
+AI_SVC_TOOL_PATH = ROOT_DIR / "ai-service" / "tools" / "tool_registry.py"
 
-for d in (AGENTS_DIR, AI_SVC_DIR, CORE_API_DIR):
-    if str(d) not in sys.path:
-        sys.path.insert(0, str(d))
+if str(AGENTS_DIR) not in sys.path:
+    sys.path.insert(0, str(AGENTS_DIR))
 
 
 class SearchAndResearchEngineTests(unittest.TestCase):
@@ -130,7 +128,17 @@ class SearchAndResearchEngineTests(unittest.TestCase):
             self.assertEqual(len(ok_resp.results), 1)
 
     def test_tool_registry_no_longer_returns_hash_stub(self) -> None:
-        from tools.tool_registry import web_search
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("ai_svc_tool_registry", str(AI_SVC_TOOL_PATH))
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["ai_svc_tool_registry"] = mod
+        try:
+            spec.loader.exec_module(mod)
+            web_search = mod.web_search
+        finally:
+            sys.modules.pop("ai_svc_tool_registry", None)
 
         with patch.dict(
             "os.environ",

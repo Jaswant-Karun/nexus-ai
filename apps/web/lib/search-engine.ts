@@ -1009,8 +1009,8 @@ export async function synthesizeGroundedResearch(params: {
 
   try {
     const llmResp = await nexusComplete({
-      taskType: "longcontext",
-      jsonMode: true,
+      model: "auto",
+      responseFormat: "json",
       temperature: 0.2,
       messages: [
         {
@@ -1079,8 +1079,8 @@ export async function synthesizeGroundedResearch(params: {
         gaps: (parsed.gaps ?? []).map((g) => cleanText(g, 240)).filter(Boolean),
         followUps: (parsed.followUps ?? []).map((q) => cleanText(q, 240)).filter(Boolean).slice(0, 5),
         analysisMode: "llm",
-        modelUsed: llmResp.modelUsed,
-        providerUsed: llmResp.providerUsed,
+        modelUsed: llmResp.model,
+        providerUsed: llmResp.provider,
       },
       citations,
       evidence,

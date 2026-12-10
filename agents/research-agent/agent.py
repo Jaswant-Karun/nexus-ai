@@ -172,12 +172,15 @@ class ResearchAgent(BaseSpecializedAgent):
                     }
                 )
 
-        src_block = "\n\n".join(
-            f"[{s['citation_index']}] {s['title']} ({s['domain']}"
-            f"{f', {s[\"published_at\"]}' if s.get('published_at') else ', date not reported'})"
-            f" — {s.get('url') or 'internal'}\n{str(s.get('snippet', ''))[:1100]}"
-            for s in normalized_sources[:10]
-        )
+        src_lines: list[str] = []
+        for s in normalized_sources[:10]:
+            pub_str = s.get("published_at") or "date not reported"
+            url_str = s.get("url") or "internal"
+            snippet_str = str(s.get("snippet", ""))[:1100]
+            src_lines.append(
+                f"[{s['citation_index']}] {s['title']} ({s['domain']}, {pub_str}) — {url_str}\n{snippet_str}"
+            )
+        src_block = "\n\n".join(src_lines)
 
         depth_inst = {
             "brief": "Provide a concise 2-paragraph evidence-backed synthesis.",
@@ -198,7 +201,7 @@ class ResearchAgent(BaseSpecializedAgent):
         msgs.append({"role": "user", "content": f"Research topic: {topic}"})
 
         self._log("tool.source_synthesizer", f"Synthesizing depth={depth} sources={len(normalized_sources)} ({ext_status})")
-        resp = self.llm_chat(msgs, json_mode=True)
+        resp = self.llm_chat(msgs)
         parsed = _parse_json_payload(resp.content)
 
         default_facts = [
