@@ -15,8 +15,14 @@ coverage/
 .env.*.local
 .DS_Store
 Thumbs.db
-logs/
-backups/
-temp/
+/logs/
+/backups/
+/temp/
+/databases/backups/
+apps/web/uploads/
+*.log
+__pycache__/
+*.pyc
+.venv/
 
 .turbo/
