@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../services/storage_service.dart';
 import '../../theme/app_theme.dart';
+import '../memory/memory_screen.dart';
+import 'knowledge_graph_screen.dart';
 
 class KnowledgeScreen extends StatefulWidget {
   const KnowledgeScreen({super.key});
@@ -345,6 +347,16 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> with SingleTickerProv
       appBar: AppBar(
         title: const Text('Document RAG & Library', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
+          IconButton(
+            tooltip: 'AI Memory',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MemoryScreen())),
+            icon: const Icon(Icons.memory_rounded),
+          ),
+          IconButton(
+            tooltip: 'Knowledge Graph',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const KnowledgeGraphScreen())),
+            icon: const Icon(Icons.hub_rounded),
+          ),
           IconButton(
             tooltip: 'Refresh Library',
             onPressed: _loadDocuments,

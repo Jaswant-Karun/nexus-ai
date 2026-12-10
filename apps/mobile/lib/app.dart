@@ -10,6 +10,8 @@ import 'screens/authentication/reset_password.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/guide/how_to_use_screen.dart';
 import 'screens/knowledge/knowledge_screen.dart';
+import 'screens/knowledge/knowledge_graph_screen.dart';
+import 'screens/memory/memory_screen.dart';
 import 'screens/notifications/notification_list.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/profile/profile_screen.dart';
@@ -51,6 +53,8 @@ class NexusApp extends StatelessWidget {
             AppRoutes.analytics: (_) => const AnalyticsDashboardScreen(),
             AppRoutes.workflows: (_) => const WorkflowListScreen(),
             AppRoutes.knowledge: (_) => const KnowledgeScreen(),
+            AppRoutes.memory: (_) => const MemoryScreen(),
+            AppRoutes.knowledgeGraph: (_) => const KnowledgeGraphScreen(),
             AppRoutes.howToUse: (_) => const HowToUseScreen(),
             AppRoutes.tokens: (_) => const TokenScreen(),
           },

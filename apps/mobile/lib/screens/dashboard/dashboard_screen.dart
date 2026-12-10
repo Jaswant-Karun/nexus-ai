@@ -6,6 +6,8 @@ import '../analytics/analytics_dashboard.dart';
 import '../chatbot/chat_screen_page.dart';
 import '../guide/how_to_use_screen.dart';
 import '../knowledge/knowledge_screen.dart';
+import '../knowledge/knowledge_graph_screen.dart';
+import '../memory/memory_screen.dart';
 import '../notifications/notification_list.dart';
 import '../profile/profile_screen.dart';
 import '../projects/project_list_screen.dart';
@@ -534,6 +536,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _actionBtn(context, Icons.generating_tokens_rounded, 'Tokens & Quotas', const Color(0xffec4899), () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const TokenScreen()),
+              );
+            }),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _actionBtn(context, Icons.memory_rounded, 'AI Memory', const Color(0xff8b5cf6), () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MemoryScreen()),
+              );
+            }),
+            const SizedBox(width: 10),
+            _actionBtn(context, Icons.hub_rounded, 'Knowledge Graph', const Color(0xff0ea5e9), () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const KnowledgeGraphScreen()),
               );
             }),
           ],
