@@ -9,9 +9,25 @@ jobs:
   quality:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nexus_ai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nexus_ai"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexus_ai
       JWT_SECRET: ci-test-jwt-secret-must-be-at-least-32-chars
+      DISABLE_BG_JOB_WORKER: "1"
 
     steps:
       - name: Check out repository
@@ -34,14 +50,19 @@ jobs:
       - name: Install JavaScript dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Python API dependencies
-        run: python -m pip install --disable-pip-version-check -r backend/api/requirements.txt
+      - name: Install Python API & test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r backend/api/requirements.txt
+          python -m pip install --disable-pip-version-check "PyJWT>=2.8.0,<3.0.0" "pydantic-settings>=2.4.0,<3.0.0" "structlog>=24.1.0" "python-multipart>=0.0.9" "jinja2>=3.1.0" "numpy>=1.26.0,<3.0.0" "scikit-learn>=1.4.0"
 
       - name: Validate Prisma schema
         run: pnpm db:validate
 
       - name: Generate Prisma client
         run: pnpm --filter @nexus-ai/web db:generate
+
+      - name: Push Prisma schema to CI PostgreSQL
+        run: pnpm --filter @nexus-ai/web db:push
 
       - name: Run TypeScript & Python tests
         run: pnpm test
