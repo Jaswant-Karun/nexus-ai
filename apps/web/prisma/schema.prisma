@@ -87,6 +87,8 @@ model Organization {
   projects           Project[]
   knowledgeEntities  KnowledgeEntity[]
   knowledgeRelations KnowledgeRelationship[]
+  searchLogs         SearchLog[]
+  savedSearches      SavedSearch[]
 }
 
 model User {
@@ -122,6 +124,8 @@ model User {
   memoryPolicy       MemoryPolicy?
   ownedProjects      Project[]                @relation("ProjectOwner")
   projectMemberships ProjectMember[]
+  searchLogs         SearchLog[]
+  savedSearches      SavedSearch[]
 }
 
 model Agent {
@@ -598,5 +602,44 @@ model SecurityAuditLog {
   @@index([userId])
   @@index([event])
   @@index([createdAt])
+}
+
+// ─── Search Usage Logging & Saved Queries ────────────────────────────────────
+
+model SearchLog {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  query          String       @db.Text
+  mode           String       @default("all")
+  kind           String       @default("search") // "search" | "research"
+  providerUsed   String?
+  status         String       @default("ok")
+  resultCount    Int          @default(0)
+  latencyMs      Int          @default(0)
+  filters        Json?
+  errorMessage   String?      @db.Text
+  createdAt      DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+model SavedSearch {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  query          String       @db.Text
+  mode           String       @default("all")
+  filters        Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([organizationId])
 }
 

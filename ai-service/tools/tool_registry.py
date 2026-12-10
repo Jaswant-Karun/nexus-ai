@@ -71,8 +71,37 @@ registry = ToolRegistry()
 
 # ── Built-in tools ─────────────────────────────────────────────────────────────
 def web_search(query: str, top_k: int = 5) -> list[dict]:
-    """Stub — replace with real search API (SerpAPI, Tavily, etc.)."""
-    return [{"title": f"Result for '{query}'", "snippet": "Stub result.", "url": "#"}]
+    """Execute configured external web search provider without fabricating URLs."""
+    import os
+    import sys
+    from pathlib import Path
+
+    agents_dir = Path(__file__).resolve().parents[2] / "agents"
+    if str(agents_dir) not in sys.path:
+        sys.path.insert(0, str(agents_dir))
+
+    from shared.search_engine import ExternalSearchRequest, execute_external_search
+
+    resp = execute_external_search(ExternalSearchRequest(query=query, top_k=min(max(top_k, 1), 25)))
+    if resp.results:
+        return [
+            {
+                "title": r.title,
+                "snippet": r.snippet,
+                "url": r.url,
+                "domain": r.domain,
+                "published_at": r.published_at,
+                "provider": r.provider,
+                "relevance_score": r.relevance_score,
+            }
+            for r in resp.results
+        ]
+    return [
+        {
+            "provider_status": resp.provider_status,
+            "error": resp.error or "No external search results returned.",
+        }
+    ]
 
 
 def calculate(expression: str) -> str:

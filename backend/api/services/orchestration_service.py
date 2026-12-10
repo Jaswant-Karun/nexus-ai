@@ -591,6 +591,8 @@ def _collect_rag_and_memory_context(
     request: OrchestrationRequest,
     rag_required: bool,
     memory_required: bool,
+    external_search_required: bool = False,
+    org_id: str = "default",
 ) -> tuple[list[str], list[EvidenceItem], str]:
     docs = [d for d in request.documents if d.strip()]
     evidence: list[EvidenceItem] = []
@@ -610,7 +612,7 @@ def _collect_rag_and_memory_context(
             hits = search_documents(
                 request.problem,
                 limit=5,
-                organization_id=plan.org_id or "default",
+                organization_id=org_id or "default",
                 mode="hybrid",
                 min_score=0.14,
             )
@@ -633,7 +635,7 @@ def _collect_rag_and_memory_context(
             mem_hits = search_memories(
                 MemorySearchRequest(
                     query=request.problem,
-                    namespace=plan.org_id or "local",
+                    namespace=org_id or "local",
                     limit=4,
                 )
             )
@@ -648,6 +650,27 @@ def _collect_rag_and_memory_context(
                 )
         except Exception as exc:
             logger.debug("Memory recall skipped: %s", exc)
+
+    if external_search_required:
+        try:
+            from shared.search_engine import ExternalSearchRequest, execute_external_search
+
+            ext_resp = execute_external_search(
+                ExternalSearchRequest(query=request.problem[:300], top_k=5)
+            )
+            if ext_resp.results:
+                for res in ext_resp.results:
+                    pub = f", {res.published_at}" if res.published_at else ""
+                    docs.append(f"[External:{res.citation_index}] {res.title} ({res.url}{pub}): {res.snippet}")
+                    evidence.append(
+                        EvidenceItem(
+                            title=f"[{res.citation_index}] {res.title}",
+                            source=res.url,
+                            relevance=f"{res.domain}{pub} (score {res.relevance_score:.2f}): {res.snippet[:140]}",
+                        )
+                    )
+        except Exception as exc:
+            logger.debug("External search enrichment skipped: %s", exc)
 
     return docs, evidence, "\n".join(mem_snippets)
 
@@ -1269,7 +1292,11 @@ def _run_dag_nodes(
     )
 
     docs, collected_evidence, mem_context = _collect_rag_and_memory_context(
-        request, plan.rag_required, plan.memory_required
+        request,
+        plan.rag_required,
+        plan.memory_required,
+        external_search_required=plan.external_search_required,
+        org_id=plan.org_id or "default",
     )
     evidence: list[EvidenceItem] = [*plan.evidence]
     for ev in collected_evidence:
