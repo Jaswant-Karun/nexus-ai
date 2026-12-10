@@ -28,6 +28,8 @@ COLLIDING_PREFIXES = (
     "report_generator",
     "reranking",
     "summarizer",
+    "tools",
+    "research-agent",
     "vector_search",
     "embeddings",
     "workflow_generator",
@@ -44,7 +46,7 @@ def activate_service_root(primary_root: str, *, extra_roots: tuple[str, ...] = (
         if any(mod_name == p or mod_name.startswith(f"{p}.") for p in COLLIDING_PREFIXES):
             saved_modules[mod_name] = sys.modules.pop(mod_name)
 
-    all_service_roots = {API_ROOT, AI_SERVICE_ROOT, GATEWAY_ROOT}
+    all_service_roots = {API_ROOT, AI_SERVICE_ROOT, GATEWAY_ROOT, AGENTS_ROOT}
     other_paths = [p for p in sys.path if p not in all_service_roots and p not in extra_roots]
     sys.path = [primary_root, *extra_roots, *other_paths]
     importlib.invalidate_caches()

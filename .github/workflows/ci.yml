@@ -64,8 +64,11 @@ jobs:
       - name: Push Prisma schema to CI PostgreSQL
         run: pnpm --filter @nexus-ai/web db:push
 
-      - name: Run TypeScript & Python tests
-        run: pnpm test
+      - name: Run TypeScript tests
+        run: pnpm test:ts
+
+      - name: Run Python tests
+        run: pnpm test:python
 
       - name: Typecheck workspace applications
         run: pnpm typecheck

@@ -9,16 +9,15 @@ from unittest.mock import patch
 
 import httpx
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-AGENTS_DIR = ROOT_DIR / "agents"
-AI_SVC_TOOL_PATH = ROOT_DIR / "ai-service" / "tools" / "tool_registry.py"
+from _isolation import AGENTS_ROOT, activate_service_root
 
-if str(AGENTS_DIR) not in sys.path:
-    sys.path.insert(0, str(AGENTS_DIR))
+ROOT_DIR = Path(__file__).resolve().parents[2]
+AI_SVC_TOOL_PATH = ROOT_DIR / "ai-service" / "tools" / "tool_registry.py"
 
 
 class SearchAndResearchEngineTests(unittest.TestCase):
     def setUp(self) -> None:
+        self._restore = activate_service_root(AGENTS_ROOT)
         from shared import search_engine
 
         self.se = search_engine
@@ -30,6 +29,7 @@ class SearchAndResearchEngineTests(unittest.TestCase):
         self.se.unregister_search_provider("mock_primary")
         self.se.unregister_search_provider("mock_fallback")
         self.se.unregister_search_provider("mock_timeout")
+        self._restore()
 
     def test_validation_url_sanitization_dedup_and_missing_metadata(self) -> None:
         with self.assertRaises(self.se.SearchValidationError):
