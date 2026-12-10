@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import gc
 import importlib
 import os
 import sqlite3
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -29,8 +31,9 @@ class MemoryTests(unittest.TestCase):
         self.mem_svc.clear_memories(self.ns)
 
     def tearDown(self) -> None:
-        self._tmpdir.cleanup()
         os.environ.pop("MEMORY_SQLITE_PATH", None)
+        gc.collect()
+        self._tmpdir.cleanup()
 
     def test_store_search_persist_across_reload_and_delete(self) -> None:
         from schemas.memory import MemoryCreateRequest, MemoryPolicy, MemorySearchRequest, MemoryUpdateRequest
@@ -95,7 +98,7 @@ class MemoryTests(unittest.TestCase):
         )
         # Force expires_at in the past to simulate TTL elapsed
         past_iso = (datetime.now(UTC) - timedelta(minutes=5)).isoformat()
-        with sqlite3.connect(str(self._db_file)) as conn:
+        with closing(sqlite3.connect(str(self._db_file))) as conn:
             conn.execute("UPDATE memories SET expires_at = ? WHERE id = ?", (past_iso, ephemeral.id))
             conn.commit()
 

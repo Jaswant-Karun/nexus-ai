@@ -131,7 +131,7 @@ class _KnowledgeGraphScreenState extends State<KnowledgeGraphScreen> {
                   const SizedBox(width: 8),
                   _kpiTile('Links', '${_stats!.totalRelationships}', Colors.cyan),
                   const SizedBox(width: 8),
-                  _kpiTile('Types', '${_stats!.categoriesCount}', Colors.emerald),
+                  _kpiTile('Types', '${_stats!.categoriesCount}', const Color(0xff10b981)),
                 ],
               ),
             ),

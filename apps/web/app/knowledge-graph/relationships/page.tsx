@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { kgSubnav } from '@/app/knowledge-graph/page';
 import {
   knowledgeGraphService,
+  kgSubnav,
   type KnowledgeEntityRecord,
   type KnowledgeRelationshipRecord,
 } from '@/services/knowledge-graph.service';

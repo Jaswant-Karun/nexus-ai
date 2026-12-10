@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gc
 import importlib
 import os
 import sys
@@ -23,13 +24,14 @@ class KnowledgeGraphTests(unittest.TestCase):
         self.kg_svc = importlib.reload(kg_svc)
 
     def tearDown(self) -> None:
-        self._tmpdir.cleanup()
         os.environ.pop("GRAPH_SQLITE_PATH", None)
+        gc.collect()
+        self._tmpdir.cleanup()
 
     def test_persistent_entities_dedup_traversal_and_stats(self) -> None:
         from schemas.knowledge_graph import EntityCreateRequest, RelationshipCreateRequest
 
-        ent_a = self.kg_svc.add_entity(
+        ent_a = self.kg_svc.create_entity(
             EntityCreateRequest(
                 label="PostgreSQL Engine",
                 category="database",
@@ -40,7 +42,7 @@ class KnowledgeGraphTests(unittest.TestCase):
             )
         )
         # Duplicate label/category in same org should deduplicate and merge attributes
-        ent_a_dup = self.kg_svc.add_entity(
+        ent_a_dup = self.kg_svc.create_entity(
             EntityCreateRequest(
                 label="  postgresql   engine ",
                 category="database",
@@ -50,12 +52,13 @@ class KnowledgeGraphTests(unittest.TestCase):
                 organization_id="org-alpha",
             )
         )
+        self.assertTrue(ent_a_dup.deduplicated)
         self.assertEqual(ent_a.id, ent_a_dup.id)
         self.assertEqual(ent_a_dup.attributes.get("version"), "16")
         self.assertTrue(ent_a_dup.attributes.get("pgvector"))
         self.assertAlmostEqual(ent_a_dup.confidence, 0.95)
 
-        ent_b = self.kg_svc.add_entity(
+        ent_b = self.kg_svc.create_entity(
             EntityCreateRequest(
                 label="Qdrant Vector DB",
                 category="database",
@@ -63,7 +66,7 @@ class KnowledgeGraphTests(unittest.TestCase):
                 organization_id="org-alpha",
             )
         )
-        ent_c = self.kg_svc.add_entity(
+        ent_c = self.kg_svc.create_entity(
             EntityCreateRequest(
                 label="AWSE Orchestrator",
                 category="system",
@@ -72,7 +75,7 @@ class KnowledgeGraphTests(unittest.TestCase):
             )
         )
         # Cross-org entity must remain isolated
-        self.kg_svc.add_entity(
+        self.kg_svc.create_entity(
             EntityCreateRequest(
                 label="Other Org Secret",
                 category="system",
@@ -80,7 +83,7 @@ class KnowledgeGraphTests(unittest.TestCase):
             )
         )
 
-        self.kg_svc.add_relationship(
+        self.kg_svc.create_relationship(
             RelationshipCreateRequest(
                 subject_id=ent_c.id,
                 predicate="persists_to",
@@ -89,7 +92,7 @@ class KnowledgeGraphTests(unittest.TestCase):
                 organization_id="org-alpha",
             )
         )
-        self.kg_svc.add_relationship(
+        self.kg_svc.create_relationship(
             RelationshipCreateRequest(
                 subject_id=ent_a.id,
                 predicate="syncs_vectors_with",
@@ -102,21 +105,22 @@ class KnowledgeGraphTests(unittest.TestCase):
         # Simulate restart by reloading service module
         reloaded = importlib.reload(self.kg_svc)
         stats_alpha = reloaded.get_graph_stats(organization_id="org-alpha")
-        self.assertEqual(stats_alpha.total_entities, 3)
-        self.assertEqual(stats_alpha.total_relationships, 2)
+        self.assertEqual(stats_alpha.entity_count, 3)
+        self.assertEqual(stats_alpha.relationship_count, 2)
 
         stats_beta = reloaded.get_graph_stats(organization_id="org-beta")
-        self.assertEqual(stats_beta.total_entities, 1)
-        self.assertEqual(stats_beta.total_relationships, 0)
+        self.assertEqual(stats_beta.entity_count, 1)
+        self.assertEqual(stats_beta.relationship_count, 0)
 
-        neighbors = reloaded.get_neighbours(ent_c.id, organization_id="org-alpha", depth=2)
+        neighbors = reloaded.neighbours(ent_a.id, organization_id="org-alpha", direction="both")
         neighbor_labels = {n.entity.label for n in neighbors}
-        self.assertIn("PostgreSQL Engine", neighbor_labels)
+        self.assertIn("AWSE Orchestrator", neighbor_labels)
         self.assertIn("Qdrant Vector DB", neighbor_labels)
 
-        res = reloaded.search_graph("Qdrant", organization_id="org-alpha")
-        self.assertTrue(any(e.id == ent_b.id for e in res.entities))
-        self.assertEqual(len(res.relationships), 1)
+        ent_hits = reloaded.search_entities("Qdrant", organization_id="org-alpha")
+        self.assertTrue(any(r.entity.id == ent_b.id for r in ent_hits))
+        rel_hits = reloaded.search_relationships("Qdrant", organization_id="org-alpha")
+        self.assertEqual(len(rel_hits), 1)
 
 
 if __name__ == "__main__":

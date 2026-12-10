@@ -5,19 +5,12 @@ import Link from 'next/link';
 import ModuleLayout from '@/components/layout/ModuleLayout';
 import {
   knowledgeGraphService,
+  kgSubnav,
   type KnowledgeEntityRecord,
   type KnowledgeGraphStats,
   type KnowledgeRelationshipRecord,
 } from '@/services/knowledge-graph.service';
 import { GitFork, Loader2, Network, Plus, RefreshCw, Search, Share2 } from 'lucide-react';
-
-export const kgSubnav = [
-  { label: 'Overview', href: '/knowledge-graph' },
-  { label: 'Graph Visualizer', href: '/knowledge-graph/visualization' },
-  { label: 'Entities & Nodes', href: '/knowledge-graph/nodes' },
-  { label: 'Relationships', href: '/knowledge-graph/relationships' },
-  { label: 'Search & Traverse', href: '/knowledge-graph/search' },
-];
 
 export default function KnowledgeGraphHubPage() {
   const [stats, setStats] = useState<KnowledgeGraphStats | null>(null);

@@ -1,3 +1,11 @@
+export const kgSubnav = [
+  { label: "Overview", href: "/knowledge-graph" },
+  { label: "Graph Visualizer", href: "/knowledge-graph/visualization" },
+  { label: "Entities & Nodes", href: "/knowledge-graph/nodes" },
+  { label: "Relationships", href: "/knowledge-graph/relationships" },
+  { label: "Search & Traverse", href: "/knowledge-graph/search" },
+];
+
 export interface KnowledgeEntityRecord {
   id: string;
   label: string;
@@ -42,11 +50,12 @@ export const knowledgeGraphService = {
     return res.json() as Promise<{ success: boolean; data?: KnowledgeGraphStats; error?: string }>;
   },
 
-  async listEntities(params?: { q?: string; category?: string; projectId?: string }) {
+  async listEntities(params?: { q?: string; category?: string; projectId?: string; limit?: number }) {
     const qs = new URLSearchParams();
     if (params?.q) qs.set("q", params.q);
     if (params?.category) qs.set("category", params.category);
     if (params?.projectId) qs.set("projectId", params.projectId);
+    if (params?.limit) qs.set("limit", String(params.limit));
     const res = await fetch(`/api/knowledge-graph/entities${qs.toString() ? `?${qs}` : ""}`, {
       credentials: "include",
     });
@@ -115,10 +124,11 @@ export const knowledgeGraphService = {
     }>;
   },
 
-  async listRelationships(params?: { q?: string; projectId?: string }) {
+  async listRelationships(params?: { q?: string; projectId?: string; limit?: number }) {
     const qs = new URLSearchParams();
     if (params?.q) qs.set("q", params.q);
     if (params?.projectId) qs.set("projectId", params.projectId);
+    if (params?.limit) qs.set("limit", String(params.limit));
     const res = await fetch(`/api/knowledge-graph/relationships${qs.toString() ? `?${qs}` : ""}`, {
       credentials: "include",
     });

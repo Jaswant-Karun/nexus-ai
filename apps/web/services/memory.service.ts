@@ -1,3 +1,11 @@
+export const memorySubnav = [
+  { label: "Overview", href: "/memory" },
+  { label: "Long-Term Memory", href: "/memory/long-term" },
+  { label: "Session & Working", href: "/memory/session" },
+  { label: "Project & Agent Context", href: "/memory/context" },
+  { label: "Settings", href: "/memory/settings" },
+];
+
 export interface MemoryRecord {
   id: string;
   content: string;

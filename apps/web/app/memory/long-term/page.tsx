@@ -2,8 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { memorySubnav } from '@/app/memory/page';
-import { memoryService, type MemoryRecord } from '@/services/memory.service';
+import { memoryService, memorySubnav, type MemoryRecord } from '@/services/memory.service';
 import { Check, Loader2, ShieldCheck, Trash2, Sparkles } from 'lucide-react';
 
 export default function LongTermMemoryPage() {

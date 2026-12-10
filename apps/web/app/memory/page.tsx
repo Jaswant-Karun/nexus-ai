@@ -5,6 +5,7 @@ import Link from 'next/link';
 import ModuleLayout from '@/components/layout/ModuleLayout';
 import {
   memoryService,
+  memorySubnav,
   type MemoryPolicyRecord,
   type MemoryRecord,
 } from '@/services/memory.service';
@@ -22,14 +23,6 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-
-export const memorySubnav = [
-  { label: 'Overview', href: '/memory' },
-  { label: 'Long-Term Memory', href: '/memory/long-term' },
-  { label: 'Session & Working', href: '/memory/session' },
-  { label: 'Project & Agent Context', href: '/memory/context' },
-  { label: 'Settings', href: '/memory/settings' },
-];
 
 interface ProjectOption {
   id: string;

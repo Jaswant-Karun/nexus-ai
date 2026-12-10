@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { kgSubnav } from '@/app/knowledge-graph/page';
 import {
   knowledgeGraphService,
+  kgSubnav,
   type KnowledgeEntityRecord,
 } from '@/services/knowledge-graph.service';
 import { Loader2, Plus, Search, Trash2, GitBranch } from 'lucide-react';

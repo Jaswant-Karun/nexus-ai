@@ -2,8 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { memorySubnav } from '@/app/memory/page';
-import { memoryService, type MemoryRecord } from '@/services/memory.service';
+import { memoryService, memorySubnav, type MemoryRecord } from '@/services/memory.service';
 import { Cpu, FolderKanban, Loader2, Trash2 } from 'lucide-react';
 
 interface ProjectOption {
