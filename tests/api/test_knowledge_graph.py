@@ -3,18 +3,16 @@ from __future__ import annotations
 import gc
 import importlib
 import os
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-API_DIR = Path(__file__).resolve().parents[2] / "backend" / "api"
-if str(API_DIR) not in sys.path:
-    sys.path.insert(0, str(API_DIR))
+from _isolation import API_ROOT, activate_service_root
 
 
 class KnowledgeGraphTests(unittest.TestCase):
     def setUp(self) -> None:
+        self._restore = activate_service_root(API_ROOT)
         self._tmpdir = tempfile.TemporaryDirectory()
         self._db_file = Path(self._tmpdir.name) / "test_graph.db"
         os.environ["GRAPH_SQLITE_PATH"] = str(self._db_file)
@@ -27,6 +25,7 @@ class KnowledgeGraphTests(unittest.TestCase):
         os.environ.pop("GRAPH_SQLITE_PATH", None)
         gc.collect()
         self._tmpdir.cleanup()
+        self._restore()
 
     def test_persistent_entities_dedup_traversal_and_stats(self) -> None:
         from schemas.knowledge_graph import EntityCreateRequest, RelationshipCreateRequest

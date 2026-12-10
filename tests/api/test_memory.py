@@ -4,7 +4,6 @@ import gc
 import importlib
 import os
 import sqlite3
-import sys
 import tempfile
 import unittest
 from contextlib import closing
@@ -13,13 +12,12 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-API_DIR = Path(__file__).resolve().parents[2] / "backend" / "api"
-if str(API_DIR) not in sys.path:
-    sys.path.insert(0, str(API_DIR))
+from _isolation import API_ROOT, activate_service_root
 
 
 class MemoryTests(unittest.TestCase):
     def setUp(self) -> None:
+        self._restore = activate_service_root(API_ROOT)
         self._tmpdir = tempfile.TemporaryDirectory()
         self._db_file = Path(self._tmpdir.name) / "test_memory.db"
         os.environ["MEMORY_SQLITE_PATH"] = str(self._db_file)
@@ -34,6 +32,7 @@ class MemoryTests(unittest.TestCase):
         os.environ.pop("MEMORY_SQLITE_PATH", None)
         gc.collect()
         self._tmpdir.cleanup()
+        self._restore()
 
     def test_store_search_persist_across_reload_and_delete(self) -> None:
         from schemas.memory import MemoryCreateRequest, MemoryPolicy, MemorySearchRequest, MemoryUpdateRequest
@@ -96,7 +95,6 @@ class MemoryTests(unittest.TestCase):
                 ttl_hours=1,
             )
         )
-        # Force expires_at in the past to simulate TTL elapsed
         past_iso = (datetime.now(UTC) - timedelta(minutes=5)).isoformat()
         with closing(sqlite3.connect(str(self._db_file))) as conn:
             conn.execute("UPDATE memories SET expires_at = ? WHERE id = ?", (past_iso, ephemeral.id))

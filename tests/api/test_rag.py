@@ -8,26 +8,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-API_ROOT = REPO_ROOT / "backend" / "api"
-AI_SERVICE_ROOT = REPO_ROOT / "backend" / "ai-service"
-
-
-def _clear_colliding_modules() -> None:
-    for mod_name in list(sys.modules):
-        if mod_name in {"main", "config"} or mod_name.startswith(("schemas", "services", "routers", "providers", "vector_search", "embeddings", "reranking")):
-            del sys.modules[mod_name]
+from _isolation import AI_SERVICE_ROOT, API_ROOT, activate_service_root
 
 
 class RagPipelineTests(unittest.TestCase):
     def setUp(self) -> None:
+        self._restore = activate_service_root(API_ROOT, extra_roots=(AI_SERVICE_ROOT,))
         self._tmp = tempfile.TemporaryDirectory()
         os.environ["RAG_SQLITE_PATH"] = str(Path(self._tmp.name) / "test_rag.db")
         os.environ["DISABLE_RAG_VECTOR_SYNC"] = "1"
-
-        _clear_colliding_modules()
-        if str(API_ROOT) not in sys.path:
-            sys.path.insert(0, str(API_ROOT))
 
         from schemas.documents import DocumentIngestRequest, RagQaRequest
         from services.rag_service import (
@@ -52,6 +41,7 @@ class RagPipelineTests(unittest.TestCase):
         os.environ.pop("RAG_SQLITE_PATH", None)
         os.environ.pop("DISABLE_RAG_VECTOR_SYNC", None)
         self._tmp.cleanup()
+        self._restore()
 
     def test_persistent_ingest_bm25_irrelevance_filter_and_delete(self) -> None:
         res = self.ingest_document(
@@ -125,13 +115,8 @@ class RagPipelineTests(unittest.TestCase):
         self.assertEqual(ungrounded.citations, [])
 
     def test_qdrant_rest_index_hybrid_rerank_delete_and_embedding_fallback(self) -> None:
-        _clear_colliding_modules()
-        if str(API_ROOT) in sys.path:
-            sys.path.remove(str(API_ROOT))
-        if str(AI_SERVICE_ROOT) in sys.path:
-            sys.path.remove(str(AI_SERVICE_ROOT))
-        sys.path.insert(0, str(AI_SERVICE_ROOT))
-
+        restore_ai = activate_service_root(AI_SERVICE_ROOT)
+        self.addCleanup(restore_ai)
         from providers.base import EmbeddingResult, ProviderError
         from providers.client import get_gateway
         from schemas.vector_search import DeleteRequest, HybridSearchRequest, IndexRequest

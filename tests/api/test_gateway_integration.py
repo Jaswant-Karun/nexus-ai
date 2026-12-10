@@ -190,18 +190,22 @@ class GatewayAndBackendIntegrationTests(unittest.TestCase):
         self.assertEqual(body["services"]["ai_service"]["status"], "offline")
 
     def test_core_api_rejects_unauthenticated_orchestration_and_tokens(self) -> None:
-        if str(CORE_API_ROOT) not in sys.path:
-            sys.path.insert(0, str(CORE_API_ROOT))
-        import main as core_api_main
+        from _isolation import activate_service_root
 
-        core_client = TestClient(core_api_main.app)
-        orch_res = core_client.post("/v1/orchestration/plan", json={"problem": "Design reliable API routing"})
-        self.assertEqual(orch_res.status_code, 401)
-        tok_res = core_client.post("/v1/tokens", json={"label": "bypass"})
-        self.assertEqual(tok_res.status_code, 401)
-        health_res = core_client.get("/v1/health/ready")
-        self.assertEqual(health_res.status_code, 200)
-        self.assertIn("X-Request-Id", health_res.headers)
+        restore = activate_service_root(str(CORE_API_ROOT))
+        try:
+            import main as core_api_main
+
+            core_client = TestClient(core_api_main.app)
+            orch_res = core_client.post("/v1/orchestration/plan", json={"problem": "Design reliable API routing"})
+            self.assertEqual(orch_res.status_code, 401)
+            tok_res = core_client.post("/v1/tokens", json={"label": "bypass"})
+            self.assertEqual(tok_res.status_code, 401)
+            health_res = core_client.get("/v1/health/ready")
+            self.assertEqual(health_res.status_code, 200)
+            self.assertIn("X-Request-Id", health_res.headers)
+        finally:
+            restore()
 
 
 if __name__ == "__main__":
