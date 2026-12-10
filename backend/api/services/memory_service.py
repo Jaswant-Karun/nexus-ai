@@ -162,17 +162,16 @@ def _sync_qdrant_index(item: MemoryItem) -> None:
         payload = json.dumps(
             {
                 "collection": _collection_for_namespace(item.namespace),
-                "document_id": item.id,
-                "chunks": [
+                "documents": [item.content],
+                "ids": [item.id],
+                "embed_model": "auto",
+                "metadata": [
                     {
-                        "id": item.id,
-                        "text": item.content,
-                        "metadata": {
-                            "scope": item.scope,
-                            "namespace": item.namespace,
-                            "project_id": item.project_id or "",
-                            "importance": item.importance,
-                        },
+                        "scope": item.scope,
+                        "namespace": item.namespace,
+                        "project_id": item.project_id or "",
+                        "importance": item.importance,
+                        "memory_id": item.id,
                     }
                 ],
             }
@@ -197,7 +196,9 @@ def _sync_qdrant_delete(namespace: str, memory_id: str) -> None:
         payload = json.dumps(
             {
                 "collection": _collection_for_namespace(namespace),
-                "document_id": memory_id,
+                "ids": [memory_id],
+                "filter_key": "memory_id",
+                "filter_value": memory_id,
             }
         ).encode("utf-8")
         req = urlrequest.Request(
@@ -222,6 +223,8 @@ def _query_qdrant_scores(namespace: str, query: str, limit: int) -> dict[str, fl
                 "collection": _collection_for_namespace(namespace),
                 "query": query,
                 "top_k": max(limit * 2, 10),
+                "score_threshold": 0.0,
+                "embed_model": "auto",
             }
         ).encode("utf-8")
         req = urlrequest.Request(
@@ -233,8 +236,9 @@ def _query_qdrant_scores(namespace: str, query: str, limit: int) -> dict[str, fl
         with urlrequest.urlopen(req, timeout=1.5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         scores: dict[str, float] = {}
-        for hit in data.get("results", []):
-            doc_id = str(hit.get("document_id") or hit.get("id") or "")
+        for hit in data.get("hits", data.get("results", [])):
+            meta = hit.get("metadata") or {}
+            doc_id = str(meta.get("memory_id") or hit.get("id") or hit.get("document_id") or "")
             if doc_id:
                 scores[doc_id] = max(scores.get(doc_id, 0.0), float(hit.get("score") or 0.0))
         return scores

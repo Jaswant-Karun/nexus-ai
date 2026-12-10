@@ -1,109 +1,128 @@
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
+import { prisma } from "@/lib/prisma";
 
-/**
- * Projects are not yet a Prisma model — this route returns seeded mock data
- * scoped to the authenticated user. When a Project model is added to the
- * schema, replace the mock list with prisma.project.findMany(...).
- */
+function formatProject(
+  p: {
+    id: string;
+    name: string;
+    description: string;
+    status: string;
+    progress: number;
+    organizationId: string;
+    ownerId: string;
+    createdAt: Date;
+    updatedAt: Date;
+    owner?: { name: string | null; email: string };
+    members?: Array<{ role: string; userId: string; user?: { name: string | null; email: string } }>;
+    _count?: { memories?: number; members?: number };
+  },
+  currentUserId: string,
+) {
+  const memberNames = (p.members ?? []).map((m) => m.user?.name || m.user?.email || m.userId);
+  const myMembership = (p.members ?? []).find((m) => m.userId === currentUserId);
+  const myRole = p.ownerId === currentUserId ? "OWNER" : myMembership?.role ?? "VIEWER";
 
-interface Project {
-  id: string;
-  name: string;
-  desc: string;
-  status: string;
-  progress: number;
-  tasksCount: number;
-  members: string[];
-  updated: string;
-  startDate: string;
-  dueDate: string;
+  return {
+    id: p.id,
+    name: p.name,
+    desc: p.description,
+    description: p.description,
+    status: p.status,
+    progress: p.progress,
+    tasksCount: p._count?.memories ?? 0,
+    memoriesCount: p._count?.memories ?? 0,
+    membersCount: p._count?.members ?? memberNames.length,
+    members: memberNames.length > 0 ? memberNames : [p.owner?.name || p.owner?.email || "Owner"],
+    role: myRole,
+    organizationId: p.organizationId,
+    ownerId: p.ownerId,
+    updated: p.updatedAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+    createdAt: p.createdAt.toISOString(),
+  };
 }
 
-const SEED_PROJECTS: Project[] = [
-  {
-    id: 'proj-food-delivery',
-    name: 'Food Delivery Platform Architecture',
-    desc: 'Autonomous multi-agent system specification, real-time dispatch, and PostgreSQL pgvector schema.',
-    status: 'In Progress',
-    progress: 75,
-    tasksCount: 24,
-    members: ['Jaswant Karun', 'Agent 3 Critic', 'Orchestrator'],
-    updated: '20 minutes ago',
-    startDate: 'Aug 20, 2026',
-    dueDate: 'Sep 20, 2026',
-  },
-  {
-    id: 'proj-enterprise-rag',
-    name: 'Enterprise Hybrid RAG Knowledge Engine',
-    desc: 'Integration between pgvector, Neo4j knowledge graphs, and semantic embeddings for corporate document search.',
-    status: 'Active',
-    progress: 90,
-    tasksCount: 18,
-    members: ['Jaswant Karun', 'Research Agent'],
-    updated: '2 hours ago',
-    startDate: 'Aug 1, 2026',
-    dueDate: 'Sep 15, 2026',
-  },
-  {
-    id: 'proj-agent-marketplace',
-    name: 'Autonomous Agent Marketplace & Sandbox',
-    desc: 'Public and private agent persona directory with gVisor container isolation and micro-billing.',
-    status: 'Planning',
-    progress: 35,
-    tasksCount: 42,
-    members: ['Jaswant Karun', 'Full-Stack Synthesizer'],
-    updated: 'Yesterday',
-    startDate: 'Sep 1, 2026',
-    dueDate: 'Oct 15, 2026',
-  },
-];
+export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
 
-export async function GET() {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
+    const projects = await prisma.project.findMany({
+      where: {
+        organizationId: auth.user.orgId,
+        OR: [
+          { ownerId: auth.user.sub },
+          { members: { some: { userId: auth.user.sub } } },
+        ],
+      },
+      include: {
+        owner: { select: { name: true, email: true } },
+        members: {
+          include: { user: { select: { name: true, email: true } } },
+        },
+        _count: { select: { memories: true, members: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+    });
 
-    return NextResponse.json({ success: true, data: SEED_PROJECTS });
+    return NextResponse.json({
+      success: true,
+      data: projects.map((p) => formatProject(p, auth.user.sub)),
+    });
   } catch (err) {
     console.error("[projects GET]", err);
-    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Failed to load projects" }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth.ok) return auth.response;
+
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
-
-    const body = await req.json() as Partial<Project>;
-
-    if (!body.name?.trim()) {
-      return NextResponse.json({ success: false, error: "name is required" }, { status: 400 });
-    }
-
-    // In-memory creation — returns the object as if persisted
-    const project: Project = {
-      id: `proj-${Date.now()}`,
-      name: body.name.trim(),
-      desc: body.desc?.trim() ?? '',
-      status: body.status ?? 'Planning',
-      progress: body.progress ?? 0,
-      tasksCount: body.tasksCount ?? 0,
-      members: body.members ?? [user.email],
-      updated: 'Just now',
-      startDate: body.startDate ?? new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      dueDate: body.dueDate ?? '—',
+    const body = (await req.json()) as {
+      name?: string;
+      desc?: string;
+      description?: string;
+      status?: string;
+      progress?: number;
     };
 
-    return NextResponse.json({ success: true, data: project }, { status: 201 });
+    const name = body.name?.trim();
+    if (!name) {
+      return NextResponse.json({ success: false, error: "Project name is required" }, { status: 400 });
+    }
+
+    const created = await prisma.project.create({
+      data: {
+        name,
+        description: (body.description ?? body.desc ?? "").trim(),
+        status: body.status?.trim() || "Active",
+        progress: typeof body.progress === "number" ? Math.max(0, Math.min(100, Math.round(body.progress))) : 0,
+        organizationId: auth.user.orgId,
+        ownerId: auth.user.sub,
+        members: {
+          create: {
+            userId: auth.user.sub,
+            role: "OWNER",
+          },
+        },
+      },
+      include: {
+        owner: { select: { name: true, email: true } },
+        members: {
+          include: { user: { select: { name: true, email: true } } },
+        },
+        _count: { select: { memories: true, members: true } },
+      },
+    });
+
+    return NextResponse.json({ success: true, data: formatProject(created, auth.user.sub) }, { status: 201 });
   } catch (err) {
     console.error("[projects POST]", err);
-    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Failed to create project" }, { status: 500 });
   }
 }
