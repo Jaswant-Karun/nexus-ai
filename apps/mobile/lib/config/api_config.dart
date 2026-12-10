@@ -218,6 +218,20 @@ class ApiConfig {
   static String get orchestrationPlanUrl => '$webApiBaseUrl/api/orchestration/plan';
   static String get orchestrationExecuteUrl => '$webApiBaseUrl/api/orchestration/execute';
   static String get orchestrationReportUrl => '$webApiBaseUrl/api/orchestration/report';
+  static String get orchestrationExecutionsUrl => '$webApiBaseUrl/api/orchestration/executions';
+  static String orchestrationExecutionDetailUrl(String id) =>
+      '$webApiBaseUrl/api/orchestration/executions/$id';
+  static String orchestrationExecutionCancelUrl(String id) =>
+      '$webApiBaseUrl/api/orchestration/executions/$id/cancel';
+  static String orchestrationExecutionRetryUrl(String id) =>
+      '$webApiBaseUrl/api/orchestration/executions/$id/retry';
+  static String get gatewayOrchestrationExecutionsUrl => '$gatewayBaseUrl/api/v1/orchestration/executions';
+  static String gatewayOrchestrationExecutionDetailUrl(String id) =>
+      '$gatewayBaseUrl/api/v1/orchestration/executions/$id';
+  static String gatewayOrchestrationExecutionCancelUrl(String id) =>
+      '$gatewayBaseUrl/api/v1/orchestration/executions/$id/cancel';
+  static String gatewayOrchestrationExecutionRetryUrl(String id) =>
+      '$gatewayBaseUrl/api/v1/orchestration/executions/$id/retry';
   static String get chatUrl => '$webApiBaseUrl/api/chat';
   static String get chatAttachmentsUrl => '$webApiBaseUrl/api/chat/attachments';
   static String get conversationsUrl => '$webApiBaseUrl/api/conversations';

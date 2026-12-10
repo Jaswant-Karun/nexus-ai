@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import sys
 import tempfile
@@ -62,6 +63,8 @@ class TestRecommendationAgent(unittest.TestCase):
         self.assertTrue(dense_res.success)
         self.assertEqual(len(dense_res.data["recommendations"]), 2)
         self.assertIn("Qdrant", dense_res.data["recommendations"][0]["text"])
+        self.assertEqual(len(dense_res.data["alternatives"]), 2)
+        self.assertIn("level", dense_res.data["uncertainty"])
 
         with patch.object(
             _MOD,
@@ -74,7 +77,58 @@ class TestRecommendationAgent(unittest.TestCase):
         self.assertTrue(fallback_res.success)
         self.assertEqual(fallback_res.data["model"], "tf-cosine")
         self.assertIn("Qdrant", fallback_res.data["recommendations"][0]["text"])
+        self.assertEqual(fallback_res.data["uncertainty"]["level"], "high")
         self.assertEqual(get_agent_metrics("recommendation")["total_executions"], 2)
+
+    def test_multi_criteria_comparison_returns_alternatives_tradeoffs_and_uncertainty(self) -> None:
+        agent = _MOD.create_agent()
+        compare_json = {
+            "evaluation_criteria": [
+                {"name": "Offline Resilience", "weight": 0.4, "description": "Works without stable internet"},
+                {"name": "Operating Cost", "weight": 0.35, "description": "Recurring server/telemetry bills"},
+                {"name": "Maintainability", "weight": 0.25, "description": "Operational simplicity"},
+            ],
+            "alternatives": [
+                {
+                    "name": "Local SQLite + SMS Sync",
+                    "score": 8.6,
+                    "pros": ["Survives multi-day network outages"],
+                    "cons": ["Higher SMS gateway coordination"],
+                    "risks": ["Device storage loss without SD backup"],
+                    "evidence_alignment": "Aligned with 2G constraint",
+                },
+                {
+                    "name": "Cloud REST Polling",
+                    "score": 5.1,
+                    "pros": ["Simple server logic"],
+                    "cons": ["Fails in low-bandwidth dead zones"],
+                    "risks": ["High battery drain on retries"],
+                    "evidence_alignment": "Conflicts with rural connectivity gaps",
+                },
+            ],
+            "trade_offs": ["SQLite + SMS trades real-time dashboards for guaranteed offline continuity."],
+            "recommended_option": "Local SQLite + SMS Sync",
+            "rationale": "Only candidate meeting intermittent 2G requirements.",
+            "uncertainty": {
+                "level": "medium",
+                "reasons": ["Regional SMS carrier reliability not yet field-tested"],
+                "missing_data": ["Local telecom tariff rates"],
+            },
+        }
+        mock_resp = ProviderResponse(content=json.dumps(compare_json), model="gemini-2.5-flash", provider="gemini", total_tokens=115)
+        with patch("shared.base.complete_json", return_value=(compare_json, mock_resp)):
+            res = agent.execute(
+                {
+                    "task": "Compare synchronization architectures for rural telemetry",
+                    "data": {"mode": "compare", "alternatives": ["Local SQLite + SMS Sync", "Cloud REST Polling"]},
+                }
+            )
+        self.assertTrue(res.success)
+        self.assertEqual(res.data["recommended_option"], "Local SQLite + SMS Sync")
+        self.assertEqual(len(res.data["alternatives"]), 2)
+        self.assertEqual(len(res.data["evaluation_criteria"]), 3)
+        self.assertEqual(len(res.data["trade_offs"]), 1)
+        self.assertEqual(res.data["uncertainty"]["level"], "medium")
 
     def test_permissions_and_failure_isolation_when_no_candidates(self) -> None:
         agent = _MOD.create_agent()
@@ -83,10 +137,10 @@ class TestRecommendationAgent(unittest.TestCase):
             "forbidden",
         )
         with patch(
-            "shared.base.complete",
+            "shared.base.complete_json",
             side_effect=ProviderError(400, "bad input", provider="gemini", retryable=False),
         ):
-            failed = agent.execute({"task": "Recommend database", "max_retries": 0})
+            failed = agent.execute({"task": "Compare architecture A vs B", "max_retries": 0})
         self.assertEqual(failed.status, "failed")
 
 

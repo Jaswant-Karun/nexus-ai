@@ -40,7 +40,7 @@ class TestValidatorAgent(unittest.TestCase):
             os.environ["AGENT_DB_PATH"] = self._prev_db
         self._tmp.cleanup()
 
-    def test_deterministic_schema_failure_and_llm_validation(self) -> None:
+    def test_deterministic_schema_failure_type_checks_and_llm_validation(self) -> None:
         agent = _MOD.create_agent()
         bad_schema = agent.execute(
             {"task": '{"only_a": 1}', "data": {"schema": {"required": ["only_a", "missing_b"]}}}
@@ -48,6 +48,16 @@ class TestValidatorAgent(unittest.TestCase):
         self.assertTrue(bad_schema.success)
         self.assertFalse(bad_schema.data["valid"])
         self.assertEqual(bad_schema.data["verdict"], "fail")
+        self.assertGreaterEqual(len(bad_schema.data["schema_errors"]), 1)
+
+        bad_type = agent.execute(
+            {
+                "task": '{"count": true}',
+                "data": {"schema": {"required": ["count"], "properties": {"count": {"type": "integer"}}}},
+            }
+        )
+        self.assertFalse(bad_type.data["valid"])
+        self.assertIn("expected integer, got boolean", bad_type.data["schema_errors"][0])
 
         llm_payload = {
             "valid": True,
@@ -67,7 +77,38 @@ class TestValidatorAgent(unittest.TestCase):
         self.assertTrue(ok_res.success)
         self.assertTrue(ok_res.data["passed"])
         self.assertEqual(ok_res.data["score"], 92)
-        self.assertEqual(get_agent_metrics("validator")["total_executions"], 2)
+        self.assertEqual(get_agent_metrics("validator")["total_executions"], 3)
+
+    def test_detects_missing_sections_bad_citations_incomplete_workflow_and_math_errors(self) -> None:
+        llm_resp = ProviderResponse(content="{}", model="gemini-2.5-flash", provider="gemini", total_tokens=50)
+        agent = _MOD.create_agent()
+        content = (
+            "## Executive Summary\n"
+            "As shown in [Doc 4], 10 + 20 = 35 and 50% of 200 = 80.\n"
+        )
+        with patch("shared.base.complete_json", return_value=({"score": 90, "safe": True, "hallucinations_detected": False}, llm_resp)):
+            res = agent.execute(
+                {
+                    "task": content,
+                    "documents": ["Only one source document exists."],
+                    "data": {
+                        "required_sections": ["Executive Summary", "Cost Assessment", "Risks"],
+                        "workflow_state": {
+                            "total_nodes": 4,
+                            "completed_nodes": ["node-1", "node-2"],
+                            "failed_nodes": ["node-3"],
+                            "agent_outputs": {"Research Agent": "Failed: timeout"},
+                        },
+                    },
+                }
+            )
+        self.assertTrue(res.success)
+        self.assertFalse(res.data["passed"])
+        self.assertEqual(res.data["verdict"], "fail")
+        self.assertEqual(res.data["missing_sections"], ["Cost Assessment", "Risks"])
+        self.assertGreaterEqual(len(res.data["citation_issues"]), 1)
+        self.assertEqual(len(res.data["numerical_issues"]), 2)
+        self.assertGreaterEqual(len(res.data["missing_or_failed_agents"]), 2)
 
     def test_permissions_timeout_and_failure_isolation(self) -> None:
         agent = _MOD.create_agent()

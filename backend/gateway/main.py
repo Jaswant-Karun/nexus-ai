@@ -217,6 +217,13 @@ class AgentRunPayload(BaseModel):
 class OrchestrationPayload(BaseModel):
     problem: str = Field(min_length=10, max_length=4000)
     context: str | None = Field(default=None, max_length=4000)
+    clarifications: dict[str, str] | None = None
+    documents: list[str] | None = None
+    model: str | None = Field(default=None, max_length=100)
+    execution_mode: str | None = Field(default=None, max_length=24)
+    max_retries: int | None = Field(default=None, ge=0, le=3)
+    max_qc_revisions: int | None = Field(default=None, ge=0, le=2)
+    node_timeout_seconds: float | None = Field(default=None, ge=0.5, le=180.0)
     request_id: str | None = Field(default=None, max_length=128)
 
 
@@ -975,6 +982,71 @@ async def proxy_orchestration(
     if upstream.status_code >= 400:
         err_body = upstream.json() if "application/json" in upstream.headers.get("content-type", "") else {}
         detail = err_body.get("detail") or err_body.get("error") or upstream.text
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "core-api"})
+
+
+@app.get("/api/v1/orchestration/executions", tags=["Orchestration"])
+async def list_orchestration_executions(
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    request_id = getattr(request.state, "request_id", "")
+    qs = f"?{request.url.query}" if request.url.query else ""
+    upstream = await _forward_with_retry(
+        service_name="core-api",
+        target_url=f"{settings.core_api_url}/v1/orchestration/executions{qs}",
+        request=request,
+        principal=principal,
+        timeout_s=settings.default_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "core-api"})
+
+
+@app.get("/api/v1/orchestration/executions/{execution_id}", tags=["Orchestration"])
+async def get_orchestration_execution(
+    execution_id: str,
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    request_id = getattr(request.state, "request_id", "")
+    upstream = await _forward_with_retry(
+        service_name="core-api",
+        target_url=f"{settings.core_api_url}/v1/orchestration/executions/{execution_id}",
+        request=request,
+        principal=principal,
+        timeout_s=settings.default_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
+        raise HTTPException(status_code=upstream.status_code, detail=str(detail))
+    return _success_payload(request_id, upstream.json(), meta={"upstream": "core-api"})
+
+
+@app.post("/api/v1/orchestration/executions/{execution_id}/{op}", tags=["Orchestration"])
+async def control_orchestration_execution(
+    execution_id: str,
+    op: str,
+    request: Request,
+    principal: GatewayPrincipal = Depends(authenticate_request),
+) -> dict[str, Any]:
+    if op not in {"cancel", "retry"}:
+        raise HTTPException(status_code=400, detail=f"Unsupported orchestration control action: {op}")
+    require_roles(principal, {"ADMIN", "MEMBER", "SYSTEM"})
+    request_id = getattr(request.state, "request_id", "")
+    upstream = await _forward_with_retry(
+        service_name="core-api",
+        target_url=f"{settings.core_api_url}/v1/orchestration/executions/{execution_id}/{op}",
+        request=request,
+        principal=principal,
+        json_body={},
+        timeout_s=settings.ai_timeout_s,
+    )
+    if upstream.status_code >= 400:
+        detail = upstream.json().get("detail", upstream.text) if upstream.content else upstream.reason_phrase
         raise HTTPException(status_code=upstream.status_code, detail=str(detail))
     return _success_payload(request_id, upstream.json(), meta={"upstream": "core-api"})
 

@@ -292,6 +292,9 @@ class AiService {
     String url,
     String problem, {
     String? context,
+    Map<String, String>? clarifications,
+    String executionMode = 'auto',
+    String? requestId,
   }) async {
     final clean = problem.trim();
     if (clean.length < 10) {
@@ -304,8 +307,11 @@ class AiService {
         body: {
           'problem': clean,
           if (context != null && context.trim().isNotEmpty) 'context': context.trim(),
+          if (clarifications != null && clarifications.isNotEmpty) 'clarifications': clarifications,
+          'execution_mode': executionMode,
+          if (requestId != null && requestId.trim().isNotEmpty) 'request_id': requestId.trim(),
         },
-        timeout: const Duration(seconds: 60),
+        timeout: const Duration(seconds: 90),
       );
       if (data is Map<String, dynamic>) {
         if (data['data'] is Map<String, dynamic> && data['execution'] == null) {
@@ -322,17 +328,150 @@ class AiService {
   }
 
   /// Request multi-agent orchestration plan (`POST /api/orchestration/plan`).
-  Future<Map<String, dynamic>> createPlan(String problem, {String? context}) {
-    return _postOrchestration(ApiConfig.orchestrationPlanUrl, problem, context: context);
+  Future<Map<String, dynamic>> createPlan(
+    String problem, {
+    String? context,
+    Map<String, String>? clarifications,
+    String executionMode = 'auto',
+  }) {
+    return _postOrchestration(
+      ApiConfig.orchestrationPlanUrl,
+      problem,
+      context: context,
+      clarifications: clarifications,
+      executionMode: executionMode,
+    );
   }
 
   /// Execute the multi-agent council (`POST /api/orchestration/execute`).
-  Future<Map<String, dynamic>> executeOrchestration(String problem, {String? context}) {
-    return _postOrchestration(ApiConfig.orchestrationExecuteUrl, problem, context: context);
+  Future<Map<String, dynamic>> executeOrchestration(
+    String problem, {
+    String? context,
+    Map<String, String>? clarifications,
+    String executionMode = 'auto',
+  }) {
+    return _postOrchestration(
+      ApiConfig.orchestrationExecuteUrl,
+      problem,
+      context: context,
+      clarifications: clarifications,
+      executionMode: executionMode,
+    );
   }
 
   /// Generate a validated solution report (`POST /api/orchestration/report`).
-  Future<Map<String, dynamic>> generateSolutionReport(String problem, {String? context}) {
-    return _postOrchestration(ApiConfig.orchestrationReportUrl, problem, context: context);
+  Future<Map<String, dynamic>> generateSolutionReport(
+    String problem, {
+    String? context,
+    String? requestId,
+  }) {
+    return _postOrchestration(
+      ApiConfig.orchestrationReportUrl,
+      problem,
+      context: context,
+      requestId: requestId,
+    );
   }
+
+  /// Fetch persisted AWSE execution history (`GET /api/orchestration/executions`).
+  Future<List<Map<String, dynamic>>> listAwseExecutions({int limit = 25}) async {
+    await ApiConfig.init();
+    ApiException? lastErr;
+    for (final url in [
+      '${ApiConfig.orchestrationExecutionsUrl}?limit=$limit',
+      '${ApiConfig.gatewayOrchestrationExecutionsUrl}?limit=$limit',
+    ]) {
+      try {
+        final data = await ApiService.instance.get(url, timeout: const Duration(seconds: 10));
+        if (data is List) {
+          return data.whereType<Map<String, dynamic>>().toList();
+        }
+        if (data is Map<String, dynamic> && data['data'] is List) {
+          return (data['data'] as List).whereType<Map<String, dynamic>>().toList();
+        }
+      } on ApiException catch (err) {
+        lastErr = err;
+        if (err.statusCode == 401 || err.statusCode == 403) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
+        }
+      }
+    }
+    throw AiServiceException(
+      lastErr?.message ?? 'Unable to fetch AWSE execution history.',
+      statusCode: lastErr?.statusCode ?? 503,
+    );
+  }
+
+  /// Fetch full persisted AWSE execution detail (`GET /api/orchestration/executions/:id`).
+  Future<Map<String, dynamic>> getAwseExecutionDetail(String executionId) async {
+    await ApiConfig.init();
+    final encoded = Uri.encodeComponent(executionId.trim());
+    ApiException? lastErr;
+    for (final url in [
+      ApiConfig.orchestrationExecutionDetailUrl(encoded),
+      ApiConfig.gatewayOrchestrationExecutionDetailUrl(encoded),
+    ]) {
+      try {
+        final data = await ApiService.instance.get(url, timeout: const Duration(seconds: 10));
+        if (data is Map<String, dynamic>) {
+          if (data['data'] is Map<String, dynamic> && data['execution'] == null) {
+            return data['data'] as Map<String, dynamic>;
+          }
+          return data;
+        }
+      } on ApiException catch (err) {
+        lastErr = err;
+        if (err.statusCode == 401 || err.statusCode == 403 || err.statusCode == 404) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
+        }
+      }
+    }
+    throw AiServiceException(
+      lastErr?.message ?? 'Unable to load AWSE execution.',
+      statusCode: lastErr?.statusCode ?? 503,
+    );
+  }
+
+  Future<Map<String, dynamic>> _controlAwseExecution(String executionId, String op) async {
+    await ApiConfig.init();
+    final encoded = Uri.encodeComponent(executionId.trim());
+    final webUrl = op == 'cancel'
+        ? ApiConfig.orchestrationExecutionCancelUrl(encoded)
+        : ApiConfig.orchestrationExecutionRetryUrl(encoded);
+    final gwUrl = op == 'cancel'
+        ? ApiConfig.gatewayOrchestrationExecutionCancelUrl(encoded)
+        : ApiConfig.gatewayOrchestrationExecutionRetryUrl(encoded);
+
+    ApiException? lastErr;
+    for (final url in [webUrl, gwUrl]) {
+      try {
+        final data = await ApiService.instance.post(
+          url,
+          body: const {},
+          timeout: const Duration(seconds: 90),
+        );
+        if (data is Map<String, dynamic>) {
+          if (data['data'] is Map<String, dynamic> && data['execution'] == null) {
+            return data['data'] as Map<String, dynamic>;
+          }
+          return data;
+        }
+      } on ApiException catch (err) {
+        lastErr = err;
+        if (err.statusCode == 401 || err.statusCode == 403 || err.statusCode == 404) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
+        }
+      }
+    }
+    throw AiServiceException(
+      lastErr?.message ?? 'Unable to $op AWSE execution.',
+      statusCode: lastErr?.statusCode ?? 503,
+    );
+  }
+
+  Future<Map<String, dynamic>> cancelAwseExecution(String executionId) =>
+      _controlAwseExecution(executionId, 'cancel');
+
+  Future<Map<String, dynamic>> retryAwseExecution(String executionId) =>
+      _controlAwseExecution(executionId, 'retry');
 }

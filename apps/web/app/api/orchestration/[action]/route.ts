@@ -35,7 +35,18 @@ export async function POST(req: NextRequest, { params }: Params) {
     });
   }
 
-  let body: { problem?: unknown; context?: unknown; request_id?: unknown };
+  let body: {
+    problem?: unknown;
+    context?: unknown;
+    clarifications?: unknown;
+    documents?: unknown;
+    model?: unknown;
+    execution_mode?: unknown;
+    max_retries?: unknown;
+    max_qc_revisions?: unknown;
+    node_timeout_seconds?: unknown;
+    request_id?: unknown;
+  };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -58,18 +69,42 @@ export async function POST(req: NextRequest, { params }: Params) {
       ? body.context.trim().slice(0, 4000)
       : undefined;
 
+  const upstreamBody: Record<string, unknown> = {
+    problem,
+    ...(context ? { context } : {}),
+    request_id: typeof body.request_id === "string" ? body.request_id : requestId,
+  };
+
+  if (body.clarifications && typeof body.clarifications === "object" && !Array.isArray(body.clarifications)) {
+    upstreamBody.clarifications = body.clarifications;
+  }
+  if (Array.isArray(body.documents) && body.documents.length > 0) {
+    upstreamBody.documents = body.documents.slice(0, 20).map(String);
+  }
+  if (typeof body.model === "string" && body.model.trim()) {
+    upstreamBody.model = body.model.trim();
+  }
+  if (typeof body.execution_mode === "string" && ["auto", "sequential", "parallel"].includes(body.execution_mode)) {
+    upstreamBody.execution_mode = body.execution_mode;
+  }
+  if (typeof body.max_retries === "number" && Number.isFinite(body.max_retries)) {
+    upstreamBody.max_retries = Math.min(3, Math.max(0, Math.round(body.max_retries)));
+  }
+  if (typeof body.max_qc_revisions === "number" && Number.isFinite(body.max_qc_revisions)) {
+    upstreamBody.max_qc_revisions = Math.min(2, Math.max(0, Math.round(body.max_qc_revisions)));
+  }
+  if (typeof body.node_timeout_seconds === "number" && Number.isFinite(body.node_timeout_seconds)) {
+    upstreamBody.node_timeout_seconds = Math.min(180, Math.max(0.5, body.node_timeout_seconds));
+  }
+
   return proxyToUpstream({
     service: "core-api",
     path: `/v1/orchestration/${action}`,
     req,
     user: auth.user,
     method: "POST",
-    body: {
-      problem,
-      ...(context ? { context } : {}),
-      request_id: typeof body.request_id === "string" ? body.request_id : requestId,
-    },
-    timeoutMs: 90_000,
+    body: upstreamBody,
+    timeoutMs: 110_000,
     requestId,
   });
 }

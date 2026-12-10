@@ -1,302 +1,254 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { 
-  GitFork, 
-  Plus, 
-  Search, 
-  Play, 
-  Clock, 
-  CheckCircle2, 
-  Zap, 
-  Sparkles, 
-  Calendar, 
-  ArrowUpRight, 
-  Activity, 
-  Sliders,
-  Workflow,
-  Cpu,
+import {
+  listAwseExecutions,
+  type AwseExecutionSummary,
+} from '@/services/orchestration.service';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  GitFork,
+  Plus,
   RefreshCw,
-  Terminal,
-  ShieldCheck
+  Search,
+  Sparkles,
+  Workflow,
 } from 'lucide-react';
 
 const workflowsSubnav = [
   { label: 'Workflows Hub', href: '/workflows' },
+  { label: 'AWSE Synthesis', href: '/problem-understanding' },
   { label: 'New Workflow', href: '/workflows/create' },
   { label: 'DAG Editor', href: '/workflows/editor' },
   { label: 'Templates', href: '/workflows/templates' },
   { label: 'Live Execution', href: '/workflows/execution' },
   { label: 'Run History', href: '/workflows/history' },
-  { label: 'Scheduler', href: '/workflows/scheduler' },
-  { label: 'Analytics', href: '/workflows/analytics' },
 ];
 
-const mockWorkflows = [
-  {
-    id: 'wf-food-delivery',
-    name: 'Food Delivery System Architecture',
-    description: 'Autonomous 4-agent pipeline for backend, schema, consensus verification, and API contracts.',
-    nodesCount: 4,
-    status: 'Active',
-    trigger: 'Webhook / Manual',
-    lastRun: '12 minutes ago',
-    successRate: '100%',
-    author: 'Jaswant Karun'
-  },
-  {
-    id: 'wf-multi-agent-collab',
-    name: 'Nexus Multi-Agent Collaboration (n8n Engine)',
-    description: 'n8n integrated pipeline: Ingest -> Researcher -> Agent 3 Critic -> Code Synthesizer.',
-    nodesCount: 5,
-    status: 'Active',
-    trigger: 'Webhook (/nexus-multi-agent)',
-    lastRun: 'Just now',
-    successRate: '99.4%',
-    author: 'n8n Orchestrator'
-  },
-  {
-    id: 'wf-vector-sync',
-    name: 'PostgreSQL pgvector Continuous Sync',
-    description: 'Watches storage folder, extracts semantic chunks, and regenerates vector embeddings.',
-    nodesCount: 3,
-    status: 'Scheduled',
-    trigger: 'Storage Event',
-    lastRun: '3 hours ago',
-    successRate: '100%',
-    author: 'Data Engine'
-  }
-];
+interface SavedWorkflowRecord {
+  id: string;
+  name: string;
+  description: string;
+  status: string;
+  nodes: unknown[];
+  edges: unknown[];
+  updatedAt: string;
+}
 
-export default function WorkflowsHubPage() {
-  const [workflows, setWorkflows] = useState(mockWorkflows);
+export default function WorkflowsPage() {
+  const [awseRuns, setAwseRuns] = useState<AwseExecutionSummary[]>([]);
+  const [savedWorkflows, setSavedWorkflows] = useState<SavedWorkflowRecord[]>([]);
   const [search, setSearch] = useState('');
-  
-  // n8n Live Integration State
-  const [n8nStatus, setN8nStatus] = useState<'CHECKING' | 'ONLINE' | 'STANDBY'>('CHECKING');
-  const [n8nRunning, setN8nRunning] = useState(false);
-  const [n8nResult, setN8nResult] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const checkStatus = async () => {
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      const res = await fetch('/api/workflows/n8n');
-      const data = await res.json();
-      setN8nStatus(data.status === 'ONLINE' ? 'ONLINE' : 'STANDBY');
-    } catch {
-      setN8nStatus('STANDBY');
-    }
-  };
+      const [execRes, wfRes] = await Promise.allSettled([
+        listAwseExecutions(20),
+        fetch('/api/workflows', { cache: 'no-store' }),
+      ]);
 
-  useEffect(() => {
-    checkStatus();
+      let loadedAny = false;
+      if (execRes.status === 'fulfilled') {
+        setAwseRuns(execRes.value);
+        loadedAny = true;
+      }
+      if (wfRes.status === 'fulfilled' && wfRes.value.ok) {
+        const body = await wfRes.value.json().catch(() => ({}));
+        setSavedWorkflows(Array.isArray(body?.data) ? body.data : []);
+        loadedAny = true;
+      }
+      if (!loadedAny) {
+        setError('Unable to reach AWSE or Workspace Workflow API.');
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load workflows');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const triggerN8nWorkflow = async (type: 'single' | 'multi-agent') => {
-    setN8nRunning(true);
-    setN8nResult(null);
-    try {
-      const payload = type === 'multi-agent'
-        ? { type: 'multi-agent', goal: 'Autonomous cloud backend deployment and verification' }
-        : { type: 'single', prompt: 'Coordinate multi-agent task execution and verify security compliance', model: 'gemini-2.5-flash' };
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
-      const res = await fetch('/api/workflows/n8n', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      setN8nResult(data);
-    } catch (err: any) {
-      setN8nResult({ success: false, error: err.message || 'Execution failed' });
-    } finally {
-      setN8nRunning(false);
-    }
-  };
+  const filteredRuns = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return awseRuns;
+    return awseRuns.filter(
+      (r) =>
+        r.problem.toLowerCase().includes(q) ||
+        r.domain.toLowerCase().includes(q) ||
+        r.execution_id.toLowerCase().includes(q),
+    );
+  }, [awseRuns, search]);
 
-  const filtered = workflows.filter(w =>
-    w.name.toLowerCase().includes(search.toLowerCase()) ||
-    w.description.toLowerCase().includes(search.toLowerCase())
-  );
+  const completedCount = awseRuns.filter((r) => r.status === 'completed').length;
 
   return (
     <ModuleLayout
-      title="Workflow DAG Orchestrator"
-      subtitle="Assemble, test, and schedule high-resilience multi-agent Directed Acyclic Graphs"
+      title="Adaptive Workflow Engine & Pipelines"
+      subtitle="Live AWSE multi-agent DAG executions paired with saved workspace workflow graphs"
       subnav={workflowsSubnav}
       actions={
-        <div className="flex items-center gap-2">
-          <Link
-            href="/workflow"
-            className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5"
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5"
           >
-            <Zap className="w-3.5 h-3.5 text-indigo-400" /> GPT-4o AI Generator
-          </Link>
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
           <Link
-            href="/workflows/create"
-            className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-600/30 flex items-center gap-1.5"
+            href="/problem-understanding"
+            className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5"
           >
-            <Plus className="w-3.5 h-3.5" /> Create New Workflow
+            <Sparkles className="w-3.5 h-3.5" /> New AWSE Synthesis
           </Link>
         </div>
       }
     >
       <div className="space-y-6">
-        {/* Metric Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <div className="text-xs text-slate-400 mb-1">Active DAG Workflows</div>
-            <div className="text-2xl font-bold text-white">3 Pipelines</div>
+          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <div className="text-xs text-slate-400">AWSE Persisted Runs</div>
+            <div className="text-2xl font-bold text-white mt-1">{awseRuns.length}</div>
             <div className="text-xs text-emerald-400 mt-1 flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3" /> All systems healthy
+              <CheckCircle2 className="w-3.5 h-3.5" /> {completedCount} completed cleanly
             </div>
           </div>
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <div className="text-xs text-slate-400 mb-1">Executions (24h)</div>
-            <div className="text-2xl font-bold text-white">1,429 Runs</div>
-            <div className="text-xs text-indigo-400 mt-1">Average execution: 34s</div>
+          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <div className="text-xs text-slate-400">Saved Workspace DAGs</div>
+            <div className="text-2xl font-bold text-white mt-1">{savedWorkflows.length}</div>
+            <div className="text-xs text-indigo-400 mt-1">PostgreSQL persisted</div>
           </div>
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <div className="text-xs text-slate-400 mb-1">Execution Convergence</div>
-            <div className="text-2xl font-bold text-white">99.2%</div>
-            <div className="text-xs text-emerald-400 mt-1">Autonomous error recovery</div>
+          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <div className="text-xs text-slate-400">Live Engine Mode</div>
+            <div className="text-2xl font-bold text-white mt-1">DAG + Recovery</div>
+            <div className="text-xs text-slate-400 mt-1">Parallel &amp; sequential stages</div>
           </div>
         </div>
 
-        {/* ─── n8n Automation Engine Control Center ─────────────────── */}
-        <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/40 via-slate-900/60 to-purple-950/30 border border-indigo-500/20 backdrop-blur-xl shadow-lg">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shadow-inner">
-                <Workflow className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-white">n8n Automation & Webhook Orchestrator</h3>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 ${
-                    n8nStatus === 'ONLINE'
-                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                      : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                  }`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${n8nStatus === 'ONLINE' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-                    {n8nStatus === 'ONLINE' ? 'n8n ONLINE (Port 5678)' : 'STANDBY / AUTONOMOUS FALLBACK'}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-400">
-                  Headless visual orchestrator wiring multi-agent council webhooks directly into NEXUS web and mobile runtimes.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => triggerN8nWorkflow('single')}
-                disabled={n8nRunning}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5 shadow"
-              >
-                <Cpu className={`w-3.5 h-3.5 ${n8nRunning ? 'animate-spin' : 'text-indigo-400'}`} />
-                Run Master Agent
-              </button>
-              <button
-                onClick={() => triggerN8nWorkflow('multi-agent')}
-                disabled={n8nRunning}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-600/30 flex items-center gap-1.5"
-              >
-                <Play className="w-3.5 h-3.5 fill-white" />
-                {n8nRunning ? 'Executing n8n Pipeline...' : 'Run Multi-Agent Collab'}
-              </button>
-            </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+          <div className="relative w-full sm:max-w-md">
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search AWSE executions by problem, domain, or ID..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:border-indigo-500 outline-none"
+            />
           </div>
+          <Link
+            href="/workflows/create"
+            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 self-start sm:self-center"
+          >
+            <Plus className="w-3.5 h-3.5" /> Create Manual Workflow
+          </Link>
+        </div>
 
-          {/* n8n Live Result Display */}
-          {n8nResult && (
-            <div className="mt-4 p-4 rounded-xl bg-slate-950/80 border border-slate-800 text-xs font-mono text-slate-300">
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80">
-                <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Execution Result ({n8nResult.workflow || 'Pipeline Run'})
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  Engine: <strong className="text-indigo-300">{n8nResult.engine || 'n8n/nexus'}</strong> • Time: {n8nResult.executionDurationMs || 340}ms
-                </span>
-              </div>
-              <div className="whitespace-pre-wrap max-h-48 overflow-y-auto leading-relaxed text-slate-300">
-                {typeof n8nResult.output === 'string' ? n8nResult.output : JSON.stringify(n8nResult, null, 2)}
-              </div>
+        {error && (
+          <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              {error}
+            </span>
+            <button type="button" onClick={() => void loadData()} className="px-3 py-1 rounded-lg bg-rose-500/20 font-semibold">
+              Retry
+            </button>
+          </div>
+        )}
+
+        <div className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Synthesized AWSE Executions ({filteredRuns.length})
+          </h2>
+          {loading && filteredRuns.length === 0 ? (
+            <div className="h-44 rounded-2xl bg-slate-900/50 border border-slate-800 animate-pulse" />
+          ) : filteredRuns.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-slate-900/50 border border-slate-800 text-center space-y-2">
+              <Workflow className="w-8 h-8 text-slate-500 mx-auto" />
+              <div className="text-sm font-semibold text-white">No AWSE executions yet</div>
+              <p className="text-xs text-slate-400">
+                Launch AWSE Synthesis to generate and run an adaptive multi-agent workflow DAG.
+              </p>
+              <Link
+                href="/problem-understanding"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold mt-2"
+              >
+                Open AWSE Cockpit <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredRuns.map((run) => (
+                <div
+                  key={run.execution_id}
+                  className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-indigo-300">{run.execution_id}</span>
+                      <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">
+                        {run.status} • {run.confidence}%
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-white line-clamp-2">{run.problem}</p>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                      <span>Domain: {run.domain}</span>
+                      <span>• {run.complexity}</span>
+                      <span>• {run.completed_nodes}/{run.total_nodes} nodes</span>
+                    </div>
+                  </div>
+                  <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {run.start_time.slice(0, 16).replace('T', ' ')}
+                    </span>
+                    <Link
+                      href={`/workflows/execution?id=${encodeURIComponent(run.execution_id)}`}
+                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1"
+                    >
+                      <GitFork className="w-3 h-3" /> Inspect Run
+                    </Link>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
 
-        {/* Search */}
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <div className="relative w-full max-w-md">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search workflows by title or trigger..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-          <span className="text-xs text-slate-400 font-mono">
-            {filtered.length} Workflows
-          </span>
-        </div>
-
-        {/* Workflows List */}
-        <div className="space-y-4">
-          {filtered.map(wf => (
-            <div
-              key={wf.id}
-              className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-violet-400">
-                    <GitFork className="w-4 h-4" />
+        {savedWorkflows.length > 0 && (
+          <div className="space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Saved Workspace Workflows ({savedWorkflows.length})
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {savedWorkflows.map((wf) => (
+                <div key={wf.id} className="p-4 rounded-2xl bg-slate-900/50 border border-slate-800 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-white truncate">{wf.name}</div>
+                    <div className="text-xs text-slate-400 truncate">{wf.description || 'Custom DAG definition'}</div>
                   </div>
-                  <h3 className="text-base font-bold text-white group-hover:text-indigo-300 transition-colors">
-                    {wf.name}
-                  </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    {wf.status}
-                  </span>
+                  <Link
+                    href={`/workflows/${wf.id}`}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold shrink-0"
+                  >
+                    Open
+                  </Link>
                 </div>
-
-                <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-                  {wf.description}
-                </p>
-
-                <div className="flex items-center gap-4 text-xs text-slate-400 pt-1">
-                  <span>Nodes: <strong className="text-white font-mono">{wf.nodesCount}</strong></span>
-                  <span>•</span>
-                  <span>Trigger: <strong className="text-slate-300">{wf.trigger}</strong></span>
-                  <span>•</span>
-                  <span>Last run: {wf.lastRun}</span>
-                  <span>•</span>
-                  <span className="text-emerald-400 font-semibold">{wf.successRate} success</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 self-end md:self-center">
-                <Link
-                  href={`/workflows/${wf.id}`}
-                  className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-all"
-                >
-                  Configure
-                </Link>
-                <Link
-                  href="/workflows/execution"
-                  className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow flex items-center gap-1.5"
-                >
-                  <Play className="w-3 h-3 fill-white" /> Run DAG
-                </Link>
-              </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
     </ModuleLayout>
   );

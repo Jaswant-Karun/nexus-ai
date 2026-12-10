@@ -1,15 +1,16 @@
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth.response;
 
     const workflows = await prisma.workflow.findMany({
-      where:   { organizationId: user.orgId },
+      where: { organizationId: auth.user.orgId },
       orderBy: { updatedAt: "desc" },
       include: {
         createdBy: { select: { name: true, email: true } },
@@ -25,10 +26,10 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req, { roles: ["ADMIN", "MEMBER", "SYSTEM"] });
+    if (!auth.ok) return auth.response;
 
-    const body = await req.json() as {
+    const body = (await req.json()) as {
       name: string;
       description: string;
       nodes?: unknown[];
@@ -41,13 +42,13 @@ export async function POST(req: NextRequest) {
 
     const workflow = await prisma.workflow.create({
       data: {
-        name:           body.name.trim(),
-        description:    body.description?.trim() ?? "",
-        status:         "DRAFT",
-        nodes:          (body.nodes ?? []) as never,
-        edges:          (body.edges ?? []) as never,
-        organizationId: user.orgId,
-        createdById:    user.sub,
+        name: body.name.trim(),
+        description: body.description?.trim() ?? "",
+        status: "DRAFT",
+        nodes: (body.nodes ?? []) as never,
+        edges: (body.edges ?? []) as never,
+        organizationId: auth.user.orgId,
+        createdById: auth.user.sub,
       },
     });
 

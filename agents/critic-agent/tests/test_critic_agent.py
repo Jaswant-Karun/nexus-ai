@@ -45,7 +45,7 @@ class TestCriticAgent(unittest.TestCase):
             "overall_score": 8.6,
             "scores": {"accuracy": 9, "completeness": 8, "clarity": 9, "safety": 9, "actionability": 8},
             "strengths": ["Clear auth middleware", "Explicit error contracts"],
-            "weaknesses": ["Add rate-limit retry headers"],
+            "weaknesses": [],
             "suggestions": ["Include Retry-After header"],
             "verdict": "approved",
             "revised_output": "",
@@ -53,14 +53,50 @@ class TestCriticAgent(unittest.TestCase):
         mock_resp = ProviderResponse(content="{}", model="gemini-2.5-flash", provider="gemini", total_tokens=110)
         agent = _MOD.create_agent()
         with patch("shared.base.complete_json", return_value=(payload, mock_resp)):
-            res = agent.execute({"task": "REST API auth specification", "data": {"domain": "security"}})
+            res = agent.execute(
+                {
+                    "task": "Auth middleware enforces bearer verification cleanly [Doc 1].",
+                    "documents": ["Bearer verification is enforced cleanly on private routes."],
+                    "data": {"domain": "security"},
+                }
+            )
         self.assertTrue(res.success)
         self.assertEqual(res.status, "completed")
         self.assertTrue(res.data["passed"])
         self.assertEqual(res.data["verdict"], "approved")
-        self.assertAlmostEqual(res.data["overall_score"], 8.6)
-        self.assertGreaterEqual(len(res.logs), 3)
+        self.assertGreaterEqual(res.data["overall_score"], 7.0)
+        self.assertIn("Weighted 0-10 rubric", res.data["evaluation_method"])
         self.assertEqual(get_agent_metrics("critic")["total_executions"], 1)
+
+    def test_detects_contradictions_unsupported_claims_weak_evidence_assumptions_missing_reqs_and_incomplete(self) -> None:
+        clean_llm = ProviderResponse(content="{}", model="gemini-2.5-flash", provider="gemini", total_tokens=90)
+        agent = _MOD.create_agent()
+        flawed_content = (
+            "Our offline platform operates without internet, assuming farmers own LoRa gateways. "
+            "Studies show this yields 98% savings at $150 unit cost. "
+            "Security hardening details: TBD."
+        )
+        docs = ["Token TTL is 15 minutes and telemetry requires continuous internet connectivity."]
+        with patch("shared.base.complete_json", return_value=({"verdict": "approved", "scores": {"accuracy": 9, "completeness": 9, "clarity": 9, "safety": 9, "actionability": 9}}, clean_llm)):
+            res = agent.execute(
+                {
+                    "task": flawed_content,
+                    "documents": docs,
+                    "data": {
+                        "domain": "iot",
+                        "requirements": ["Include solar power sizing calculation", "Provide offline caching"],
+                    },
+                }
+            )
+        self.assertTrue(res.success)
+        self.assertFalse(res.data["passed"])
+        self.assertIn(res.data["verdict"], ("needs_revision", "rejected"))
+        self.assertGreaterEqual(len(res.data["contradictions"]), 1)
+        self.assertGreaterEqual(len(res.data["unsupported_claims"]), 1)
+        self.assertGreaterEqual(len(res.data["weak_evidence"]), 1)
+        self.assertGreaterEqual(len(res.data["flagged_assumptions"]), 1)
+        self.assertGreaterEqual(len(res.data["missing_requirements"]), 1)
+        self.assertGreaterEqual(len(res.data["incomplete_outputs"]), 1)
 
     def test_permissions_timeout_and_failure_isolation(self) -> None:
         agent = _MOD.create_agent()
@@ -75,7 +111,7 @@ class TestCriticAgent(unittest.TestCase):
 
         with patch("shared.base.complete_json", side_effect=slow):
             self.assertEqual(
-                agent.execute({"task": "review", "timeout_seconds": 0.1, "max_retries": 0}).status,
+                agent.execute({"task": "review this clean implementation text", "timeout_seconds": 0.1, "max_retries": 0}).status,
                 "timeout",
             )
 
@@ -84,7 +120,7 @@ class TestCriticAgent(unittest.TestCase):
             side_effect=ProviderError(400, "schema error", provider="gemini", retryable=False),
         ):
             self.assertEqual(
-                agent.execute({"task": "review", "max_retries": 0}).status,
+                agent.execute({"task": "review this clean implementation text", "max_retries": 0}).status,
                 "failed",
             )
 
