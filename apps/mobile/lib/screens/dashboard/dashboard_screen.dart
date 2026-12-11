@@ -12,6 +12,7 @@ import '../search/search_research_screen.dart';
 import '../notifications/notification_list.dart';
 import '../profile/profile_screen.dart';
 import '../projects/project_list_screen.dart';
+import '../reports/report_list.dart';
 import '../settings/settings_screen.dart';
 import '../tokens/token_screen.dart';
 import '../workflows/workflow_list.dart';
@@ -576,6 +577,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 10),
         Row(
           children: [
+            _actionBtn(context, Icons.assessment_rounded, 'Intelligence Reports', const Color(0xff14b8a6), () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ReportListScreen()),
+              );
+            }),
+            const SizedBox(width: 10),
             _actionBtn(context, Icons.settings_rounded, 'Platform Config', const Color(0xff64748b), () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SettingsScreen()),
