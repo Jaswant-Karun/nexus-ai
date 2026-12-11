@@ -232,6 +232,26 @@ class ApiConfig {
       '$gatewayBaseUrl/api/v1/orchestration/executions/$id/cancel';
   static String gatewayOrchestrationExecutionRetryUrl(String id) =>
       '$gatewayBaseUrl/api/v1/orchestration/executions/$id/retry';
+  static String get workflowsUrl => '$webApiBaseUrl/api/workflows';
+  static String workflowDetailUrl(String id) => '$webApiBaseUrl/api/workflows/$id';
+  static String get workflowValidateUrl => '$webApiBaseUrl/api/workflows/validate';
+  static String workflowExecuteUrl(String id) => '$webApiBaseUrl/api/workflows/$id/execute';
+  static String workflowVersionsUrl(String id) => '$webApiBaseUrl/api/workflows/$id/versions';
+  static String workflowVersionRestoreUrl(String id, int version) =>
+      '$webApiBaseUrl/api/workflows/$id/versions/$version/restore';
+  static String get workflowExecutionsUrl => '$webApiBaseUrl/api/workflows/executions';
+  static String workflowExecutionDetailUrl(String execId) =>
+      '$webApiBaseUrl/api/workflows/executions/$execId';
+  static String workflowExecutionCancelUrl(String execId) =>
+      '$webApiBaseUrl/api/workflows/executions/$execId/cancel';
+  static String workflowExecutionRetryUrl(String execId) =>
+      '$webApiBaseUrl/api/workflows/executions/$execId/retry';
+  static String workflowExecutionApproveUrl(String execId) =>
+      '$webApiBaseUrl/api/workflows/executions/$execId/approve';
+  static String get workflowSchedulesUrl => '$webApiBaseUrl/api/workflows/schedules';
+  static String workflowScheduleDetailUrl(String id) => '$webApiBaseUrl/api/workflows/schedules/$id';
+  static String get workflowSchedulesRunDueUrl => '$webApiBaseUrl/api/workflows/schedules/run-due';
+  static String get workflowAnalyticsUrl => '$webApiBaseUrl/api/workflows/analytics';
   static String get chatUrl => '$webApiBaseUrl/api/chat';
   static String get chatAttachmentsUrl => '$webApiBaseUrl/api/chat/attachments';
   static String get conversationsUrl => '$webApiBaseUrl/api/conversations';

@@ -407,7 +407,7 @@ async function executeSingleNode(params: {
           throw new Error(`Rejected unsafe or invalid webhook URL on "${node.label}".`);
         }
         const method = String(resolvedConfig.method ?? "POST").toUpperCase();
-        const res = await fetch(safeUrl, {
+        const res = await fetch(safeUrl.url, {
           method,
           headers: { "Content-Type": "application/json" },
           ...(method !== "GET"
@@ -421,7 +421,7 @@ async function executeSingleNode(params: {
         }
         return {
           output: {
-            url: safeUrl,
+            url: safeUrl.url,
             status: res.status,
             response: text.slice(0, 4000),
           },

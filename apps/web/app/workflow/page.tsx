@@ -1,431 +1,600 @@
-"use client";
-import { useState } from "react";
-import { Sidebar, WorkflowCanvas } from "@nexus/ui";
-import { AppNavbar } from "@/components/layout/AppNavbar";
-import { AppSidebar } from "@/components/sidebar/AppSidebar";
-import { generateWorkflow } from "@/lib/ai-client";
-import type { WorkflowNode, WorkflowEdge } from "@nexus/types";
+'use client';
 
-const DEFAULT_NODES: WorkflowNode[] = [
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import ModuleLayout from '@/components/layout/ModuleLayout';
+import WorkflowVerticalTimeline from '@/components/workflows/WorkflowVerticalTimeline';
+import { generateWorkflow } from '@/lib/ai-client';
+import {
+  WORKFLOW_BLUEPRINTS,
+  validateWorkflowDag,
+  type DagEdge,
+  type DagNode,
+  type DagNodeKind,
+} from '@/lib/workflow-schemas';
+import {
+  approveWorkflowExecutionApi,
+  cancelWorkflowExecutionApi,
+  createWorkflow,
+  executeWorkflow,
+  getWorkflowExecution,
+  retryWorkflowExecutionApi,
+  updateWorkflow,
+  type WorkflowExecutionDetail,
+} from '@/services/workflow.service';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  GitBranch,
+  Layers,
+  Play,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Sparkles,
+  Square,
+  Zap,
+} from 'lucide-react';
+
+const workflowsSubnav = [
+  { label: 'Workflows Hub', href: '/workflows' },
+  { label: 'AWSE Synthesis', href: '/problem-understanding' },
+  { label: 'New Workflow', href: '/workflows/create' },
+  { label: 'DAG Editor', href: '/workflows/editor' },
+  { label: 'Templates', href: '/workflows/templates' },
+  { label: 'Live Execution', href: '/workflows/execution' },
+  { label: 'Run History', href: '/workflows/history' },
+  { label: 'Scheduler', href: '/workflows/scheduler' },
+  { label: 'Analytics', href: '/workflows/analytics' },
+];
+
+const QUICK_GOALS = [
   {
-    id: "node_1",
-    kind: "trigger",
-    label: "HTTP Webhook Trigger",
-    config: { description: "Receives raw event payload and authenticates API request key" },
-    position: { x: 0, y: 0 }
+    label: 'Smart Irrigation Advisory',
+    goal: 'Research low-cost IoT smart irrigation strategies for small farmers, verify local knowledge docs, synthesize deployment steps, and require approval before dispatching.',
+    input: { topic: 'Low-cost smart irrigation system for small farmers', requireApproval: false },
   },
   {
-    id: "node_2",
-    kind: "agent",
-    label: "GPT-4o Data Extractor",
-    config: { description: "Parses unstructured JSON payload and extracts structured entity fields" },
-    position: { x: 1, y: 0 }
+    label: 'Support Ticket Triage',
+    goal: 'Search documentation and web advisories for escalated customer incident tickets, classify severity, validate schema output, and route critical findings.',
+    input: { topic: 'Production webhook delivery timeout incident', requireApproval: true },
   },
   {
-    id: "node_3",
-    kind: "action",
-    label: "Store in Vector Database",
-    config: { description: "Generates semantic embeddings and writes records to PgVector collection" },
-    position: { x: 2, y: 0 }
+    label: 'E-Commerce Fraud Check',
+    goal: 'Evaluate order anomaly signals, search historical fraud patterns, validate compliance criteria, and produce a decision report.',
+    input: { topic: 'High-value cross-border order risk review', requireApproval: false },
   },
 ];
 
-const DEFAULT_EDGES: WorkflowEdge[] = [
-  { id: "e1", source: "node_1", target: "node_2", label: "Payload Ingest" },
-  { id: "e2", source: "node_2", target: "node_3", label: "Structured Embeddings" },
-];
+export default function WorkflowOrchestratorPage() {
+  const [workflowId, setWorkflowId] = useState<string | null>(null);
+  const [workflowName, setWorkflowName] = useState(WORKFLOW_BLUEPRINTS[0].title);
+  const [workflowDesc, setWorkflowDesc] = useState(WORKFLOW_BLUEPRINTS[0].description);
+  const [nodes, setNodes] = useState<DagNode[]>(WORKFLOW_BLUEPRINTS[0].nodes);
+  const [edges, setEdges] = useState<DagEdge[]>(WORKFLOW_BLUEPRINTS[0].edges);
 
-export default function WorkflowPage() {
-  const [nodes,         setNodes]         = useState<WorkflowNode[]>(DEFAULT_NODES);
-  const [edges,         setEdges]         = useState<WorkflowEdge[]>(DEFAULT_EDGES);
-  const [goal,          setGoal]          = useState("");
-  const [generating,    setGenerating]    = useState(false);
-  const [generatedInfo, setGeneratedInfo] = useState<{
-    name: string;
-    description: string;
-    reasoning: string;
-    estimatedDuration?: string;
-  } | null>(null);
-  const [error,         setError]         = useState("");
-  const [selectedNode,  setSelectedNode]  = useState<WorkflowNode | null>(null);
-  const [simulating,    setSimulating]    = useState(false);
-  const [activeStep,    setActiveStep]    = useState<number | null>(null);
-  const [simulationLogs, setSimulationLogs] = useState<string[]>([]);
-  const [showGuide,     setShowGuide]     = useState(true);
+  const [goalPrompt, setGoalPrompt] = useState(QUICK_GOALS[0].goal);
+  const [runInputText, setRunInputText] = useState(JSON.stringify(QUICK_GOALS[0].input, null, 2));
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(
+    WORKFLOW_BLUEPRINTS[0].nodes[0]?.id ?? null,
+  );
 
-  const handleAddNode = (kind: WorkflowNode["kind"]) => {
-    const newId = `node_${nodes.length + 1}`;
-    const newNode: WorkflowNode = {
-      id:       newId,
-      kind,
-      label:    `New ${kind.toUpperCase()} Node`,
-      config:   { description: `Custom ${kind} step configured in visual editor` },
-      position: { x: nodes.length, y: 0 },
-    };
+  const [generating, setGenerating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [executing, setExecuting] = useState(false);
+  const [busyAction, setBusyAction] = useState(false);
+  const [execution, setExecution] = useState<WorkflowExecutionDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-    setNodes((prev) => {
-      const updated = [...prev, newNode];
-      // Automatically add a connecting edge to the previous node
-      if (prev.length > 0) {
-        const prevNode = prev[prev.length - 1];
-        setEdges((edgePrev) => [
-          ...edgePrev,
-          {
-            id: `edge_${prevNode.id}_${newId}`,
-            source: prevNode.id,
-            target: newId,
-            label: "Next Step",
-          },
-        ]);
-      }
-      return updated;
-    });
-  };
+  const validation = useMemo(() => validateWorkflowDag(nodes, edges), [nodes, edges]);
+  const nodeMap = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
+  const execByNode = useMemo(
+    () => new Map((execution?.nodeExecutions ?? []).map((n) => [n.nodeId, n])),
+    [execution],
+  );
 
-  const handleGenerate = async () => {
-    if (!goal.trim() || generating) return;
-    setGenerating(true);
-    setError("");
-    setGeneratedInfo(null);
-    setSelectedNode(null);
-    setSimulationLogs([]);
-    setActiveStep(null);
-
+  const pollExecution = useCallback(async (execId: string) => {
     try {
-      const result = await generateWorkflow({
-        goal:              goal.trim(),
-        available_agents:  ["analyst", "researcher", "coder", "critic", "summarizer"],
-        available_tools:   ["vector_search", "code_interpreter", "web_search", "file_read"],
-        max_nodes:         8,
-        model:             "gpt-4o",
+      const detail = await getWorkflowExecution(execId);
+      setExecution(detail);
+    } catch {
+      // ignore transient polling failure
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!execution || !['PENDING', 'RUNNING'].includes(execution.status)) return;
+    const timer = setInterval(() => {
+      void pollExecution(execution.id);
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [execution, pollExecution]);
+
+  const handleGenerateDag = async () => {
+    if (!goalPrompt.trim()) return;
+    setGenerating(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await generateWorkflow({
+        goal: goalPrompt.trim(),
+        available_agents: ['researcher', 'analyst', 'critic', 'validator', 'summarizer'],
+        available_tools: ['search', 'document_rag', 'validation', 'approval'],
+        max_nodes: 8,
+        model: 'auto',
       });
-
-      // Convert AI-generated nodes to WorkflowNode type
-      const aiNodes: WorkflowNode[] = result.workflow.nodes.map((n) => ({
-        id:       n.id,
-        kind:     (n.kind as WorkflowNode["kind"]) || "action",
-        label:    n.label,
-        config:   { ...n.config, description: n.description },
-        position: n.position ?? { x: 0, y: 0 },
+      const mappedNodes: DagNode[] = res.workflow.nodes.map((n, idx) => ({
+        id: n.id,
+        kind: (n.kind as DagNodeKind) || 'agent',
+        label: n.label,
+        config: { ...(n.config ?? {}), description: n.description },
+        position: n.position ?? { x: idx, y: 0 },
       }));
-
-      // Convert AI-generated edges to WorkflowEdge type
-      const aiEdges: WorkflowEdge[] = result.workflow.edges.map((e) => ({
-        id:       e.id,
-        source:   e.source,
-        target:   e.target,
-        label:    e.label,
-      }));
-
-      setNodes(aiNodes);
-      setEdges(aiEdges);
-      setGeneratedInfo({
-        name:              result.workflow.name,
-        description:       result.workflow.description,
-        reasoning:         result.workflow.reasoning,
-        estimatedDuration: result.workflow.estimated_duration,
-      });
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to generate workflow");
+      setWorkflowId(null);
+      setWorkflowName(res.workflow.name || 'Generated DAG Workflow');
+      setWorkflowDesc(res.workflow.description || goalPrompt.trim());
+      setNodes(mappedNodes);
+      setEdges(res.workflow.edges);
+      setSelectedNodeId(mappedNodes[0]?.id ?? null);
+      setExecution(null);
+      setNotice('Generated a fresh multi-agent DAG. Ready to save and run on the server.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to generate workflow DAG');
     } finally {
       setGenerating(false);
     }
   };
 
-  // Run a live step-by-step pipeline simulation to explain what happens at every node
-  const handleSimulatePipeline = async () => {
-    if (simulating || nodes.length === 0) return;
-    setSimulating(true);
-    setSimulationLogs([]);
-    setActiveStep(0);
-
-    const logs: string[] = [];
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i];
-      setActiveStep(i);
-      const stepStart = `[Step ${i + 1}/${nodes.length}] Running "${node.label}" (${node.kind.toUpperCase()})...`;
-      logs.push(stepStart);
-      setSimulationLogs([...logs]);
-
-      // Delay to visually demonstrate execution progress
-      await new Promise((res) => setTimeout(res, 900));
-
-      const stepDone = `✓ Step ${i + 1} Succeeded: ${
-        node.kind === "trigger"
-          ? "Event ingested & verified."
-          : node.kind === "agent"
-          ? "AI reasoning finished, confidence score 99.4%."
-          : "Action executed, payload transferred to next stage."
-      }`;
-      logs.push(stepDone);
-      setSimulationLogs([...logs]);
+  const persistWorkflow = async (): Promise<string> => {
+    if (workflowId) {
+      const updated = await updateWorkflow(workflowId, {
+        name: workflowName,
+        description: workflowDesc,
+        status: 'ACTIVE',
+        nodes,
+        edges,
+        changelog: 'Updated from Workflow Orchestrator',
+      });
+      return updated.id;
     }
-
-    logs.push(`🎉 Pipeline Execution Complete! All ${nodes.length} nodes executed successfully.`);
-    setSimulationLogs([...logs]);
-    setSimulating(false);
-    setActiveStep(nodes.length); // All finished
+    const created = await createWorkflow({
+      name: workflowName,
+      description: workflowDesc,
+      status: 'ACTIVE',
+      nodes,
+      edges,
+      changelog: 'Created from Workflow Orchestrator',
+    });
+    setWorkflowId(created.id);
+    return created.id;
   };
 
+  const handleSave = async () => {
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const id = await persistWorkflow();
+      setNotice(`Saved workflow (${id}) cleanly to PostgreSQL.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save workflow');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleExecuteOnServer = async () => {
+    setExecuting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const parsedInput = runInputText.trim()
+        ? (JSON.parse(runInputText) as Record<string, unknown>)
+        : {};
+      const id = await persistWorkflow();
+      const exec = await executeWorkflow(id, {
+        input: parsedInput,
+        triggerType: 'MANUAL',
+        wait: false,
+      });
+      setExecution(exec);
+      setNotice(`Execution ${exec.id} started on backend DAG engine.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to start workflow execution');
+    } finally {
+      setExecuting(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!execution) return;
+    setBusyAction(true);
+    try {
+      const updated = await cancelWorkflowExecutionApi(execution.id);
+      setExecution(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Cancel failed');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleRetry = async () => {
+    if (!execution) return;
+    setBusyAction(true);
+    try {
+      const updated = await retryWorkflowExecutionApi(execution.id);
+      setExecution(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Retry failed');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleApprove = async (decision: 'approve' | 'reject', note?: string) => {
+    if (!execution) return;
+    setBusyAction(true);
+    try {
+      const updated = await approveWorkflowExecutionApi(execution.id, decision, note);
+      setExecution(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Approval action failed');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const addQuickNode = (kind: DagNodeKind) => {
+    const id = `n_${nodes.length + 1}_${Date.now().toString(36).slice(-3)}`;
+    const newNode: DagNode = {
+      id,
+      kind,
+      label: `${kind.toUpperCase()} Step ${nodes.length + 1}`,
+      config:
+        kind === 'agent'
+          ? { agentType: 'researcher', prompt: 'Analyze {{input.topic}}' }
+          : kind === 'search'
+            ? { query: '{{input.topic}}', topK: 5 }
+            : kind === 'document'
+              ? { query: '{{input.topic}}', topK: 5 }
+              : {},
+      position: { x: nodes.length, y: 0 },
+    };
+    setNodes((prev) => [...prev, newNode]);
+    if (selectedNodeId) {
+      setEdges((prev) => [
+        ...prev,
+        { id: `e_${Date.now().toString(36)}`, source: selectedNodeId, target: id },
+      ]);
+    }
+    setSelectedNodeId(id);
+    setWorkflowId(null);
+  };
+
+  const selectedNode = nodes.find((n) => n.id === selectedNodeId) ?? null;
+
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 flex flex-col">
-      {/* Real logged-in user profile header */}
-      <AppNavbar brandName="NEXUS AI" />
-
-      <div className="flex flex-1">
-        <AppSidebar />
-
-        <main className="flex-1 p-6 lg:p-8 flex flex-col space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
-          {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-extrabold text-white tracking-tight">Workflow Orchestrator</h1>
-              <p className="text-gray-400 mt-1 text-sm">
-                Visually model and execute multi-agent DAG pipelines — or generate one with GPT-4o from a natural language goal.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setShowGuide((v) => !v)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-800 bg-gray-900/80 hover:bg-gray-800 text-xs font-semibold text-gray-300 hover:text-white transition-all"
-              >
-                <span>💡</span>
-                <span>{showGuide ? "Hide Guide" : "What is Workflow Builder?"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSimulatePipeline}
-                disabled={simulating || nodes.length === 0}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition-all cursor-pointer"
-              >
-                {simulating ? (
-                  <>
-                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    Simulating Flow ({activeStep !== null ? activeStep + 1 : 1}/{nodes.length})…
-                  </>
-                ) : (
-                  <>
-                    <svg width={14} height={14} viewBox="0 0 24 24" fill="currentColor">
-                      <polygon points="5 3 19 12 5 21 5 3" />
-                    </svg>
-                    Simulate & Test Pipeline
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Educational Guide: What does the Workflow Builder do? */}
-          {showGuide && (
-            <div className="rounded-2xl border border-cyan-500/20 bg-gradient-to-r from-cyan-950/40 via-dark-900/80 to-indigo-950/40 p-5 space-y-3 relative overflow-hidden">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">ℹ️</span>
-                  <h3 className="text-sm font-bold text-white">How the NEXUS Workflow Builder Works</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowGuide(false)}
-                  className="text-gray-400 hover:text-white text-xs"
-                >
-                  Dismiss ✕
-                </button>
-              </div>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                The **NEXUS Workflow Orchestrator** connects autonomous AI agents into an event-driven **Directed Acyclic Graph (DAG)**. Instead of single-step prompts, it automates complex workflows from start to finish:
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
-                  <p className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                    <span>⚡</span> 1. Trigger Nodes
-                  </p>
-                  <p className="text-[11px] text-gray-400 mt-1">
-                    Listens for events (Webhook, scheduled cron, new file upload, or user input) to kick off the automation.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3">
-                  <p className="text-xs font-bold text-indigo-400 flex items-center gap-1.5">
-                    <span>🤖</span> 2. AI Agent Nodes
-                  </p>
-                  <p className="text-[11px] text-gray-400 mt-1">
-                    Powered by GPT-4o, Gemini, or Groq. Analyzes inputs, writes code, reviews fraud, or summarizes knowledge.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
-                  <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                    <span>⚙️</span> 3. Action Nodes
-                  </p>
-                  <p className="text-[11px] text-gray-400 mt-1">
-                    Dispatches notifications (SMS/Email), executes API calls, writes to PostgreSQL, or indexes vector databases.
-                  </p>
-                </div>
-              </div>
-            </div>
+    <ModuleLayout
+      title="Workflow Orchestrator"
+      subtitle="Generate, inspect, persist, and execute server-side multi-agent DAG automation pipelines."
+      badge={execution ? execution.status : 'Server DAG'}
+      subnav={workflowsSubnav}
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || !validation.valid}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+          >
+            <Save className="h-4 w-4 text-cyan-400" />
+            {saving ? 'Saving...' : workflowId ? 'Update Saved' : 'Save Workflow'}
+          </button>
+          {workflowId && (
+            <Link
+              href={`/workflows/editor?id=${encodeURIComponent(workflowId)}`}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+            >
+              Full Editor <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           )}
+          <button
+            type="button"
+            onClick={handleExecuteOnServer}
+            disabled={executing || !validation.valid}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+          >
+            <Play className="h-4 w-4" />
+            {executing ? 'Executing...' : 'Save & Run DAG'}
+          </button>
+        </div>
+      }
+    >
+      {error && (
+        <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          <span>{error}</span>
+        </div>
+      )}
+      {notice && (
+        <div className="mb-4 flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          <span>{notice}</span>
+        </div>
+      )}
 
-          {/* AI Workflow Generator Bar */}
-          <div className="rounded-2xl border border-white/[0.06] bg-dark-900/60 p-5 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">⚡</span>
-                <h2 className="text-sm font-bold text-white">AI Workflow Diagram Generator</h2>
-                <span className="rounded-full bg-brand-500/15 text-brand-400 text-[10px] font-bold px-2 py-0.5 border border-brand-500/20">
-                  GPT-4o Powered
-                </span>
-              </div>
-              <div className="flex gap-2">
-                {["Food Delivery System", "Support Ticket Classifier", "E-Commerce Fraud Detection"].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setGoal(preset)}
-                    className="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-cyan-300 border border-white/5 transition-colors hidden sm:inline-block"
-                  >
-                    + {preset}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              <input
-                value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
-                placeholder="Type your goal, e.g. 'Create a workflow diagram for Food Delivery System'"
-                className="flex-1 rounded-xl border border-white/10 bg-dark-800/80 px-4 py-2.5 text-sm text-white placeholder:text-dark-500 focus:border-brand-500/60 focus:outline-none focus:ring-1 focus:ring-brand-500/20 transition"
-                disabled={generating}
-              />
+      {/* AI Workflow Generator Bar */}
+      <div className="mb-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-amber-400" />
+            <h2 className="text-sm font-semibold text-white">AI Workflow DAG Generator</h2>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_GOALS.map((preset) => (
               <button
+                key={preset.label}
                 type="button"
-                onClick={handleGenerate}
-                disabled={generating || !goal.trim()}
-                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-brand-700 hover:from-brand-400 hover:to-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                onClick={() => {
+                  setGoalPrompt(preset.goal);
+                  setRunInputText(JSON.stringify(preset.input, null, 2));
+                }}
+                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 hover:border-cyan-500/40 hover:text-white"
               >
-                {generating ? (
-                  <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    Generating Diagram…
-                  </>
-                ) : (
-                  <>
-                    <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                    </svg>
-                    Generate Diagram
-                  </>
-                )}
+                + {preset.label}
               </button>
-            </div>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            value={goalPrompt}
+            onChange={(e) => setGoalPrompt(e.target.value)}
+            placeholder="Describe the automation goal to synthesize an executable DAG..."
+            className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-500"
+          />
+          <button
+            type="button"
+            onClick={handleGenerateDag}
+            disabled={generating || !goalPrompt.trim()}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+          >
+            <Sparkles className="h-4 w-4" />
+            {generating ? 'Synthesizing...' : 'Generate DAG'}
+          </button>
+        </div>
+      </div>
 
-            {error && (
-              <p className="text-xs text-red-400 flex items-center gap-1.5 bg-red-500/10 border border-red-500/20 p-2.5 rounded-xl">
-                <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                </svg>
-                {error}
-              </p>
-            )}
-
-            {/* Generated Workflow Plan Breakdown */}
-            {generatedInfo && (
-              <div className="rounded-xl bg-brand-500/5 border border-brand-500/20 p-4 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <span>📋</span> {generatedInfo.name}
-                  </h3>
-                  {generatedInfo.estimatedDuration && (
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-brand-500/20 text-brand-300">
-                      Est. Execution: {generatedInfo.estimatedDuration}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-gray-300">{generatedInfo.description}</p>
-                <p className="text-xs text-dark-300 pt-1 border-t border-brand-500/10">
-                  <strong className="text-brand-400">Architecture Reasoning:</strong> {generatedInfo.reasoning}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Main Pipeline View */}
+        <div className="lg:col-span-8 space-y-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <input
+                  value={workflowName}
+                  onChange={(e) => setWorkflowName(e.target.value)}
+                  className="bg-transparent text-base font-semibold text-white outline-none focus:underline"
+                />
+                <p className="text-xs text-slate-400">
+                  {validation.valid
+                    ? `${nodes.length} nodes · ${validation.waves.length} parallel waves · Ready for server execution`
+                    : validation.errors.join('; ')}
                 </p>
               </div>
-            )}
+              <div className="flex flex-wrap gap-1.5">
+                {(['trigger', 'search', 'document', 'agent', 'validation', 'approval', 'action'] as DagNodeKind[]).map(
+                  (kind) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      onClick={() => addQuickNode(kind)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-300 hover:border-cyan-500/40"
+                    >
+                      <Plus className="h-3 w-3" /> {kind}
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+
+            {/* Desktop Wave Flow */}
+            <div className="hidden md:block space-y-3">
+              {validation.waves.map((wave, wIdx) => (
+                <div
+                  key={wIdx}
+                  className="rounded-xl border border-slate-800 bg-slate-950/60 p-3"
+                >
+                  <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <span>Execution Wave {wIdx + 1}</span>
+                    <span>{wave.length > 1 ? `${wave.length} Parallel Nodes` : 'Sequential'}</span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {wave.map((nid) => {
+                      const node = nodeMap.get(nid);
+                      if (!node) return null;
+                      const nodeRun = execByNode.get(node.id);
+                      const isSelected = selectedNodeId === node.id;
+                      return (
+                        <button
+                          key={node.id}
+                          type="button"
+                          onClick={() => setSelectedNodeId(node.id)}
+                          className={`rounded-xl border p-3 text-left transition ${
+                            isSelected
+                              ? 'border-cyan-400 bg-cyan-950/25'
+                              : 'border-slate-800 bg-slate-900 hover:border-slate-700'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-cyan-300">
+                              {node.kind}
+                            </span>
+                            {nodeRun && (
+                              <span className="text-[10px] font-semibold text-slate-300">
+                                {nodeRun.status} ({nodeRun.durationMs}ms)
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1.5 text-sm font-medium text-white">{node.label}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Mobile Vertical Step Timeline */}
+            <div className="md:hidden">
+              <WorkflowVerticalTimeline
+                nodes={nodes}
+                edges={edges}
+                nodeExecutions={execution?.nodeExecutions}
+                selectedNodeId={selectedNodeId}
+                onSelectNode={(n) => setSelectedNodeId(n.id)}
+                onApprove={handleApprove}
+                busyApproval={busyAction}
+              />
+            </div>
           </div>
 
-          {/* Simulation Live Output Box (when running simulation) */}
-          {simulationLogs.length > 0 && (
-            <div className="rounded-2xl border border-emerald-500/30 bg-gray-950 p-4 font-mono text-xs space-y-1.5">
-              <div className="flex items-center justify-between text-emerald-400 border-b border-gray-800 pb-2 mb-2 font-sans font-bold">
-                <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  Live Pipeline Execution Stream
-                </span>
-                <span className="text-xs font-mono text-gray-500">Step {activeStep ?? 0} of {nodes.length}</span>
+          {/* Live Execution Status & Logs */}
+          {execution && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <GitBranch className="h-4 w-4 text-emerald-400" />
+                    Server Execution · {execution.status}
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    {execution.completedNodes}/{execution.totalNodes} nodes · {execution.durationMs}
+                    ms · {execution.tokensUsed} tokens · ${execution.costUsd.toFixed(4)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {['PENDING', 'RUNNING'].includes(execution.status) && (
+                    <button
+                      type="button"
+                      onClick={handleCancel}
+                      disabled={busyAction}
+                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-200 hover:bg-rose-500/20"
+                    >
+                      <Square className="h-3.5 w-3.5" /> Cancel
+                    </button>
+                  )}
+                  {['FAILED', 'CANCELLED'].includes(execution.status) && (
+                    <button
+                      type="button"
+                      onClick={handleRetry}
+                      disabled={busyAction}
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-200 hover:bg-amber-500/20"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" /> Retry
+                    </button>
+                  )}
+                  <Link
+                    href={`/workflows/execution?executionId=${encodeURIComponent(execution.id)}`}
+                    className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 text-xs text-cyan-200 hover:bg-cyan-500/20"
+                  >
+                    Inspect Full Execution <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
-              <div className="max-h-40 overflow-y-auto space-y-1">
-                {simulationLogs.map((log, i) => (
-                  <div key={i} className={log.startsWith("✓") ? "text-emerald-400" : log.startsWith("🎉") ? "text-cyan-300 font-bold" : "text-gray-300"}>
-                    {log}
+
+              {execution.status === 'PAUSED_APPROVAL' && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
+                  <span className="text-xs text-amber-200">
+                    Execution paused at approval node ({execution.pausedNodeId}). Approve or reject to resume.
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={busyAction}
+                      onClick={() => handleApprove('approve', 'Approved from Orchestrator')}
+                      className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white"
+                    >
+                      Approve & Continue
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyAction}
+                      onClick={() => handleApprove('reject', 'Rejected from Orchestrator')}
+                      className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-semibold text-white"
+                    >
+                      Reject
+                    </button>
                   </div>
-                ))}
+                </div>
+              )}
+
+              <div className="max-h-52 space-y-1.5 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-slate-300">
+                {execution.logs.length === 0 ? (
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" /> Waiting for execution logs...
+                  </div>
+                ) : (
+                  execution.logs.map((log) => (
+                    <div key={log.id}>
+                      <span className="text-slate-500">
+                        [{new Date(log.createdAt).toLocaleTimeString()}]
+                      </span>{' '}
+                      <span className="text-cyan-400">[{log.event}]</span>{' '}
+                      <span>{log.message}</span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}
+        </div>
 
-          {/* Visual DAG Flow Diagram Canvas */}
-          <div className="flex-1 min-h-[440px]">
-            <WorkflowCanvas
-              nodes={nodes}
-              edges={edges}
-              onAddNode={handleAddNode}
-              selectedNodeId={selectedNode?.id}
-              onSelectNode={(node) => setSelectedNode(node)}
-              activeExecutingStep={activeStep}
+        {/* Side Panel: Input & Node Details */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
+              <Layers className="h-4 w-4 text-cyan-400" /> Execution Input JSON
+            </h3>
+            <textarea
+              rows={5}
+              value={runInputText}
+              onChange={(e) => setRunInputText(e.target.value)}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-200 outline-none focus:border-cyan-500"
             />
           </div>
 
-          {/* Node Inspector Modal / Details Bar */}
-          {selectedNode && (
-            <div className="rounded-2xl border border-cyan-500/30 bg-dark-900/90 p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                    {selectedNode.kind}
-                  </span>
-                  <h3 className="font-bold text-white text-base">{selectedNode.label}</h3>
-                  <span className="text-xs font-mono text-gray-500">({selectedNode.id})</span>
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h3 className="mb-2 text-sm font-semibold text-white">Selected Node Details</h3>
+            {selectedNode ? (
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Label</span>
+                  <span className="font-medium text-white">{selectedNode.label}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedNode(null)}
-                  className="text-gray-400 hover:text-white text-xs px-2 py-1 rounded bg-white/5"
-                >
-                  Close Inspector ✕
-                </button>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Kind</span>
+                  <span className="uppercase text-cyan-300">{selectedNode.kind}</span>
+                </div>
+                {execByNode.get(selectedNode.id)?.output && (
+                  <div className="pt-2">
+                    <p className="mb-1 text-slate-400">Latest Server Output:</p>
+                    <pre className="max-h-56 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-2.5 font-mono text-[11px] text-emerald-200">
+                      {JSON.stringify(execByNode.get(selectedNode.id)?.output, null, 2)}
+                    </pre>
+                  </div>
+                )}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div className="bg-gray-950 p-3 rounded-xl border border-gray-800">
-                  <span className="text-gray-400 block mb-1">Purpose / Description</span>
-                  <p className="text-white font-medium">
-                    {(selectedNode.config?.description as string) || "Executes assigned task in the multi-agent chain."}
-                  </p>
-                </div>
-                <div className="bg-gray-950 p-3 rounded-xl border border-gray-800">
-                  <span className="text-gray-400 block mb-1">Assigned AI Agent / Engine</span>
-                  <p className="text-cyan-300 font-medium">
-                    {selectedNode.kind === "agent" ? "GPT-4o Multi-Agent Worker" : selectedNode.kind === "trigger" ? "HTTP / Webhook Listener" : "NEXUS Action Dispatcher"}
-                  </p>
-                </div>
-                <div className="bg-gray-950 p-3 rounded-xl border border-gray-800">
-                  <span className="text-gray-400 block mb-1">State & Telemetry</span>
-                  <p className="text-emerald-400 font-medium">Connected to DAG pipeline</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </main>
+            ) : (
+              <p className="text-xs text-slate-400">Select a node to inspect configuration and output.</p>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+    </ModuleLayout>
   );
 }
-

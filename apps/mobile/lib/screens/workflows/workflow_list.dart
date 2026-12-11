@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../models/workflow.dart';
 import '../../services/ai_service.dart';
+import '../../services/workflow_service.dart';
 import '../../theme/app_theme.dart';
+import 'dag_execution_screen.dart';
+import 'workflow_details.dart';
 import 'workflow_execution.dart';
 import 'workflow_history.dart';
 
@@ -13,34 +16,37 @@ class WorkflowListScreen extends StatefulWidget {
 }
 
 class _WorkflowListScreenState extends State<WorkflowListScreen> {
-  final _problemCtrl = TextEditingController();
-  final _contextCtrl = TextEditingController();
+  final TextEditingController _problemCtrl = TextEditingController();
+  final TextEditingController _contextCtrl = TextEditingController();
+
   String _executionMode = 'auto';
   bool _submitting = false;
-  bool _loadingHistory = true;
   String? _submitError;
+
+  bool _loadingHistory = true;
   String? _historyError;
+  List<SavedWorkflowModel> _savedWorkflows = const [];
+  List<DagExecutionSummary> _dagRuns = const [];
   List<AwseExecutionSummary> _recentRuns = const [];
 
-  static const _samples = [
+  static const _samples = <(String, String)>[
     (
       'Smart Irrigation',
-      'I want to develop a low-cost smart irrigation system for small farmers operating under low bandwidth.',
+      'Design a low-cost solar smart irrigation IoT architecture for small farmers under \$150 per acre.',
     ),
     (
-      'Code Security',
-      'Refactor our FastAPI webhook endpoint to enforce HMAC verification and generate unit tests.',
+      'Churn Prediction',
+      'Build a SaaS customer churn triage pipeline combining RAG ticket history and escalation approvals.',
     ),
     (
-      'KPI Anomaly SQL',
-      'Analyze signup metrics [120, 118, 125, 490, 122], detect anomalies, and write a PostgreSQL retention query.',
+      'Supply Chain',
+      'Analyze multi-tier manufacturing delay risks and synthesize automated contingency playbooks.',
     ),
   ];
 
   @override
   void initState() {
     super.initState();
-    _problemCtrl.text = _samples.first.$2;
     _loadHistory();
   }
 
@@ -57,10 +63,17 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
       _historyError = null;
     });
     try {
-      final rows = await AiService.instance.listAwseExecutions(limit: 20);
+      final results = await Future.wait([
+        WorkflowService.instance.listWorkflows().catchError((_) => <SavedWorkflowModel>[]),
+        WorkflowService.instance.listExecutions(limit: 8).catchError((_) => <DagExecutionSummary>[]),
+        AiService.instance.listAwseExecutions(limit: 12),
+      ]);
       if (!mounted) return;
       setState(() {
-        _recentRuns = rows.map(AwseExecutionSummary.fromJson).toList();
+        _savedWorkflows = results[0] as List<SavedWorkflowModel>;
+        _dagRuns = results[1] as List<DagExecutionSummary>;
+        _recentRuns =
+            (results[2] as List<Map<String, dynamic>>).map(AwseExecutionSummary.fromJson).toList();
         _loadingHistory = false;
       });
     } catch (e) {
@@ -83,19 +96,20 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
       _submitError = null;
     });
     try {
+      final contextText = _contextCtrl.text.trim().isEmpty ? null : _contextCtrl.text.trim();
       final raw = execute
           ? await AiService.instance.executeOrchestration(
               problem,
-              context: _contextCtrl.text.trim(),
+              context: contextText,
               executionMode: _executionMode,
             )
           : await AiService.instance.createPlan(
               problem,
-              context: _contextCtrl.text.trim(),
+              context: contextText,
               executionMode: _executionMode,
             );
-      if (!mounted) return;
       final parsed = AwseOrchestrationResult.fromJson(raw);
+      if (!mounted) return;
       setState(() => _submitting = false);
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -119,7 +133,7 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AWSE Workflows'),
+        title: const Text('Workflows & AWSE'),
         actions: [
           IconButton(
             tooltip: 'Run History',
@@ -142,6 +156,107 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Saved DAG Workflows Section
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Saved DAG Workflows (${_savedWorkflows.length})',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const WorkflowHistoryScreen()),
+                    );
+                  },
+                  child: const Text('All Runs'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            if (_savedWorkflows.isEmpty && !_loadingHistory)
+              Container(
+                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Theme.of(context).dividerColor),
+                ),
+                child: const Text(
+                  'No saved server DAG workflows yet. Create or clone a template in the web DAG Editor to run it here.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              )
+            else
+              for (final wf in _savedWorkflows)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: Theme.of(context).dividerColor),
+                  ),
+                  child: ListTile(
+                    onTap: () {
+                      Navigator.of(context)
+                          .push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => WorkflowDetailsScreen(
+                                workflowId: wf.id,
+                                initialWorkflow: wf,
+                              ),
+                            ),
+                          )
+                          .then((_) => _loadHistory());
+                    },
+                    title: Text(
+                      wf.name,
+                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      'v${wf.version} · ${wf.nodes.length} steps · ${wf.status}',
+                      style: const TextStyle(fontSize: 11.5, color: Colors.grey),
+                    ),
+                    trailing: const Icon(Icons.play_circle_outline_rounded),
+                  ),
+                ),
+
+            if (_dagRuns.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Recent DAG Runs (${_dagRuns.length})',
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              for (final run in _dagRuns.take(4))
+                Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    dense: true,
+                    onTap: () {
+                      Navigator.of(context)
+                          .push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => DagExecutionScreen(executionId: run.id),
+                            ),
+                          )
+                          .then((_) => _loadHistory());
+                    },
+                    title: Text(
+                      run.workflowName ?? run.workflowId,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      '${run.status} · ${run.completedNodes}/${run.totalNodes} nodes · ${run.durationMs}ms',
+                      style: const TextStyle(fontSize: 11.5),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                  ),
+                ),
+            ],
+
+            const SizedBox(height: 14),
             // AWSE Problem Submission Card
             Container(
               padding: const EdgeInsets.all(14),
@@ -246,7 +361,7 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
 
             const SizedBox(height: 18),
             Text(
-              'Persisted Executions (${_recentRuns.length})',
+              'Persisted AWSE Executions (${_recentRuns.length})',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),

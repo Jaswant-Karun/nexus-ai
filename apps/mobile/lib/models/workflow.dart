@@ -589,3 +589,382 @@ class AwseOrchestrationResult {
     );
   }
 }
+
+// ── Server-Side DAG Workflow Automation Models ───────────────────────────────
+
+class DagNodeDef {
+  final String id;
+  final String kind;
+  final String label;
+  final Map<String, dynamic> config;
+
+  const DagNodeDef({
+    required this.id,
+    required this.kind,
+    required this.label,
+    this.config = const {},
+  });
+
+  factory DagNodeDef.fromJson(Map<String, dynamic> json) => DagNodeDef(
+        id: (json['id'] ?? '').toString(),
+        kind: (json['kind'] ?? 'action').toString(),
+        label: (json['label'] ?? json['id'] ?? '').toString(),
+        config: (json['config'] is Map<String, dynamic>)
+            ? json['config'] as Map<String, dynamic>
+            : const {},
+      );
+}
+
+class DagEdgeDef {
+  final String id;
+  final String source;
+  final String target;
+  final String? label;
+  final String? condition;
+
+  const DagEdgeDef({
+    required this.id,
+    required this.source,
+    required this.target,
+    this.label,
+    this.condition,
+  });
+
+  factory DagEdgeDef.fromJson(Map<String, dynamic> json) => DagEdgeDef(
+        id: (json['id'] ?? '').toString(),
+        source: (json['source'] ?? '').toString(),
+        target: (json['target'] ?? '').toString(),
+        label: json['label']?.toString(),
+        condition: json['condition']?.toString(),
+      );
+}
+
+class DagVersionItem {
+  final String id;
+  final int version;
+  final String name;
+  final String? changelog;
+  final int nodeCount;
+  final String createdAt;
+
+  const DagVersionItem({
+    required this.id,
+    required this.version,
+    required this.name,
+    this.changelog,
+    required this.nodeCount,
+    required this.createdAt,
+  });
+
+  factory DagVersionItem.fromJson(Map<String, dynamic> json) => DagVersionItem(
+        id: (json['id'] ?? '').toString(),
+        version: (json['version'] as num?)?.toInt() ?? 1,
+        name: (json['name'] ?? '').toString(),
+        changelog: json['changelog']?.toString(),
+        nodeCount: ((json['nodes'] as List?) ?? const []).length,
+        createdAt: (json['createdAt'] ?? '').toString(),
+      );
+}
+
+class DagScheduleItem {
+  final String id;
+  final String workflowId;
+  final String name;
+  final String cronExpr;
+  final bool enabled;
+  final String nextRunAt;
+  final String? lastStatus;
+  final int runCount;
+
+  const DagScheduleItem({
+    required this.id,
+    required this.workflowId,
+    required this.name,
+    required this.cronExpr,
+    required this.enabled,
+    required this.nextRunAt,
+    this.lastStatus,
+    required this.runCount,
+  });
+
+  factory DagScheduleItem.fromJson(Map<String, dynamic> json) => DagScheduleItem(
+        id: (json['id'] ?? '').toString(),
+        workflowId: (json['workflowId'] ?? '').toString(),
+        name: (json['name'] ?? '').toString(),
+        cronExpr: (json['cronExpr'] ?? '').toString(),
+        enabled: json['enabled'] == true,
+        nextRunAt: (json['nextRunAt'] ?? '').toString(),
+        lastStatus: json['lastStatus']?.toString(),
+        runCount: (json['runCount'] as num?)?.toInt() ?? 0,
+      );
+}
+
+class DagNodeRun {
+  final String id;
+  final String nodeId;
+  final String nodeKind;
+  final String label;
+  final int wave;
+  final String status;
+  final int attempts;
+  final dynamic output;
+  final String? error;
+  final int tokensUsed;
+  final double costUsd;
+  final int durationMs;
+
+  const DagNodeRun({
+    required this.id,
+    required this.nodeId,
+    required this.nodeKind,
+    required this.label,
+    required this.wave,
+    required this.status,
+    required this.attempts,
+    this.output,
+    this.error,
+    required this.tokensUsed,
+    required this.costUsd,
+    required this.durationMs,
+  });
+
+  factory DagNodeRun.fromJson(Map<String, dynamic> json) => DagNodeRun(
+        id: (json['id'] ?? '').toString(),
+        nodeId: (json['nodeId'] ?? '').toString(),
+        nodeKind: (json['nodeKind'] ?? '').toString(),
+        label: (json['label'] ?? json['nodeId'] ?? '').toString(),
+        wave: (json['wave'] as num?)?.toInt() ?? 0,
+        status: (json['status'] ?? 'PENDING').toString(),
+        attempts: (json['attempts'] as num?)?.toInt() ?? 0,
+        output: json['output'],
+        error: json['error']?.toString(),
+        tokensUsed: (json['tokensUsed'] as num?)?.toInt() ?? 0,
+        costUsd: (json['costUsd'] as num?)?.toDouble() ?? 0.0,
+        durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
+      );
+}
+
+class DagLogEntry {
+  final String id;
+  final String? nodeId;
+  final String level;
+  final String event;
+  final String message;
+  final String createdAt;
+
+  const DagLogEntry({
+    required this.id,
+    this.nodeId,
+    required this.level,
+    required this.event,
+    required this.message,
+    required this.createdAt,
+  });
+
+  factory DagLogEntry.fromJson(Map<String, dynamic> json) => DagLogEntry(
+        id: (json['id'] ?? '').toString(),
+        nodeId: json['nodeId']?.toString(),
+        level: (json['level'] ?? 'info').toString(),
+        event: (json['event'] ?? '').toString(),
+        message: (json['message'] ?? '').toString(),
+        createdAt: (json['createdAt'] ?? '').toString(),
+      );
+}
+
+class DagExecutionSummary {
+  final String id;
+  final String workflowId;
+  final String? workflowName;
+  final int workflowVersion;
+  final String triggerType;
+  final String status;
+  final String? error;
+  final String? pausedNodeId;
+  final int totalNodes;
+  final int completedNodes;
+  final int failedNodes;
+  final int skippedNodes;
+  final int tokensUsed;
+  final double costUsd;
+  final int durationMs;
+  final String startedAt;
+  final String? completedAt;
+
+  const DagExecutionSummary({
+    required this.id,
+    required this.workflowId,
+    this.workflowName,
+    required this.workflowVersion,
+    required this.triggerType,
+    required this.status,
+    this.error,
+    this.pausedNodeId,
+    required this.totalNodes,
+    required this.completedNodes,
+    required this.failedNodes,
+    required this.skippedNodes,
+    required this.tokensUsed,
+    required this.costUsd,
+    required this.durationMs,
+    required this.startedAt,
+    this.completedAt,
+  });
+
+  factory DagExecutionSummary.fromJson(Map<String, dynamic> json) {
+    final wf = json['workflow'] as Map<String, dynamic>?;
+    return DagExecutionSummary(
+      id: (json['id'] ?? '').toString(),
+      workflowId: (json['workflowId'] ?? '').toString(),
+      workflowName: wf?['name']?.toString(),
+      workflowVersion: (json['workflowVersion'] as num?)?.toInt() ?? 1,
+      triggerType: (json['triggerType'] ?? 'MANUAL').toString(),
+      status: (json['status'] ?? 'PENDING').toString(),
+      error: json['error']?.toString(),
+      pausedNodeId: json['pausedNodeId']?.toString(),
+      totalNodes: (json['totalNodes'] as num?)?.toInt() ?? 0,
+      completedNodes: (json['completedNodes'] as num?)?.toInt() ?? 0,
+      failedNodes: (json['failedNodes'] as num?)?.toInt() ?? 0,
+      skippedNodes: (json['skippedNodes'] as num?)?.toInt() ?? 0,
+      tokensUsed: (json['tokensUsed'] as num?)?.toInt() ?? 0,
+      costUsd: (json['costUsd'] as num?)?.toDouble() ?? 0.0,
+      durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
+      startedAt: (json['startedAt'] ?? '').toString(),
+      completedAt: json['completedAt']?.toString(),
+    );
+  }
+}
+
+class DagExecutionDetail extends DagExecutionSummary {
+  final List<DagNodeDef> workflowNodes;
+  final List<DagEdgeDef> workflowEdges;
+  final Map<String, dynamic>? output;
+  final List<DagNodeRun> nodeExecutions;
+  final List<DagLogEntry> logs;
+
+  const DagExecutionDetail({
+    required super.id,
+    required super.workflowId,
+    super.workflowName,
+    required super.workflowVersion,
+    required super.triggerType,
+    required super.status,
+    super.error,
+    super.pausedNodeId,
+    required super.totalNodes,
+    required super.completedNodes,
+    required super.failedNodes,
+    required super.skippedNodes,
+    required super.tokensUsed,
+    required super.costUsd,
+    required super.durationMs,
+    required super.startedAt,
+    super.completedAt,
+    this.workflowNodes = const [],
+    this.workflowEdges = const [],
+    this.output,
+    this.nodeExecutions = const [],
+    this.logs = const [],
+  });
+
+  factory DagExecutionDetail.fromJson(Map<String, dynamic> json) {
+    final base = DagExecutionSummary.fromJson(json);
+    final wf = json['workflow'] as Map<String, dynamic>? ?? const {};
+    return DagExecutionDetail(
+      id: base.id,
+      workflowId: base.workflowId,
+      workflowName: base.workflowName,
+      workflowVersion: base.workflowVersion,
+      triggerType: base.triggerType,
+      status: base.status,
+      error: base.error,
+      pausedNodeId: base.pausedNodeId,
+      totalNodes: base.totalNodes,
+      completedNodes: base.completedNodes,
+      failedNodes: base.failedNodes,
+      skippedNodes: base.skippedNodes,
+      tokensUsed: base.tokensUsed,
+      costUsd: base.costUsd,
+      durationMs: base.durationMs,
+      startedAt: base.startedAt,
+      completedAt: base.completedAt,
+      workflowNodes: ((wf['nodes'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(DagNodeDef.fromJson)
+          .toList(),
+      workflowEdges: ((wf['edges'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(DagEdgeDef.fromJson)
+          .toList(),
+      output: json['output'] is Map<String, dynamic>
+          ? json['output'] as Map<String, dynamic>
+          : null,
+      nodeExecutions: ((json['nodeExecutions'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(DagNodeRun.fromJson)
+          .toList(),
+      logs: ((json['logs'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(DagLogEntry.fromJson)
+          .toList(),
+    );
+  }
+}
+
+class SavedWorkflowModel {
+  final String id;
+  final String name;
+  final String description;
+  final String status;
+  final int version;
+  final List<DagNodeDef> nodes;
+  final List<DagEdgeDef> edges;
+  final Map<String, dynamic>? inputSchema;
+  final List<DagVersionItem> versions;
+  final List<DagScheduleItem> schedules;
+  final List<DagExecutionSummary> executions;
+
+  const SavedWorkflowModel({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.status,
+    required this.version,
+    this.nodes = const [],
+    this.edges = const [],
+    this.inputSchema,
+    this.versions = const [],
+    this.schedules = const [],
+    this.executions = const [],
+  });
+
+  factory SavedWorkflowModel.fromJson(Map<String, dynamic> json) => SavedWorkflowModel(
+        id: (json['id'] ?? '').toString(),
+        name: (json['name'] ?? '').toString(),
+        description: (json['description'] ?? '').toString(),
+        status: (json['status'] ?? 'ACTIVE').toString(),
+        version: (json['version'] as num?)?.toInt() ?? 1,
+        nodes: ((json['nodes'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(DagNodeDef.fromJson)
+            .toList(),
+        edges: ((json['edges'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(DagEdgeDef.fromJson)
+            .toList(),
+        inputSchema: json['inputSchema'] is Map<String, dynamic>
+            ? json['inputSchema'] as Map<String, dynamic>
+            : null,
+        versions: ((json['versions'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(DagVersionItem.fromJson)
+            .toList(),
+        schedules: ((json['schedules'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(DagScheduleItem.fromJson)
+            .toList(),
+        executions: ((json['executions'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(DagExecutionSummary.fromJson)
+            .toList(),
+      );
+}
