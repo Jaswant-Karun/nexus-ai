@@ -29,6 +29,7 @@ export type ConversationMinAggregateOutputType = {
   title: string | null
   agentId: string | null
   userId: string | null
+  projectId: string | null
   pinned: boolean | null
   archived: boolean | null
   model: string | null
@@ -43,6 +44,7 @@ export type ConversationMaxAggregateOutputType = {
   title: string | null
   agentId: string | null
   userId: string | null
+  projectId: string | null
   pinned: boolean | null
   archived: boolean | null
   model: string | null
@@ -57,6 +59,7 @@ export type ConversationCountAggregateOutputType = {
   title: number
   agentId: number
   userId: number
+  projectId: number
   pinned: number
   archived: number
   model: number
@@ -73,6 +76,7 @@ export type ConversationMinAggregateInputType = {
   title?: true
   agentId?: true
   userId?: true
+  projectId?: true
   pinned?: true
   archived?: true
   model?: true
@@ -87,6 +91,7 @@ export type ConversationMaxAggregateInputType = {
   title?: true
   agentId?: true
   userId?: true
+  projectId?: true
   pinned?: true
   archived?: true
   model?: true
@@ -101,6 +106,7 @@ export type ConversationCountAggregateInputType = {
   title?: true
   agentId?: true
   userId?: true
+  projectId?: true
   pinned?: true
   archived?: true
   model?: true
@@ -188,6 +194,7 @@ export type ConversationGroupByOutputType = {
   title: string
   agentId: string | null
   userId: string
+  projectId: string | null
   pinned: boolean
   archived: boolean
   model: string | null
@@ -223,6 +230,7 @@ export type ConversationWhereInput = {
   title?: Prisma.StringFilter<"Conversation"> | string
   agentId?: Prisma.StringNullableFilter<"Conversation"> | string | null
   userId?: Prisma.StringFilter<"Conversation"> | string
+  projectId?: Prisma.StringNullableFilter<"Conversation"> | string | null
   pinned?: Prisma.BoolFilter<"Conversation"> | boolean
   archived?: Prisma.BoolFilter<"Conversation"> | boolean
   model?: Prisma.StringNullableFilter<"Conversation"> | string | null
@@ -232,6 +240,7 @@ export type ConversationWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   agent?: Prisma.XOR<Prisma.AgentNullableScalarRelationFilter, Prisma.AgentWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
   memories?: Prisma.ConversationMemoryListRelationFilter
 }
@@ -241,6 +250,7 @@ export type ConversationOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   agentId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   pinned?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   model?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -250,6 +260,7 @@ export type ConversationOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   agent?: Prisma.AgentOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
+  project?: Prisma.ProjectOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
   memories?: Prisma.ConversationMemoryOrderByRelationAggregateInput
 }
@@ -262,6 +273,7 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Conversation"> | string
   agentId?: Prisma.StringNullableFilter<"Conversation"> | string | null
   userId?: Prisma.StringFilter<"Conversation"> | string
+  projectId?: Prisma.StringNullableFilter<"Conversation"> | string | null
   pinned?: Prisma.BoolFilter<"Conversation"> | boolean
   archived?: Prisma.BoolFilter<"Conversation"> | boolean
   model?: Prisma.StringNullableFilter<"Conversation"> | string | null
@@ -271,6 +283,7 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   agent?: Prisma.XOR<Prisma.AgentNullableScalarRelationFilter, Prisma.AgentWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
   memories?: Prisma.ConversationMemoryListRelationFilter
 }, "id">
@@ -280,6 +293,7 @@ export type ConversationOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   agentId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   pinned?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   model?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -300,6 +314,7 @@ export type ConversationScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Conversation"> | string
   agentId?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
   userId?: Prisma.StringWithAggregatesFilter<"Conversation"> | string
+  projectId?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
   pinned?: Prisma.BoolWithAggregatesFilter<"Conversation"> | boolean
   archived?: Prisma.BoolWithAggregatesFilter<"Conversation"> | boolean
   model?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
@@ -321,6 +336,7 @@ export type ConversationCreateInput = {
   updatedAt?: Date | string
   agent?: Prisma.AgentCreateNestedOneWithoutConversationsInput
   user: Prisma.UserCreateNestedOneWithoutConversationsInput
+  project?: Prisma.ProjectCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   memories?: Prisma.ConversationMemoryCreateNestedManyWithoutConversationInput
 }
@@ -330,6 +346,7 @@ export type ConversationUncheckedCreateInput = {
   title: string
   agentId?: string | null
   userId: string
+  projectId?: string | null
   pinned?: boolean
   archived?: boolean
   model?: string | null
@@ -353,6 +370,7 @@ export type ConversationUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agent?: Prisma.AgentUpdateOneWithoutConversationsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutConversationsNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   memories?: Prisma.ConversationMemoryUpdateManyWithoutConversationNestedInput
 }
@@ -362,6 +380,7 @@ export type ConversationUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -378,6 +397,7 @@ export type ConversationCreateManyInput = {
   title: string
   agentId?: string | null
   userId: string
+  projectId?: string | null
   pinned?: boolean
   archived?: boolean
   model?: string | null
@@ -404,6 +424,7 @@ export type ConversationUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -428,6 +449,7 @@ export type ConversationCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   agentId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   model?: Prisma.SortOrder
@@ -442,6 +464,7 @@ export type ConversationMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   agentId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   model?: Prisma.SortOrder
@@ -456,6 +479,7 @@ export type ConversationMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   agentId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   model?: Prisma.SortOrder
@@ -573,6 +597,48 @@ export type ConversationUpdateOneRequiredWithoutMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutMessagesInput, Prisma.ConversationUpdateWithoutMessagesInput>, Prisma.ConversationUncheckedUpdateWithoutMessagesInput>
 }
 
+export type ConversationCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutProjectInput, Prisma.ConversationUncheckedCreateWithoutProjectInput> | Prisma.ConversationCreateWithoutProjectInput[] | Prisma.ConversationUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutProjectInput | Prisma.ConversationCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.ConversationCreateManyProjectInputEnvelope
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+}
+
+export type ConversationUncheckedCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutProjectInput, Prisma.ConversationUncheckedCreateWithoutProjectInput> | Prisma.ConversationCreateWithoutProjectInput[] | Prisma.ConversationUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutProjectInput | Prisma.ConversationCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.ConversationCreateManyProjectInputEnvelope
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+}
+
+export type ConversationUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutProjectInput, Prisma.ConversationUncheckedCreateWithoutProjectInput> | Prisma.ConversationCreateWithoutProjectInput[] | Prisma.ConversationUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutProjectInput | Prisma.ConversationCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.ConversationUpsertWithWhereUniqueWithoutProjectInput | Prisma.ConversationUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.ConversationCreateManyProjectInputEnvelope
+  set?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  disconnect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  delete?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  update?: Prisma.ConversationUpdateWithWhereUniqueWithoutProjectInput | Prisma.ConversationUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutProjectInput | Prisma.ConversationUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
+}
+
+export type ConversationUncheckedUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutProjectInput, Prisma.ConversationUncheckedCreateWithoutProjectInput> | Prisma.ConversationCreateWithoutProjectInput[] | Prisma.ConversationUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutProjectInput | Prisma.ConversationCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.ConversationUpsertWithWhereUniqueWithoutProjectInput | Prisma.ConversationUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.ConversationCreateManyProjectInputEnvelope
+  set?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  disconnect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  delete?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  update?: Prisma.ConversationUpdateWithWhereUniqueWithoutProjectInput | Prisma.ConversationUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutProjectInput | Prisma.ConversationUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
+}
+
 export type ConversationCreateNestedOneWithoutMemoriesInput = {
   create?: Prisma.XOR<Prisma.ConversationCreateWithoutMemoriesInput, Prisma.ConversationUncheckedCreateWithoutMemoriesInput>
   connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutMemoriesInput
@@ -600,6 +666,7 @@ export type ConversationCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   agent?: Prisma.AgentCreateNestedOneWithoutConversationsInput
+  project?: Prisma.ProjectCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   memories?: Prisma.ConversationMemoryCreateNestedManyWithoutConversationInput
 }
@@ -608,6 +675,7 @@ export type ConversationUncheckedCreateWithoutUserInput = {
   id?: string
   title: string
   agentId?: string | null
+  projectId?: string | null
   pinned?: boolean
   archived?: boolean
   model?: string | null
@@ -653,6 +721,7 @@ export type ConversationScalarWhereInput = {
   title?: Prisma.StringFilter<"Conversation"> | string
   agentId?: Prisma.StringNullableFilter<"Conversation"> | string | null
   userId?: Prisma.StringFilter<"Conversation"> | string
+  projectId?: Prisma.StringNullableFilter<"Conversation"> | string | null
   pinned?: Prisma.BoolFilter<"Conversation"> | boolean
   archived?: Prisma.BoolFilter<"Conversation"> | boolean
   model?: Prisma.StringNullableFilter<"Conversation"> | string | null
@@ -673,6 +742,7 @@ export type ConversationCreateWithoutAgentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutConversationsInput
+  project?: Prisma.ProjectCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   memories?: Prisma.ConversationMemoryCreateNestedManyWithoutConversationInput
 }
@@ -681,6 +751,7 @@ export type ConversationUncheckedCreateWithoutAgentInput = {
   id?: string
   title: string
   userId: string
+  projectId?: string | null
   pinned?: boolean
   archived?: boolean
   model?: string | null
@@ -730,6 +801,7 @@ export type ConversationCreateWithoutMessagesInput = {
   updatedAt?: Date | string
   agent?: Prisma.AgentCreateNestedOneWithoutConversationsInput
   user: Prisma.UserCreateNestedOneWithoutConversationsInput
+  project?: Prisma.ProjectCreateNestedOneWithoutConversationsInput
   memories?: Prisma.ConversationMemoryCreateNestedManyWithoutConversationInput
 }
 
@@ -738,6 +810,7 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   title: string
   agentId?: string | null
   userId: string
+  projectId?: string | null
   pinned?: boolean
   archived?: boolean
   model?: string | null
@@ -776,6 +849,7 @@ export type ConversationUpdateWithoutMessagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agent?: Prisma.AgentUpdateOneWithoutConversationsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutConversationsNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutConversationsNestedInput
   memories?: Prisma.ConversationMemoryUpdateManyWithoutConversationNestedInput
 }
 
@@ -784,6 +858,7 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -792,6 +867,64 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationCreateWithoutProjectInput = {
+  id?: string
+  title: string
+  pinned?: boolean
+  archived?: boolean
+  model?: string | null
+  summary?: string | null
+  lastMessageAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  agent?: Prisma.AgentCreateNestedOneWithoutConversationsInput
+  user: Prisma.UserCreateNestedOneWithoutConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationUncheckedCreateWithoutProjectInput = {
+  id?: string
+  title: string
+  agentId?: string | null
+  userId: string
+  pinned?: boolean
+  archived?: boolean
+  model?: string | null
+  summary?: string | null
+  lastMessageAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutProjectInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutProjectInput, Prisma.ConversationUncheckedCreateWithoutProjectInput>
+}
+
+export type ConversationCreateManyProjectInputEnvelope = {
+  data: Prisma.ConversationCreateManyProjectInput | Prisma.ConversationCreateManyProjectInput[]
+  skipDuplicates?: boolean
+}
+
+export type ConversationUpsertWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutProjectInput, Prisma.ConversationUncheckedUpdateWithoutProjectInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutProjectInput, Prisma.ConversationUncheckedCreateWithoutProjectInput>
+}
+
+export type ConversationUpdateWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutProjectInput, Prisma.ConversationUncheckedUpdateWithoutProjectInput>
+}
+
+export type ConversationUpdateManyWithWhereWithoutProjectInput = {
+  where: Prisma.ConversationScalarWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateManyMutationInput, Prisma.ConversationUncheckedUpdateManyWithoutProjectInput>
 }
 
 export type ConversationCreateWithoutMemoriesInput = {
@@ -806,6 +939,7 @@ export type ConversationCreateWithoutMemoriesInput = {
   updatedAt?: Date | string
   agent?: Prisma.AgentCreateNestedOneWithoutConversationsInput
   user: Prisma.UserCreateNestedOneWithoutConversationsInput
+  project?: Prisma.ProjectCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
 }
 
@@ -814,6 +948,7 @@ export type ConversationUncheckedCreateWithoutMemoriesInput = {
   title: string
   agentId?: string | null
   userId: string
+  projectId?: string | null
   pinned?: boolean
   archived?: boolean
   model?: string | null
@@ -852,6 +987,7 @@ export type ConversationUpdateWithoutMemoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agent?: Prisma.AgentUpdateOneWithoutConversationsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutConversationsNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
 }
 
@@ -860,6 +996,7 @@ export type ConversationUncheckedUpdateWithoutMemoriesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -874,6 +1011,7 @@ export type ConversationCreateManyUserInput = {
   id?: string
   title: string
   agentId?: string | null
+  projectId?: string | null
   pinned?: boolean
   archived?: boolean
   model?: string | null
@@ -894,6 +1032,7 @@ export type ConversationUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   agent?: Prisma.AgentUpdateOneWithoutConversationsNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   memories?: Prisma.ConversationMemoryUpdateManyWithoutConversationNestedInput
 }
@@ -902,6 +1041,7 @@ export type ConversationUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -917,6 +1057,7 @@ export type ConversationUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -930,6 +1071,7 @@ export type ConversationCreateManyAgentInput = {
   id?: string
   title: string
   userId: string
+  projectId?: string | null
   pinned?: boolean
   archived?: boolean
   model?: string | null
@@ -950,6 +1092,7 @@ export type ConversationUpdateWithoutAgentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutConversationsNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   memories?: Prisma.ConversationMemoryUpdateManyWithoutConversationNestedInput
 }
@@ -958,6 +1101,7 @@ export type ConversationUncheckedUpdateWithoutAgentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -972,6 +1116,67 @@ export type ConversationUncheckedUpdateWithoutAgentInput = {
 export type ConversationUncheckedUpdateManyWithoutAgentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ConversationCreateManyProjectInput = {
+  id?: string
+  title: string
+  agentId?: string | null
+  userId: string
+  pinned?: boolean
+  archived?: boolean
+  model?: string | null
+  summary?: string | null
+  lastMessageAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ConversationUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  agent?: Prisma.AgentUpdateOneWithoutConversationsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateManyWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1027,6 +1232,7 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   title?: boolean
   agentId?: boolean
   userId?: boolean
+  projectId?: boolean
   pinned?: boolean
   archived?: boolean
   model?: boolean
@@ -1036,6 +1242,7 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   agent?: boolean | Prisma.Conversation$agentArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.Conversation$projectArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   memories?: boolean | Prisma.Conversation$memoriesArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
@@ -1046,6 +1253,7 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   title?: boolean
   agentId?: boolean
   userId?: boolean
+  projectId?: boolean
   pinned?: boolean
   archived?: boolean
   model?: boolean
@@ -1055,6 +1263,7 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   updatedAt?: boolean
   agent?: boolean | Prisma.Conversation$agentArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.Conversation$projectArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1062,6 +1271,7 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   title?: boolean
   agentId?: boolean
   userId?: boolean
+  projectId?: boolean
   pinned?: boolean
   archived?: boolean
   model?: boolean
@@ -1071,6 +1281,7 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   updatedAt?: boolean
   agent?: boolean | Prisma.Conversation$agentArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.Conversation$projectArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectScalar = {
@@ -1078,6 +1289,7 @@ export type ConversationSelectScalar = {
   title?: boolean
   agentId?: boolean
   userId?: boolean
+  projectId?: boolean
   pinned?: boolean
   archived?: boolean
   model?: boolean
@@ -1087,10 +1299,11 @@ export type ConversationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "agentId" | "userId" | "pinned" | "archived" | "model" | "summary" | "lastMessageAt" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "agentId" | "userId" | "projectId" | "pinned" | "archived" | "model" | "summary" | "lastMessageAt" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agent?: boolean | Prisma.Conversation$agentArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.Conversation$projectArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   memories?: boolean | Prisma.Conversation$memoriesArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
@@ -1098,10 +1311,12 @@ export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.Interna
 export type ConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agent?: boolean | Prisma.Conversation$agentArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.Conversation$projectArgs<ExtArgs>
 }
 export type ConversationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agent?: boolean | Prisma.Conversation$agentArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.Conversation$projectArgs<ExtArgs>
 }
 
 export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1109,6 +1324,7 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     agent: Prisma.$AgentPayload<ExtArgs> | null
     user: Prisma.$UserPayload<ExtArgs>
+    project: Prisma.$ProjectPayload<ExtArgs> | null
     messages: Prisma.$MessagePayload<ExtArgs>[]
     memories: Prisma.$ConversationMemoryPayload<ExtArgs>[]
   }
@@ -1117,6 +1333,7 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     title: string
     agentId: string | null
     userId: string
+    projectId: string | null
     pinned: boolean
     archived: boolean
     model: string | null
@@ -1520,6 +1737,7 @@ export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   agent<T extends Prisma.Conversation$agentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$agentArgs<ExtArgs>>): Prisma.Prisma__AgentClient<runtime.Types.Result.GetResult<Prisma.$AgentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  project<T extends Prisma.Conversation$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Conversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   memories<T extends Prisma.Conversation$memoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$memoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationMemoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1555,6 +1773,7 @@ export interface ConversationFieldRefs {
   readonly title: Prisma.FieldRef<"Conversation", 'String'>
   readonly agentId: Prisma.FieldRef<"Conversation", 'String'>
   readonly userId: Prisma.FieldRef<"Conversation", 'String'>
+  readonly projectId: Prisma.FieldRef<"Conversation", 'String'>
   readonly pinned: Prisma.FieldRef<"Conversation", 'Boolean'>
   readonly archived: Prisma.FieldRef<"Conversation", 'Boolean'>
   readonly model: Prisma.FieldRef<"Conversation", 'String'>
@@ -1979,6 +2198,25 @@ export type Conversation$agentArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.AgentInclude<ExtArgs> | null
   where?: Prisma.AgentWhereInput
+}
+
+/**
+ * Conversation.project
+ */
+export type Conversation$projectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Project
+   */
+  select?: Prisma.ProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Project
+   */
+  omit?: Prisma.ProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectInclude<ExtArgs> | null
+  where?: Prisma.ProjectWhereInput
 }
 
 /**

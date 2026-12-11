@@ -310,6 +310,13 @@ export type UserWhereInput = {
   workflowVersions?: Prisma.WorkflowVersionListRelationFilter
   workflowExecutions?: Prisma.WorkflowExecutionListRelationFilter
   workflowSchedules?: Prisma.WorkflowScheduleListRelationFilter
+  projectTasks?: Prisma.ProjectTaskListRelationFilter
+  assignedTasks?: Prisma.ProjectTaskListRelationFilter
+  projectActivities?: Prisma.ProjectActivityListRelationFilter
+  authoredReports?: Prisma.ReportListRelationFilter
+  reportVersions?: Prisma.ReportVersionListRelationFilter
+  reportSharesSent?: Prisma.ReportShareListRelationFilter
+  reportSharesRecv?: Prisma.ReportShareListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -349,6 +356,13 @@ export type UserOrderByWithRelationInput = {
   workflowVersions?: Prisma.WorkflowVersionOrderByRelationAggregateInput
   workflowExecutions?: Prisma.WorkflowExecutionOrderByRelationAggregateInput
   workflowSchedules?: Prisma.WorkflowScheduleOrderByRelationAggregateInput
+  projectTasks?: Prisma.ProjectTaskOrderByRelationAggregateInput
+  assignedTasks?: Prisma.ProjectTaskOrderByRelationAggregateInput
+  projectActivities?: Prisma.ProjectActivityOrderByRelationAggregateInput
+  authoredReports?: Prisma.ReportOrderByRelationAggregateInput
+  reportVersions?: Prisma.ReportVersionOrderByRelationAggregateInput
+  reportSharesSent?: Prisma.ReportShareOrderByRelationAggregateInput
+  reportSharesRecv?: Prisma.ReportShareOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -391,6 +405,13 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   workflowVersions?: Prisma.WorkflowVersionListRelationFilter
   workflowExecutions?: Prisma.WorkflowExecutionListRelationFilter
   workflowSchedules?: Prisma.WorkflowScheduleListRelationFilter
+  projectTasks?: Prisma.ProjectTaskListRelationFilter
+  assignedTasks?: Prisma.ProjectTaskListRelationFilter
+  projectActivities?: Prisma.ProjectActivityListRelationFilter
+  authoredReports?: Prisma.ReportListRelationFilter
+  reportVersions?: Prisma.ReportVersionListRelationFilter
+  reportSharesSent?: Prisma.ReportShareListRelationFilter
+  reportSharesRecv?: Prisma.ReportShareListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -471,6 +492,13 @@ export type UserCreateInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -509,6 +537,13 @@ export type UserUncheckedCreateInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUpdateInput = {
@@ -547,6 +582,13 @@ export type UserUpdateInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -585,6 +627,13 @@ export type UserUncheckedUpdateInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1082,6 +1131,110 @@ export type UserUpdateOneRequiredWithoutWorkflowSchedulesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWorkflowSchedulesInput, Prisma.UserUpdateWithoutWorkflowSchedulesInput>, Prisma.UserUncheckedUpdateWithoutWorkflowSchedulesInput>
 }
 
+export type UserCreateNestedOneWithoutAssignedTasksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedTasksInput, Prisma.UserUncheckedCreateWithoutAssignedTasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedTasksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutProjectTasksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutProjectTasksInput, Prisma.UserUncheckedCreateWithoutProjectTasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutProjectTasksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAssignedTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedTasksInput, Prisma.UserUncheckedCreateWithoutAssignedTasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedTasksInput
+  upsert?: Prisma.UserUpsertWithoutAssignedTasksInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedTasksInput, Prisma.UserUpdateWithoutAssignedTasksInput>, Prisma.UserUncheckedUpdateWithoutAssignedTasksInput>
+}
+
+export type UserUpdateOneRequiredWithoutProjectTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutProjectTasksInput, Prisma.UserUncheckedCreateWithoutProjectTasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutProjectTasksInput
+  upsert?: Prisma.UserUpsertWithoutProjectTasksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutProjectTasksInput, Prisma.UserUpdateWithoutProjectTasksInput>, Prisma.UserUncheckedUpdateWithoutProjectTasksInput>
+}
+
+export type UserCreateNestedOneWithoutProjectActivitiesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutProjectActivitiesInput, Prisma.UserUncheckedCreateWithoutProjectActivitiesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutProjectActivitiesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutProjectActivitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutProjectActivitiesInput, Prisma.UserUncheckedCreateWithoutProjectActivitiesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutProjectActivitiesInput
+  upsert?: Prisma.UserUpsertWithoutProjectActivitiesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutProjectActivitiesInput, Prisma.UserUpdateWithoutProjectActivitiesInput>, Prisma.UserUncheckedUpdateWithoutProjectActivitiesInput>
+}
+
+export type UserCreateNestedOneWithoutAuthoredReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthoredReportsInput, Prisma.UserUncheckedCreateWithoutAuthoredReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthoredReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAuthoredReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthoredReportsInput, Prisma.UserUncheckedCreateWithoutAuthoredReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthoredReportsInput
+  upsert?: Prisma.UserUpsertWithoutAuthoredReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuthoredReportsInput, Prisma.UserUpdateWithoutAuthoredReportsInput>, Prisma.UserUncheckedUpdateWithoutAuthoredReportsInput>
+}
+
+export type UserCreateNestedOneWithoutReportVersionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportVersionsInput, Prisma.UserUncheckedCreateWithoutReportVersionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportVersionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReportVersionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportVersionsInput, Prisma.UserUncheckedCreateWithoutReportVersionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportVersionsInput
+  upsert?: Prisma.UserUpsertWithoutReportVersionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportVersionsInput, Prisma.UserUpdateWithoutReportVersionsInput>, Prisma.UserUncheckedUpdateWithoutReportVersionsInput>
+}
+
+export type UserCreateNestedOneWithoutReportSharesSentInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportSharesSentInput, Prisma.UserUncheckedCreateWithoutReportSharesSentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportSharesSentInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReportSharesRecvInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportSharesRecvInput, Prisma.UserUncheckedCreateWithoutReportSharesRecvInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportSharesRecvInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReportSharesSentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportSharesSentInput, Prisma.UserUncheckedCreateWithoutReportSharesSentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportSharesSentInput
+  upsert?: Prisma.UserUpsertWithoutReportSharesSentInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportSharesSentInput, Prisma.UserUpdateWithoutReportSharesSentInput>, Prisma.UserUncheckedUpdateWithoutReportSharesSentInput>
+}
+
+export type UserUpdateOneWithoutReportSharesRecvNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportSharesRecvInput, Prisma.UserUncheckedCreateWithoutReportSharesRecvInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportSharesRecvInput
+  upsert?: Prisma.UserUpsertWithoutReportSharesRecvInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportSharesRecvInput, Prisma.UserUpdateWithoutReportSharesRecvInput>, Prisma.UserUncheckedUpdateWithoutReportSharesRecvInput>
+}
+
 export type UserCreateWithoutOrganizationInput = {
   id?: string
   email: string
@@ -1117,6 +1270,13 @@ export type UserCreateWithoutOrganizationInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -1154,6 +1314,13 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -1237,6 +1404,13 @@ export type UserCreateWithoutAgentsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutAgentsInput = {
@@ -1274,6 +1448,13 @@ export type UserUncheckedCreateWithoutAgentsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutAgentsInput = {
@@ -1327,6 +1508,13 @@ export type UserUpdateWithoutAgentsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgentsInput = {
@@ -1364,6 +1552,13 @@ export type UserUncheckedUpdateWithoutAgentsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutConversationsInput = {
@@ -1401,6 +1596,13 @@ export type UserCreateWithoutConversationsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInput = {
@@ -1438,6 +1640,13 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInput = {
@@ -1491,6 +1700,13 @@ export type UserUpdateWithoutConversationsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -1528,6 +1744,13 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutOwnedProjectsInput = {
@@ -1565,6 +1788,13 @@ export type UserCreateWithoutOwnedProjectsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedProjectsInput = {
@@ -1602,6 +1832,13 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedProjectsInput = {
@@ -1655,6 +1892,13 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
@@ -1692,6 +1936,13 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutProjectMembershipsInput = {
@@ -1729,6 +1980,13 @@ export type UserCreateWithoutProjectMembershipsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectMembershipsInput = {
@@ -1766,6 +2024,13 @@ export type UserUncheckedCreateWithoutProjectMembershipsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectMembershipsInput = {
@@ -1819,6 +2084,13 @@ export type UserUpdateWithoutProjectMembershipsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
@@ -1856,6 +2128,13 @@ export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutMemoriesInput = {
@@ -1893,6 +2172,13 @@ export type UserCreateWithoutMemoriesInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoriesInput = {
@@ -1930,6 +2216,13 @@ export type UserUncheckedCreateWithoutMemoriesInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoriesInput = {
@@ -1983,6 +2276,13 @@ export type UserUpdateWithoutMemoriesInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoriesInput = {
@@ -2020,6 +2320,13 @@ export type UserUncheckedUpdateWithoutMemoriesInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutMemoryPolicyInput = {
@@ -2057,6 +2364,13 @@ export type UserCreateWithoutMemoryPolicyInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoryPolicyInput = {
@@ -2094,6 +2408,13 @@ export type UserUncheckedCreateWithoutMemoryPolicyInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoryPolicyInput = {
@@ -2147,6 +2468,13 @@ export type UserUpdateWithoutMemoryPolicyInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoryPolicyInput = {
@@ -2184,6 +2512,13 @@ export type UserUncheckedUpdateWithoutMemoryPolicyInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowsInput = {
@@ -2221,6 +2556,13 @@ export type UserCreateWithoutWorkflowsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowsInput = {
@@ -2258,6 +2600,13 @@ export type UserUncheckedCreateWithoutWorkflowsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowsInput = {
@@ -2311,6 +2660,13 @@ export type UserUpdateWithoutWorkflowsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowsInput = {
@@ -2348,6 +2704,13 @@ export type UserUncheckedUpdateWithoutWorkflowsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutUploadedFilesInput = {
@@ -2385,6 +2748,13 @@ export type UserCreateWithoutUploadedFilesInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedFilesInput = {
@@ -2422,6 +2792,13 @@ export type UserUncheckedCreateWithoutUploadedFilesInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedFilesInput = {
@@ -2475,6 +2852,13 @@ export type UserUpdateWithoutUploadedFilesInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedFilesInput = {
@@ -2512,6 +2896,13 @@ export type UserUncheckedUpdateWithoutUploadedFilesInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutFileVersionsInput = {
@@ -2549,6 +2940,13 @@ export type UserCreateWithoutFileVersionsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutFileVersionsInput = {
@@ -2586,6 +2984,13 @@ export type UserUncheckedCreateWithoutFileVersionsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutFileVersionsInput = {
@@ -2639,6 +3044,13 @@ export type UserUpdateWithoutFileVersionsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFileVersionsInput = {
@@ -2676,6 +3088,13 @@ export type UserUncheckedUpdateWithoutFileVersionsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutFileSharesInput = {
@@ -2713,6 +3132,13 @@ export type UserCreateWithoutFileSharesInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutFileSharesInput = {
@@ -2750,6 +3176,13 @@ export type UserUncheckedCreateWithoutFileSharesInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutFileSharesInput = {
@@ -2803,6 +3236,13 @@ export type UserUpdateWithoutFileSharesInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFileSharesInput = {
@@ -2840,6 +3280,13 @@ export type UserUncheckedUpdateWithoutFileSharesInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutAccessLogsInput = {
@@ -2877,6 +3324,13 @@ export type UserCreateWithoutAccessLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutAccessLogsInput = {
@@ -2914,6 +3368,13 @@ export type UserUncheckedCreateWithoutAccessLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutAccessLogsInput = {
@@ -2967,6 +3428,13 @@ export type UserUpdateWithoutAccessLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccessLogsInput = {
@@ -3004,6 +3472,13 @@ export type UserUncheckedUpdateWithoutAccessLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -3041,6 +3516,13 @@ export type UserCreateWithoutSessionsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -3078,6 +3560,13 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -3131,6 +3620,13 @@ export type UserUpdateWithoutSessionsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -3168,6 +3664,13 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutVerificationTokensInput = {
@@ -3205,6 +3708,13 @@ export type UserCreateWithoutVerificationTokensInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutVerificationTokensInput = {
@@ -3242,6 +3752,13 @@ export type UserUncheckedCreateWithoutVerificationTokensInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutVerificationTokensInput = {
@@ -3295,6 +3812,13 @@ export type UserUpdateWithoutVerificationTokensInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerificationTokensInput = {
@@ -3332,6 +3856,13 @@ export type UserUncheckedUpdateWithoutVerificationTokensInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutSentInvitationsInput = {
@@ -3369,6 +3900,13 @@ export type UserCreateWithoutSentInvitationsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -3406,6 +3944,13 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -3459,6 +4004,13 @@ export type UserUpdateWithoutSentInvitationsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -3496,6 +4048,13 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutApiTokensInput = {
@@ -3533,6 +4092,13 @@ export type UserCreateWithoutApiTokensInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutApiTokensInput = {
@@ -3570,6 +4136,13 @@ export type UserUncheckedCreateWithoutApiTokensInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutApiTokensInput = {
@@ -3623,6 +4196,13 @@ export type UserUpdateWithoutApiTokensInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApiTokensInput = {
@@ -3660,6 +4240,13 @@ export type UserUncheckedUpdateWithoutApiTokensInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutSecurityLogsInput = {
@@ -3697,6 +4284,13 @@ export type UserCreateWithoutSecurityLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutSecurityLogsInput = {
@@ -3734,6 +4328,13 @@ export type UserUncheckedCreateWithoutSecurityLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutSecurityLogsInput = {
@@ -3787,6 +4388,13 @@ export type UserUpdateWithoutSecurityLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityLogsInput = {
@@ -3824,6 +4432,13 @@ export type UserUncheckedUpdateWithoutSecurityLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutSearchLogsInput = {
@@ -3861,6 +4476,13 @@ export type UserCreateWithoutSearchLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutSearchLogsInput = {
@@ -3898,6 +4520,13 @@ export type UserUncheckedCreateWithoutSearchLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutSearchLogsInput = {
@@ -3951,6 +4580,13 @@ export type UserUpdateWithoutSearchLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSearchLogsInput = {
@@ -3988,6 +4624,13 @@ export type UserUncheckedUpdateWithoutSearchLogsInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutSavedSearchesInput = {
@@ -4025,6 +4668,13 @@ export type UserCreateWithoutSavedSearchesInput = {
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutSavedSearchesInput = {
@@ -4062,6 +4712,13 @@ export type UserUncheckedCreateWithoutSavedSearchesInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutSavedSearchesInput = {
@@ -4115,6 +4772,13 @@ export type UserUpdateWithoutSavedSearchesInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedSearchesInput = {
@@ -4152,6 +4816,13 @@ export type UserUncheckedUpdateWithoutSavedSearchesInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowVersionsInput = {
@@ -4189,6 +4860,13 @@ export type UserCreateWithoutWorkflowVersionsInput = {
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowVersionsInput = {
@@ -4226,6 +4904,13 @@ export type UserUncheckedCreateWithoutWorkflowVersionsInput = {
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowVersionsInput = {
@@ -4279,6 +4964,13 @@ export type UserUpdateWithoutWorkflowVersionsInput = {
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowVersionsInput = {
@@ -4316,6 +5008,13 @@ export type UserUncheckedUpdateWithoutWorkflowVersionsInput = {
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowExecutionsInput = {
@@ -4353,6 +5052,13 @@ export type UserCreateWithoutWorkflowExecutionsInput = {
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowExecutionsInput = {
@@ -4390,6 +5096,13 @@ export type UserUncheckedCreateWithoutWorkflowExecutionsInput = {
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowExecutionsInput = {
@@ -4443,6 +5156,13 @@ export type UserUpdateWithoutWorkflowExecutionsInput = {
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowExecutionsInput = {
@@ -4480,6 +5200,13 @@ export type UserUncheckedUpdateWithoutWorkflowExecutionsInput = {
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowSchedulesInput = {
@@ -4517,6 +5244,13 @@ export type UserCreateWithoutWorkflowSchedulesInput = {
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
   workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowSchedulesInput = {
@@ -4554,6 +5288,13 @@ export type UserUncheckedCreateWithoutWorkflowSchedulesInput = {
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
   workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowSchedulesInput = {
@@ -4607,6 +5348,13 @@ export type UserUpdateWithoutWorkflowSchedulesInput = {
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowSchedulesInput = {
@@ -4644,6 +5392,1357 @@ export type UserUncheckedUpdateWithoutWorkflowSchedulesInput = {
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserCreateWithoutAssignedTasksInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserUncheckedCreateWithoutAssignedTasksInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserCreateOrConnectWithoutAssignedTasksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedTasksInput, Prisma.UserUncheckedCreateWithoutAssignedTasksInput>
+}
+
+export type UserCreateWithoutProjectTasksInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserUncheckedCreateWithoutProjectTasksInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserCreateOrConnectWithoutProjectTasksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutProjectTasksInput, Prisma.UserUncheckedCreateWithoutProjectTasksInput>
+}
+
+export type UserUpsertWithoutAssignedTasksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedTasksInput, Prisma.UserUncheckedUpdateWithoutAssignedTasksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedTasksInput, Prisma.UserUncheckedCreateWithoutAssignedTasksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedTasksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedTasksInput, Prisma.UserUncheckedUpdateWithoutAssignedTasksInput>
+}
+
+export type UserUpdateWithoutAssignedTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserUpsertWithoutProjectTasksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutProjectTasksInput, Prisma.UserUncheckedUpdateWithoutProjectTasksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutProjectTasksInput, Prisma.UserUncheckedCreateWithoutProjectTasksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutProjectTasksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutProjectTasksInput, Prisma.UserUncheckedUpdateWithoutProjectTasksInput>
+}
+
+export type UserUpdateWithoutProjectTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutProjectTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserCreateWithoutProjectActivitiesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserUncheckedCreateWithoutProjectActivitiesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserCreateOrConnectWithoutProjectActivitiesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutProjectActivitiesInput, Prisma.UserUncheckedCreateWithoutProjectActivitiesInput>
+}
+
+export type UserUpsertWithoutProjectActivitiesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutProjectActivitiesInput, Prisma.UserUncheckedUpdateWithoutProjectActivitiesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutProjectActivitiesInput, Prisma.UserUncheckedCreateWithoutProjectActivitiesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutProjectActivitiesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutProjectActivitiesInput, Prisma.UserUncheckedUpdateWithoutProjectActivitiesInput>
+}
+
+export type UserUpdateWithoutProjectActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutProjectActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserCreateWithoutAuthoredReportsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserUncheckedCreateWithoutAuthoredReportsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserCreateOrConnectWithoutAuthoredReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthoredReportsInput, Prisma.UserUncheckedCreateWithoutAuthoredReportsInput>
+}
+
+export type UserUpsertWithoutAuthoredReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuthoredReportsInput, Prisma.UserUncheckedUpdateWithoutAuthoredReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthoredReportsInput, Prisma.UserUncheckedCreateWithoutAuthoredReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuthoredReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuthoredReportsInput, Prisma.UserUncheckedUpdateWithoutAuthoredReportsInput>
+}
+
+export type UserUpdateWithoutAuthoredReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuthoredReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserCreateWithoutReportVersionsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserUncheckedCreateWithoutReportVersionsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserCreateOrConnectWithoutReportVersionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportVersionsInput, Prisma.UserUncheckedCreateWithoutReportVersionsInput>
+}
+
+export type UserUpsertWithoutReportVersionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportVersionsInput, Prisma.UserUncheckedUpdateWithoutReportVersionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportVersionsInput, Prisma.UserUncheckedCreateWithoutReportVersionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportVersionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportVersionsInput, Prisma.UserUncheckedUpdateWithoutReportVersionsInput>
+}
+
+export type UserUpdateWithoutReportVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserCreateWithoutReportSharesSentInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserUncheckedCreateWithoutReportSharesSentInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+}
+
+export type UserCreateOrConnectWithoutReportSharesSentInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportSharesSentInput, Prisma.UserUncheckedCreateWithoutReportSharesSentInput>
+}
+
+export type UserCreateWithoutReportSharesRecvInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+}
+
+export type UserUncheckedCreateWithoutReportSharesRecvInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+}
+
+export type UserCreateOrConnectWithoutReportSharesRecvInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportSharesRecvInput, Prisma.UserUncheckedCreateWithoutReportSharesRecvInput>
+}
+
+export type UserUpsertWithoutReportSharesSentInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportSharesSentInput, Prisma.UserUncheckedUpdateWithoutReportSharesSentInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportSharesSentInput, Prisma.UserUncheckedCreateWithoutReportSharesSentInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportSharesSentInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportSharesSentInput, Prisma.UserUncheckedUpdateWithoutReportSharesSentInput>
+}
+
+export type UserUpdateWithoutReportSharesSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportSharesSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+}
+
+export type UserUpsertWithoutReportSharesRecvInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportSharesRecvInput, Prisma.UserUncheckedUpdateWithoutReportSharesRecvInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportSharesRecvInput, Prisma.UserUncheckedCreateWithoutReportSharesRecvInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportSharesRecvInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportSharesRecvInput, Prisma.UserUncheckedUpdateWithoutReportSharesRecvInput>
+}
+
+export type UserUpdateWithoutReportSharesRecvInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportSharesRecvInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -4697,6 +6796,13 @@ export type UserUpdateWithoutOrganizationInput = {
   workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -4734,6 +6840,13 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
   workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
   workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -4778,6 +6891,13 @@ export type UserCountOutputType = {
   workflowVersions: number
   workflowExecutions: number
   workflowSchedules: number
+  projectTasks: number
+  assignedTasks: number
+  projectActivities: number
+  authoredReports: number
+  reportVersions: number
+  reportSharesSent: number
+  reportSharesRecv: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4801,6 +6921,13 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   workflowVersions?: boolean | UserCountOutputTypeCountWorkflowVersionsArgs
   workflowExecutions?: boolean | UserCountOutputTypeCountWorkflowExecutionsArgs
   workflowSchedules?: boolean | UserCountOutputTypeCountWorkflowSchedulesArgs
+  projectTasks?: boolean | UserCountOutputTypeCountProjectTasksArgs
+  assignedTasks?: boolean | UserCountOutputTypeCountAssignedTasksArgs
+  projectActivities?: boolean | UserCountOutputTypeCountProjectActivitiesArgs
+  authoredReports?: boolean | UserCountOutputTypeCountAuthoredReportsArgs
+  reportVersions?: boolean | UserCountOutputTypeCountReportVersionsArgs
+  reportSharesSent?: boolean | UserCountOutputTypeCountReportSharesSentArgs
+  reportSharesRecv?: boolean | UserCountOutputTypeCountReportSharesRecvArgs
 }
 
 /**
@@ -4953,6 +7080,55 @@ export type UserCountOutputTypeCountWorkflowSchedulesArgs<ExtArgs extends runtim
   where?: Prisma.WorkflowScheduleWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountProjectTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectTaskWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectTaskWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountProjectActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectActivityWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuthoredReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportVersionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportSharesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportShareWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportSharesRecvArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportShareWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4991,6 +7167,13 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   workflowVersions?: boolean | Prisma.User$workflowVersionsArgs<ExtArgs>
   workflowExecutions?: boolean | Prisma.User$workflowExecutionsArgs<ExtArgs>
   workflowSchedules?: boolean | Prisma.User$workflowSchedulesArgs<ExtArgs>
+  projectTasks?: boolean | Prisma.User$projectTasksArgs<ExtArgs>
+  assignedTasks?: boolean | Prisma.User$assignedTasksArgs<ExtArgs>
+  projectActivities?: boolean | Prisma.User$projectActivitiesArgs<ExtArgs>
+  authoredReports?: boolean | Prisma.User$authoredReportsArgs<ExtArgs>
+  reportVersions?: boolean | Prisma.User$reportVersionsArgs<ExtArgs>
+  reportSharesSent?: boolean | Prisma.User$reportSharesSentArgs<ExtArgs>
+  reportSharesRecv?: boolean | Prisma.User$reportSharesRecvArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -5071,6 +7254,13 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   workflowVersions?: boolean | Prisma.User$workflowVersionsArgs<ExtArgs>
   workflowExecutions?: boolean | Prisma.User$workflowExecutionsArgs<ExtArgs>
   workflowSchedules?: boolean | Prisma.User$workflowSchedulesArgs<ExtArgs>
+  projectTasks?: boolean | Prisma.User$projectTasksArgs<ExtArgs>
+  assignedTasks?: boolean | Prisma.User$assignedTasksArgs<ExtArgs>
+  projectActivities?: boolean | Prisma.User$projectActivitiesArgs<ExtArgs>
+  authoredReports?: boolean | Prisma.User$authoredReportsArgs<ExtArgs>
+  reportVersions?: boolean | Prisma.User$reportVersionsArgs<ExtArgs>
+  reportSharesSent?: boolean | Prisma.User$reportSharesSentArgs<ExtArgs>
+  reportSharesRecv?: boolean | Prisma.User$reportSharesRecvArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5105,6 +7295,13 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     workflowVersions: Prisma.$WorkflowVersionPayload<ExtArgs>[]
     workflowExecutions: Prisma.$WorkflowExecutionPayload<ExtArgs>[]
     workflowSchedules: Prisma.$WorkflowSchedulePayload<ExtArgs>[]
+    projectTasks: Prisma.$ProjectTaskPayload<ExtArgs>[]
+    assignedTasks: Prisma.$ProjectTaskPayload<ExtArgs>[]
+    projectActivities: Prisma.$ProjectActivityPayload<ExtArgs>[]
+    authoredReports: Prisma.$ReportPayload<ExtArgs>[]
+    reportVersions: Prisma.$ReportVersionPayload<ExtArgs>[]
+    reportSharesSent: Prisma.$ReportSharePayload<ExtArgs>[]
+    reportSharesRecv: Prisma.$ReportSharePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5537,6 +7734,13 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   workflowVersions<T extends Prisma.User$workflowVersionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$workflowVersionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflowExecutions<T extends Prisma.User$workflowExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$workflowExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflowSchedules<T extends Prisma.User$workflowSchedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$workflowSchedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  projectTasks<T extends Prisma.User$projectTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$projectTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedTasks<T extends Prisma.User$assignedTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  projectActivities<T extends Prisma.User$projectActivitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$projectActivitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  authoredReports<T extends Prisma.User$authoredReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authoredReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportVersions<T extends Prisma.User$reportVersionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportVersionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportSharesSent<T extends Prisma.User$reportSharesSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportSharesSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportSharesRecv<T extends Prisma.User$reportSharesRecvArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportSharesRecvArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6477,6 +8681,174 @@ export type User$workflowSchedulesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.WorkflowScheduleScalarFieldEnum | Prisma.WorkflowScheduleScalarFieldEnum[]
+}
+
+/**
+ * User.projectTasks
+ */
+export type User$projectTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectTask
+   */
+  select?: Prisma.ProjectTaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectTask
+   */
+  omit?: Prisma.ProjectTaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectTaskInclude<ExtArgs> | null
+  where?: Prisma.ProjectTaskWhereInput
+  orderBy?: Prisma.ProjectTaskOrderByWithRelationInput | Prisma.ProjectTaskOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectTaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectTaskScalarFieldEnum | Prisma.ProjectTaskScalarFieldEnum[]
+}
+
+/**
+ * User.assignedTasks
+ */
+export type User$assignedTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectTask
+   */
+  select?: Prisma.ProjectTaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectTask
+   */
+  omit?: Prisma.ProjectTaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectTaskInclude<ExtArgs> | null
+  where?: Prisma.ProjectTaskWhereInput
+  orderBy?: Prisma.ProjectTaskOrderByWithRelationInput | Prisma.ProjectTaskOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectTaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectTaskScalarFieldEnum | Prisma.ProjectTaskScalarFieldEnum[]
+}
+
+/**
+ * User.projectActivities
+ */
+export type User$projectActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectActivity
+   */
+  select?: Prisma.ProjectActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectActivity
+   */
+  omit?: Prisma.ProjectActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectActivityInclude<ExtArgs> | null
+  where?: Prisma.ProjectActivityWhereInput
+  orderBy?: Prisma.ProjectActivityOrderByWithRelationInput | Prisma.ProjectActivityOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectActivityScalarFieldEnum | Prisma.ProjectActivityScalarFieldEnum[]
+}
+
+/**
+ * User.authoredReports
+ */
+export type User$authoredReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * User.reportVersions
+ */
+export type User$reportVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReportVersion
+   */
+  select?: Prisma.ReportVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReportVersion
+   */
+  omit?: Prisma.ReportVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportVersionInclude<ExtArgs> | null
+  where?: Prisma.ReportVersionWhereInput
+  orderBy?: Prisma.ReportVersionOrderByWithRelationInput | Prisma.ReportVersionOrderByWithRelationInput[]
+  cursor?: Prisma.ReportVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportVersionScalarFieldEnum | Prisma.ReportVersionScalarFieldEnum[]
+}
+
+/**
+ * User.reportSharesSent
+ */
+export type User$reportSharesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReportShare
+   */
+  select?: Prisma.ReportShareSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReportShare
+   */
+  omit?: Prisma.ReportShareOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportShareInclude<ExtArgs> | null
+  where?: Prisma.ReportShareWhereInput
+  orderBy?: Prisma.ReportShareOrderByWithRelationInput | Prisma.ReportShareOrderByWithRelationInput[]
+  cursor?: Prisma.ReportShareWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportShareScalarFieldEnum | Prisma.ReportShareScalarFieldEnum[]
+}
+
+/**
+ * User.reportSharesRecv
+ */
+export type User$reportSharesRecvArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReportShare
+   */
+  select?: Prisma.ReportShareSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReportShare
+   */
+  omit?: Prisma.ReportShareOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportShareInclude<ExtArgs> | null
+  where?: Prisma.ReportShareWhereInput
+  orderBy?: Prisma.ReportShareOrderByWithRelationInput | Prisma.ReportShareOrderByWithRelationInput[]
+  cursor?: Prisma.ReportShareWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportShareScalarFieldEnum | Prisma.ReportShareScalarFieldEnum[]
 }
 
 /**

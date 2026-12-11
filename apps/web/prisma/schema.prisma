@@ -84,6 +84,27 @@ enum VerificationTokenType {
   OTP_2FA
 }
 
+enum ProjectTaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+enum ProjectTaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ReportStatus {
+  DRAFT
+  PUBLISHED
+  VERIFIED
+  ARCHIVED
+}
+
 // ─── Core platform models ─────────────────────────────────────────────────────
 
 model Organization {
@@ -110,6 +131,10 @@ model Organization {
   savedSearches      SavedSearch[]
   workflowExecutions WorkflowExecution[]
   workflowSchedules  WorkflowSchedule[]
+  projectTasks       ProjectTask[]
+  projectActivities  ProjectActivity[]
+  reports            Report[]
+  reportShares       ReportShare[]
 }
 
 model User {
@@ -150,6 +175,13 @@ model User {
   workflowVersions   WorkflowVersion[]
   workflowExecutions WorkflowExecution[]
   workflowSchedules  WorkflowSchedule[]
+  projectTasks       ProjectTask[]        @relation("TaskCreatedBy")
+  assignedTasks      ProjectTask[]        @relation("TaskAssignee")
+  projectActivities  ProjectActivity[]
+  authoredReports    Report[]             @relation("ReportAuthor")
+  reportVersions     ReportVersion[]
+  reportSharesSent   ReportShare[]        @relation("ReportSharedBy")
+  reportSharesRecv   ReportShare[]        @relation("ReportSharedWith")
 }
 
 model Agent {
@@ -176,6 +208,8 @@ model Conversation {
   agent         Agent?   @relation(fields: [agentId], references: [id], onDelete: SetNull)
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId     String?
+  project       Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
   pinned        Boolean  @default(false)
   archived      Boolean  @default(false)
   model         String?
@@ -188,6 +222,7 @@ model Conversation {
   memories ConversationMemory[]
 
   @@index([userId, archived, lastMessageAt])
+  @@index([projectId])
 }
 
 model Message {
@@ -215,6 +250,9 @@ model Project {
   description    String         @default("") @db.Text
   status         String         @default("Active")
   progress       Int            @default(0)
+  tags           String[]       @default([])
+  dueDate        DateTime?
+  settings       Json?
   organizationId String
   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   ownerId        String
@@ -222,8 +260,16 @@ model Project {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
-  members        ProjectMember[]
-  memories       ConversationMemory[]
+  members       ProjectMember[]
+  memories      ConversationMemory[]
+  tasks         ProjectTask[]
+  activities    ProjectActivity[]
+  reports       Report[]
+  conversations Conversation[]
+  documents     KnowledgeDocument[]
+  storageFiles  StorageFile[]
+  workflows     Workflow[]
+  executions    WorkflowExecution[]
 
   @@index([organizationId, createdAt])
 }
@@ -348,6 +394,8 @@ model Workflow {
   inputSchema    Json?
   outputSchema   Json?
   settings       Json?
+  projectId      String?
+  project        Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
   organizationId String
   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdById    String
@@ -360,6 +408,7 @@ model Workflow {
   schedules  WorkflowSchedule[]
 
   @@index([organizationId, updatedAt])
+  @@index([projectId])
 }
 
 model KnowledgeDocument {
@@ -377,6 +426,8 @@ model KnowledgeDocument {
   retryCount     Int              @default(0)
   metadata       Json?
   processedAt    DateTime?
+  projectId      String?
+  project        Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
   storageFileId  String?
   storageFile    StorageFile?     @relation(fields: [storageFileId], references: [id], onDelete: SetNull)
   organizationId String
@@ -388,6 +439,7 @@ model KnowledgeDocument {
 
   @@index([organizationId, status, createdAt])
   @@index([storageFileId])
+  @@index([projectId])
 }
 
 model KnowledgeChunk {
@@ -447,6 +499,8 @@ model StorageFile {
   aiKeywords       String[]
   aiExtractedText  String?         @db.Text
   encryptionKey    String?
+  projectId        String?
+  project          Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
   organizationId   String
   organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   uploadedById     String
@@ -459,6 +513,8 @@ model StorageFile {
   aiJobs        AiProcessingJob[]
   accessLogs    AccessLog[]
   knowledgeDocs KnowledgeDocument[]
+
+  @@index([projectId])
 }
 
 model FileVersion {
@@ -704,6 +760,8 @@ model WorkflowExecution {
   workflowId      String
   workflow        Workflow                @relation(fields: [workflowId], references: [id], onDelete: Cascade)
   workflowVersion Int                     @default(1)
+  projectId       String?
+  project         Project?                @relation(fields: [projectId], references: [id], onDelete: SetNull)
   organizationId  String
   organization    Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   triggeredById   String
@@ -797,5 +855,125 @@ model WorkflowSchedule {
 
   @@index([organizationId, enabled])
   @@index([enabled, nextRunAt])
+}
+
+// ─── Project Workspace & Intelligence Report Models ───────────────────────────
+
+model ProjectTask {
+  id                  String              @id @default(cuid())
+  projectId           String
+  project             Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  organizationId      String
+  organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title               String
+  description         String              @default("") @db.Text
+  status              ProjectTaskStatus   @default(TODO)
+  priority            ProjectTaskPriority @default(MEDIUM)
+  assigneeType        String              @default("HUMAN") // "HUMAN" | "AGENT"
+  assigneeName        String?
+  assigneeUserId      String?
+  assigneeUser        User?               @relation("TaskAssignee", fields: [assigneeUserId], references: [id], onDelete: SetNull)
+  dueDate             DateTime?
+  position            Int                 @default(0)
+  workflowExecutionId String?
+  awseExecutionId     String?
+  createdById         String
+  createdBy           User                @relation("TaskCreatedBy", fields: [createdById], references: [id])
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([projectId, status, position])
+  @@index([organizationId, status])
+}
+
+model ProjectActivity {
+  id             String       @id @default(cuid())
+  projectId      String
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorId        String?
+  actor          User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName      String
+  action         String
+  targetType     String
+  targetId       String?
+  summary        String       @db.Text
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+model Report {
+  id                  String       @id @default(cuid())
+  title               String
+  type                String       @default("General")
+  status              ReportStatus @default(DRAFT)
+  summary             String       @default("") @db.Text
+  contentMarkdown     String       @default("") @db.Text
+  sections            Json?
+  tags                String[]     @default([])
+  version             Int          @default(1)
+  projectId           String?
+  project             Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  authorId            String
+  author              User         @relation("ReportAuthor", fields: [authorId], references: [id])
+  awseExecutionId     String?
+  workflowExecutionId String?
+  metadata            Json?
+  archivedAt          DateTime?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  versions ReportVersion[]
+  shares   ReportShare[]
+
+  @@index([organizationId, status, updatedAt])
+  @@index([projectId, updatedAt])
+  @@index([awseExecutionId])
+}
+
+model ReportVersion {
+  id              String   @id @default(cuid())
+  reportId        String
+  report          Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  version         Int
+  title           String
+  summary         String   @default("") @db.Text
+  contentMarkdown String   @default("") @db.Text
+  sections        Json?
+  changelog       String?
+  createdById     String
+  createdBy       User     @relation(fields: [createdById], references: [id])
+  createdAt       DateTime @default(now())
+
+  @@unique([reportId, version])
+  @@index([reportId, createdAt])
+}
+
+model ReportShare {
+  id               String       @id @default(cuid())
+  reportId         String
+  report           Report       @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sharedById       String
+  sharedBy         User         @relation("ReportSharedBy", fields: [sharedById], references: [id])
+  sharedWithUserId String?
+  sharedWithUser   User?        @relation("ReportSharedWith", fields: [sharedWithUserId], references: [id], onDelete: Cascade)
+  sharedWithEmail  String?
+  accessLevel      String       @default("VIEW") // "VIEW" | "EDIT"
+  shareToken       String?      @unique
+  isPublicLink     Boolean      @default(false)
+  expiresAt        DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime     @default(now())
+
+  @@index([reportId, revokedAt])
+  @@index([sharedWithUserId, revokedAt])
 }
 

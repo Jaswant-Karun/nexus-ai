@@ -11,6 +11,7 @@ export async function GET(req: NextRequest) {
     const user = auth.user;
 
     const search = req.nextUrl.searchParams.get("search")?.trim() ?? "";
+    const projectId = req.nextUrl.searchParams.get("projectId")?.trim() || undefined;
     const archivedParam = (req.nextUrl.searchParams.get("archived") ?? "false").toLowerCase();
     const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get("limit") ?? 50), 1), 100);
 
@@ -24,6 +25,7 @@ export async function GET(req: NextRequest) {
     const conversations = await prisma.conversation.findMany({
       where: {
         userId: user.sub,
+        ...(projectId ? { projectId } : {}),
         ...(archivedFilter !== undefined ? { archived: archivedFilter } : {}),
         ...(search
           ? {
@@ -68,6 +70,7 @@ export async function POST(req: NextRequest) {
 
     const body = (await req.json().catch(() => ({}))) as {
       agentId?: string | null;
+      projectId?: string | null;
       title?: string;
       model?: string;
     };
@@ -78,6 +81,7 @@ export async function POST(req: NextRequest) {
       data: {
         title,
         agentId: body.agentId ?? null,
+        projectId: body.projectId?.trim() || null,
         model: body.model?.trim() || "auto",
         userId: user.sub,
       },

@@ -83,7 +83,12 @@ export const ModelName = {
   WorkflowExecution: 'WorkflowExecution',
   WorkflowNodeExecution: 'WorkflowNodeExecution',
   WorkflowExecutionLog: 'WorkflowExecutionLog',
-  WorkflowSchedule: 'WorkflowSchedule'
+  WorkflowSchedule: 'WorkflowSchedule',
+  ProjectTask: 'ProjectTask',
+  ProjectActivity: 'ProjectActivity',
+  Report: 'Report',
+  ReportVersion: 'ReportVersion',
+  ReportShare: 'ReportShare'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -155,6 +160,7 @@ export const ConversationScalarFieldEnum = {
   title: 'title',
   agentId: 'agentId',
   userId: 'userId',
+  projectId: 'projectId',
   pinned: 'pinned',
   archived: 'archived',
   model: 'model',
@@ -192,6 +198,9 @@ export const ProjectScalarFieldEnum = {
   description: 'description',
   status: 'status',
   progress: 'progress',
+  tags: 'tags',
+  dueDate: 'dueDate',
+  settings: 'settings',
   organizationId: 'organizationId',
   ownerId: 'ownerId',
   createdAt: 'createdAt',
@@ -304,6 +313,7 @@ export const WorkflowScalarFieldEnum = {
   inputSchema: 'inputSchema',
   outputSchema: 'outputSchema',
   settings: 'settings',
+  projectId: 'projectId',
   organizationId: 'organizationId',
   createdById: 'createdById',
   createdAt: 'createdAt',
@@ -328,6 +338,7 @@ export const KnowledgeDocumentScalarFieldEnum = {
   retryCount: 'retryCount',
   metadata: 'metadata',
   processedAt: 'processedAt',
+  projectId: 'projectId',
   storageFileId: 'storageFileId',
   organizationId: 'organizationId',
   createdAt: 'createdAt',
@@ -389,6 +400,7 @@ export const StorageFileScalarFieldEnum = {
   aiKeywords: 'aiKeywords',
   aiExtractedText: 'aiExtractedText',
   encryptionKey: 'encryptionKey',
+  projectId: 'projectId',
   organizationId: 'organizationId',
   uploadedById: 'uploadedById',
   createdAt: 'createdAt',
@@ -619,6 +631,7 @@ export const WorkflowExecutionScalarFieldEnum = {
   id: 'id',
   workflowId: 'workflowId',
   workflowVersion: 'workflowVersion',
+  projectId: 'projectId',
   organizationId: 'organizationId',
   triggeredById: 'triggeredById',
   triggerType: 'triggerType',
@@ -702,6 +715,104 @@ export const WorkflowScheduleScalarFieldEnum = {
 } as const
 
 export type WorkflowScheduleScalarFieldEnum = (typeof WorkflowScheduleScalarFieldEnum)[keyof typeof WorkflowScheduleScalarFieldEnum]
+
+
+export const ProjectTaskScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  organizationId: 'organizationId',
+  title: 'title',
+  description: 'description',
+  status: 'status',
+  priority: 'priority',
+  assigneeType: 'assigneeType',
+  assigneeName: 'assigneeName',
+  assigneeUserId: 'assigneeUserId',
+  dueDate: 'dueDate',
+  position: 'position',
+  workflowExecutionId: 'workflowExecutionId',
+  awseExecutionId: 'awseExecutionId',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectTaskScalarFieldEnum = (typeof ProjectTaskScalarFieldEnum)[keyof typeof ProjectTaskScalarFieldEnum]
+
+
+export const ProjectActivityScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  organizationId: 'organizationId',
+  actorId: 'actorId',
+  actorName: 'actorName',
+  action: 'action',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  summary: 'summary',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type ProjectActivityScalarFieldEnum = (typeof ProjectActivityScalarFieldEnum)[keyof typeof ProjectActivityScalarFieldEnum]
+
+
+export const ReportScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  type: 'type',
+  status: 'status',
+  summary: 'summary',
+  contentMarkdown: 'contentMarkdown',
+  sections: 'sections',
+  tags: 'tags',
+  version: 'version',
+  projectId: 'projectId',
+  organizationId: 'organizationId',
+  authorId: 'authorId',
+  awseExecutionId: 'awseExecutionId',
+  workflowExecutionId: 'workflowExecutionId',
+  metadata: 'metadata',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
+
+
+export const ReportVersionScalarFieldEnum = {
+  id: 'id',
+  reportId: 'reportId',
+  version: 'version',
+  title: 'title',
+  summary: 'summary',
+  contentMarkdown: 'contentMarkdown',
+  sections: 'sections',
+  changelog: 'changelog',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type ReportVersionScalarFieldEnum = (typeof ReportVersionScalarFieldEnum)[keyof typeof ReportVersionScalarFieldEnum]
+
+
+export const ReportShareScalarFieldEnum = {
+  id: 'id',
+  reportId: 'reportId',
+  organizationId: 'organizationId',
+  sharedById: 'sharedById',
+  sharedWithUserId: 'sharedWithUserId',
+  sharedWithEmail: 'sharedWithEmail',
+  accessLevel: 'accessLevel',
+  shareToken: 'shareToken',
+  isPublicLink: 'isPublicLink',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ReportShareScalarFieldEnum = (typeof ReportShareScalarFieldEnum)[keyof typeof ReportShareScalarFieldEnum]
 
 
 export const SortOrder = {

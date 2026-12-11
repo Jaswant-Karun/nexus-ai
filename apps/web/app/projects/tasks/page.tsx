@@ -1,18 +1,26 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { 
-  CheckCircle2, 
-  Circle, 
-  Plus, 
-  Search, 
-  Bot, 
-  User, 
-  Clock, 
-  Calendar, 
-  Filter 
+import {
+  createProjectTask,
+  deleteProjectTask,
+  listAllProjectTasks,
+  listProjects,
+  updateProjectTask,
+  type ProjectSummary,
+  type ProjectTaskItem,
+} from '@/services/project-report.service';
+import {
+  AlertCircle,
+  Bot,
+  CheckCircle2,
+  Circle,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
 } from 'lucide-react';
 
 const projectsSubnav = [
@@ -27,198 +35,209 @@ const projectsSubnav = [
   { label: 'Settings', href: '/projects/settings' },
 ];
 
-type ProjectTask = {
-  id: string;
-  title: string;
-  assignee: string;
-  isAgent: boolean;
-  status: string;
-  priority: string;
-  due: string;
-  projectId?: string;
-};
-
-const mockTasks: ProjectTask[] = [
-  {
-    id: 'tsk-1',
-    title: 'Synthesize Food Delivery Dispatch DAG Topology',
-    assignee: 'NEXUS Master Orchestrator',
-    isAgent: true,
-    status: 'Completed',
-    priority: 'High',
-    due: 'Today'
-  },
-  {
-    id: 'tsk-2',
-    title: 'Review OpenAI Consensus Critic Verification Delta',
-    assignee: 'Jaswant Karun',
-    isAgent: false,
-    status: 'In Progress',
-    priority: 'Critical',
-    due: 'Today'
-  },
-  {
-    id: 'tsk-3',
-    title: 'Implement pgvector IVFFlat index migration',
-    assignee: 'Full-Stack Code Synthesizer',
-    isAgent: true,
-    status: 'In Progress',
-    priority: 'Medium',
-    due: 'Tomorrow'
-  },
-  {
-    id: 'tsk-4',
-    title: 'Benchmark NATS JetStream versus Redis Streams',
-    assignee: 'Deep Research Agent',
-    isAgent: true,
-    status: 'Todo',
-    priority: 'Low',
-    due: 'Sep 9, 2026'
-  }
-];
-
 export default function ProjectTasksPage() {
-  const [tasks, setTasks] = useState(mockTasks);
+  const [tasks, setTasks] = useState<ProjectTaskItem[]>([]);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [newTitle, setNewTitle] = useState('');
+  const [newPriority, setNewPriority] = useState<ProjectTaskItem['priority']>('MEDIUM');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [projList, taskList] = await Promise.all([
+        listProjects(),
+        listAllProjectTasks({
+          projectId: selectedProjectId || undefined,
+          status: statusFilter !== 'ALL' ? statusFilter : undefined,
+          q: search.trim() || undefined,
+        }),
+      ]);
+      setProjects(projList);
+      setTasks(taskList);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load tasks');
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedProjectId, statusFilter, search]);
 
   useEffect(() => {
-    const storedProjects = window.localStorage.getItem('nexus_projects');
-    if (!storedProjects) return;
-    try {
-      const projects = JSON.parse(storedProjects) as Array<{ id: string; tasks?: Array<{ id: string; title: string; completed: boolean }> }>;
-      const generatedTasks = projects.flatMap((project) => (project.tasks ?? []).map((task) => ({
-        id: task.id,
-        title: task.title,
-        assignee: 'NEXUS Master Orchestrator',
-        isAgent: true,
-        status: task.completed ? 'Completed' : 'Todo',
-        priority: 'High',
-        due: 'Next milestone',
-        projectId: project.id,
-      })));
-      setTasks((current) => [...generatedTasks, ...current.filter((task) => !generatedTasks.some((generated) => generated.id === task.id))]);
-    } catch {
-      window.localStorage.removeItem('nexus_projects');
-    }
-  }, []);
+    const t = setTimeout(() => void loadData(), 160);
+    return () => clearTimeout(t);
+  }, [loadData]);
 
-  const toggleTask = (id: string) => {
-    setTasks(tasks.map(t => {
-      if (t.id === id) {
-        const status = t.status === 'Completed' ? 'In Progress' : 'Completed';
-        if (t.projectId) {
-          const storedProjects = window.localStorage.getItem('nexus_projects');
-          if (storedProjects) {
-            try {
-              const projects = JSON.parse(storedProjects) as Array<{ id: string; tasks?: Array<{ id: string; title: string; completed: boolean }> }>;
-              window.localStorage.setItem('nexus_projects', JSON.stringify(projects.map((project) => ({
-                ...project,
-                tasks: project.tasks?.map((task) => task.id === id ? { ...task, completed: status === 'Completed' } : task),
-              }))));
-            } catch {
-              window.localStorage.removeItem('nexus_projects');
-            }
-          }
-        }
-        return { ...t, status };
-      }
-      return t;
-    }));
+  const handleAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetProj = selectedProjectId || projects[0]?.id;
+    if (!targetProj || !newTitle.trim()) return;
+    try {
+      await createProjectTask(targetProj, { title: newTitle.trim(), priority: newPriority });
+      setNewTitle('');
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create task');
+    }
   };
 
-  const filtered = tasks.filter(t =>
-    t.title.toLowerCase().includes(search.toLowerCase()) ||
-    t.assignee.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleCycle = async (t: ProjectTaskItem) => {
+    const order: ProjectTaskItem['status'][] = ['TODO', 'IN_PROGRESS', 'REVIEW', 'DONE'];
+    const next = order[(order.indexOf(t.status) + 1) % order.length];
+    try {
+      await updateProjectTask(t.projectId, t.id, { status: next });
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update task');
+    }
+  };
 
   return (
     <ModuleLayout
       title="Project Tasks & Deliverables"
-      subtitle="Coordinated task backlog distributed across human engineers and autonomous agents"
+      subtitle="PostgreSQL-persisted tasks synchronized across project workspaces and AWSE plans."
+      badge={`${tasks.length} Tasks`}
       subnav={projectsSubnav}
       actions={
-        <div className="flex items-center gap-2">
-          <Link
-            href="/projects/kanban"
-            className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
-          >
-            Switch to Kanban Board
-          </Link>
-          <button
-            onClick={() => alert("Quick Task Dialog: Enter task title and assign to agent or team member.")}
-            className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-600/30 flex items-center gap-1.5"
-          >
-            <Plus className="w-3.5 h-3.5" /> Add Task
-          </button>
-        </div>
+        <Link
+          href="/projects/kanban"
+          className="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+        >
+          Kanban Board
+        </Link>
       }
     >
-      <div className="space-y-6">
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <div className="relative w-full max-w-md">
+      <div className="space-y-4">
+        <div className="flex flex-col md:flex-row gap-3 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+          <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
-              type="text"
-              placeholder="Search tasks or assignees..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              placeholder="Filter tasks..."
+              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white outline-none"
             />
           </div>
-          <span className="text-xs text-slate-400 font-mono">
-            {filtered.length} Tasks
-          </span>
+          <select
+            value={selectedProjectId}
+            onChange={(e) => setSelectedProjectId(e.target.value)}
+            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200"
+          >
+            <option value="">All Accessible Projects</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="TODO">To Do</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="REVIEW">Review</option>
+            <option value="DONE">Done</option>
+          </select>
         </div>
 
-        <div className="space-y-3">
-          {filtered.map(t => (
-            <div
-              key={t.id}
-              className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-all flex items-center justify-between gap-4"
+        {projects.length > 0 && (
+          <form
+            onSubmit={handleAdd}
+            className="flex flex-col sm:flex-row gap-2 p-4 rounded-2xl bg-slate-900/60 border border-slate-800"
+          >
+            <input
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder={`Add task to "${(projects.find((p) => p.id === selectedProjectId) ?? projects[0]).name}"...`}
+              className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-white"
+            />
+            <select
+              value={newPriority}
+              onChange={(e) => setNewPriority(e.target.value as ProjectTaskItem['priority'])}
+              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
             >
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => toggleTask(t.id)}
-                  className="text-slate-500 hover:text-emerald-400 transition-colors"
-                >
-                  {t.status === 'Completed' ? (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                  ) : (
-                    <Circle className="w-5 h-5" />
-                  )}
-                </button>
-                <div>
-                  <h4 className={`text-sm font-semibold ${t.status === 'Completed' ? 'line-through text-slate-500' : 'text-white'}`}>
-                    {t.title}
-                  </h4>
-                  <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
-                    <span className="flex items-center gap-1">
-                      {t.isAgent ? <Bot className="w-3.5 h-3.5 text-indigo-400" /> : <User className="w-3.5 h-3.5 text-emerald-400" />}
-                      {t.assignee}
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-slate-500" /> Due {t.due}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+              <option value="CRITICAL">Critical</option>
+            </select>
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white"
+            >
+              <Plus className="w-4 h-4" /> Add Task
+            </button>
+          </form>
+        )}
 
-              <div className="flex items-center gap-2">
-                <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
-                  t.priority === 'Critical' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' :
-                  t.priority === 'High' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                  'bg-slate-800 text-slate-400'
-                }`}>
-                  {t.priority}
-                </span>
-                <span className="text-[11px] font-medium text-slate-400 px-2 py-0.5 rounded bg-slate-800">
-                  {t.status}
-                </span>
+        {error && (
+          <div className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-200 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-400" /> {error}
+          </div>
+        )}
+
+        {loading && tasks.length === 0 ? (
+          <div className="p-10 text-center text-xs text-slate-400">
+            <RefreshCw className="w-4 h-4 animate-spin inline mr-2" /> Loading tasks...
+          </div>
+        ) : tasks.length === 0 ? (
+          <div className="p-10 rounded-2xl border border-slate-800 bg-slate-900/50 text-center text-xs text-slate-400">
+            No tasks found matching your filters.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {tasks.map((t) => (
+              <div
+                key={t.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => void handleCycle(t)}
+                  className="flex items-center gap-3 text-left flex-1 min-w-[200px]"
+                >
+                  {t.status === 'DONE' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  ) : (
+                    <Circle className="w-4 h-4 text-indigo-400 shrink-0" />
+                  )}
+                  <div>
+                    <div className={`font-semibold ${t.status === 'DONE' ? 'line-through text-slate-400' : 'text-white'}`}>
+                      {t.title}
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">
+                      {t.project?.name ?? t.projectId} · {t.status} · {t.priority}{' '}
+                      {t.assigneeName && (
+                        <>
+                          ·{' '}
+                          {t.assigneeType === 'AGENT' && <Bot className="w-3 h-3 inline text-cyan-400 mr-0.5" />}
+                          {t.assigneeName}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await deleteProjectTask(t.projectId, t.id);
+                    await loadData();
+                  }}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </ModuleLayout>
   );

@@ -1,18 +1,25 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import ModuleLayout from '@/components/layout/ModuleLayout';
 import {
-  FolderKanban,
-  Plus,
-  Search,
-  Users,
+  deleteProject,
+  listProjects,
+  type ProjectSummary,
+} from '@/services/project-report.service';
+import {
+  AlertCircle,
+  ArrowUpRight,
   CheckCircle2,
   Clock,
-  ArrowUpRight,
-  Sparkles,
-  FileText
+  FileBarChart2,
+  FolderKanban,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  Users,
 } from 'lucide-react';
 
 const projectsSubnav = [
@@ -27,151 +34,204 @@ const projectsSubnav = [
   { label: 'Settings', href: '/projects/settings' },
 ];
 
-interface ProjectSummary {
-  id: string;
-  name: string;
-  desc: string;
-  status: string;
-  progress: number;
-  tasksCount: number;
-  members: string[];
-  updated: string;
-}
-
-// Projects loaded from /api/projects (live DB / seeded data)
-
 export default function ProjectsHubPage() {
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadProjects = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await listProjects({ q: search.trim() || undefined, status: statusFilter });
+      setProjects(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load projects');
+    } finally {
+      setLoading(false);
+    }
+  }, [search, statusFilter]);
 
   useEffect(() => {
-    fetch('/api/projects')
-      .then(r => r.json())
-      .then(json => {
-        if (json.success && Array.isArray(json.data)) {
-          setProjects(json.data as ProjectSummary[]);
-        }
-      })
-      .catch(() => {
-        // Fallback to empty list — no crash
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    const timer = setTimeout(() => {
+      void loadProjects();
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [loadProjects]);
 
-  const filtered = projects.filter(p =>
-    p.name.toLowerCase().includes(search.toLowerCase()) ||
-    p.desc.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleDelete = async (proj: ProjectSummary) => {
+    if (!confirm(`Delete project "${proj.name}" and its tasks & activity log?`)) return;
+    setBusyId(proj.id);
+    setError(null);
+    try {
+      await deleteProject(proj.id);
+      setProjects((prev) => prev.filter((p) => p.id !== proj.id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete project');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   return (
     <ModuleLayout
       title="Engineering Projects & Workspaces"
-      subtitle="Organize multi-agent workflows, deliverables, task boards, and team collaboration"
+      subtitle="Persistent multi-agent workspaces unifying tasks, conversations, RAG documents, workflows, memory, and reports."
+      badge={`${projects.length} Workspaces`}
       subnav={projectsSubnav}
       actions={
-        <Link
-          href="/projects/create"
-          className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-600/30 flex items-center gap-1.5"
-        >
-          <Plus className="w-3.5 h-3.5" /> New Project
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadProjects()}
+            className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 inline-flex items-center gap-1.5"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
+          <Link
+            href="/projects/create"
+            className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-600/30 flex items-center gap-1.5"
+          >
+            <Plus className="w-3.5 h-3.5" /> New Project
+          </Link>
+        </div>
       }
     >
       <div className="space-y-6">
-        {/* Search */}
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <div className="relative w-full max-w-md">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+          <div className="relative w-full sm:max-w-md">
             <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search projects..."
+              placeholder="Search projects by title or description..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white outline-none focus:border-indigo-500"
             />
           </div>
-          <span className="text-xs text-slate-400 font-mono">
-            {filtered.length} Active Projects
-          </span>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 outline-none"
+          >
+            <option value="all">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Planning">Planning</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {loading && (
-            Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 animate-pulse h-56" />
-            ))
-          )}
-          {!loading && filtered.length === 0 && (
-            <div className="col-span-3 py-16 text-center text-slate-500 text-sm">
-              No projects found. <Link href="/projects/create" className="text-indigo-400 hover:underline">Create your first project</Link>
-            </div>
-          )}
-          {!loading && filtered.map(proj => (
-            <div
-              key={proj.id}
-              className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col justify-between group"
+        {error && (
+          <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-400" /> {error}
+            </span>
+            <button onClick={() => void loadProjects()} className="underline">
+              Retry
+            </button>
+          </div>
+        )}
+
+        {loading && projects.length === 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3].map((k) => (
+              <div key={k} className="h-48 rounded-2xl bg-slate-900/50 border border-slate-800 animate-pulse" />
+            ))}
+          </div>
+        ) : projects.length === 0 ? (
+          <div className="p-12 rounded-2xl bg-slate-900/50 border border-slate-800 text-center space-y-3">
+            <FolderKanban className="w-9 h-9 text-slate-500 mx-auto" />
+            <h3 className="text-base font-bold text-white">No persistent project workspaces yet</h3>
+            <p className="text-xs text-slate-400 max-w-md mx-auto">
+              Create your first workspace to organize multi-agent tasks, AWSE deliverables, RAG documents, workflows, and reports.
+            </p>
+            <Link
+              href="/projects/create"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
             >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                    proj.status === 'In Progress' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' :
-                    proj.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                    'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                  }`}>
-                    {proj.status}
-                  </span>
-                  <span className="text-xs text-slate-500 flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> {proj.updated}
-                  </span>
+              <Plus className="w-3.5 h-3.5" /> Create Workspace
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {projects.map((p) => (
+              <div
+                key={p.id}
+                className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-indigo-500/40 transition-all flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+                      {p.status} · {p.role}
+                    </span>
+                    {p.role === 'OWNER' && (
+                      <button
+                        type="button"
+                        disabled={busyId === p.id}
+                        onClick={() => void handleDelete(p)}
+                        className="rounded-lg p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                        title="Delete project"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <Link href={`/projects/${encodeURIComponent(p.id)}`} className="block group">
+                    <h3 className="text-base font-bold text-white group-hover:text-indigo-300 transition-colors">
+                      {p.name}
+                    </h3>
+                    <p className="text-xs text-slate-400 line-clamp-2 mt-1">
+                      {p.description || 'Collaborative multi-agent engineering workspace.'}
+                    </p>
+                  </Link>
                 </div>
 
-                <h3 className="text-base font-bold text-white group-hover:text-indigo-300 transition-colors mb-2">
-                  {proj.name}
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed mb-4 line-clamp-2">
-                  {proj.desc}
-                </p>
-
-                {/* Progress bar */}
-                <div className="space-y-1.5 mb-4">
-                  <div className="flex justify-between text-[11px] text-slate-400">
-                    <span>Milestone Progress</span>
-                    <span className="font-mono text-slate-200">{proj.progress}%</span>
+                <div className="space-y-3">
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                      <span>Completion</span>
+                      <span className="font-semibold text-emerald-400">{p.progress}%</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400"
+                        style={{ width: `${Math.min(100, Math.max(0, p.progress))}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${proj.progress}%` }} />
+
+                  <div className="grid grid-cols-3 gap-2 text-[11px] text-slate-400 border-t border-slate-800 pt-3">
+                    <span className="inline-flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-400" /> {p.tasksCount} tasks
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <FileBarChart2 className="w-3 h-3 text-cyan-400" /> {p.reportsCount} reports
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Users className="w-3 h-3 text-indigo-400" /> {p.membersCount} members
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                      <Clock className="w-3 h-3" /> {new Date(p.updatedAt).toLocaleDateString()}
+                    </span>
+                    <Link
+                      href={`/projects/${encodeURIComponent(p.id)}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300"
+                    >
+                      Open Workspace <ArrowUpRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </div>
               </div>
-
-              <div>
-                <div className="py-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                  <span className="flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5 text-slate-500" /> {proj.members.length} Collaborators
-                  </span>
-                  <span>{proj.tasksCount} Tasks</span>
-                </div>
-
-                <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                  <Link
-                    href={`/projects/kanban?project=${proj.id}`}
-                    className="text-xs text-slate-400 hover:text-white transition-colors"
-                  >
-                    Open Kanban
-                  </Link>
-                  <Link
-                    href={`/projects/${proj.id}`}
-                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all flex items-center gap-1 shadow"
-                  >
-                    Project Room <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </ModuleLayout>
   );

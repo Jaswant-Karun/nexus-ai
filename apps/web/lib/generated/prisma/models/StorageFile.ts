@@ -56,6 +56,7 @@ export type StorageFileMinAggregateOutputType = {
   aiSummary: string | null
   aiExtractedText: string | null
   encryptionKey: string | null
+  projectId: string | null
   organizationId: string | null
   uploadedById: string | null
   createdAt: Date | null
@@ -82,6 +83,7 @@ export type StorageFileMaxAggregateOutputType = {
   aiSummary: string | null
   aiExtractedText: string | null
   encryptionKey: string | null
+  projectId: string | null
   organizationId: string | null
   uploadedById: string | null
   createdAt: Date | null
@@ -110,6 +112,7 @@ export type StorageFileCountAggregateOutputType = {
   aiKeywords: number
   aiExtractedText: number
   encryptionKey: number
+  projectId: number
   organizationId: number
   uploadedById: number
   createdAt: number
@@ -148,6 +151,7 @@ export type StorageFileMinAggregateInputType = {
   aiSummary?: true
   aiExtractedText?: true
   encryptionKey?: true
+  projectId?: true
   organizationId?: true
   uploadedById?: true
   createdAt?: true
@@ -174,6 +178,7 @@ export type StorageFileMaxAggregateInputType = {
   aiSummary?: true
   aiExtractedText?: true
   encryptionKey?: true
+  projectId?: true
   organizationId?: true
   uploadedById?: true
   createdAt?: true
@@ -202,6 +207,7 @@ export type StorageFileCountAggregateInputType = {
   aiKeywords?: true
   aiExtractedText?: true
   encryptionKey?: true
+  projectId?: true
   organizationId?: true
   uploadedById?: true
   createdAt?: true
@@ -317,6 +323,7 @@ export type StorageFileGroupByOutputType = {
   aiKeywords: string[]
   aiExtractedText: string | null
   encryptionKey: string | null
+  projectId: string | null
   organizationId: string
   uploadedById: string
   createdAt: Date
@@ -368,11 +375,13 @@ export type StorageFileWhereInput = {
   aiKeywords?: Prisma.StringNullableListFilter<"StorageFile">
   aiExtractedText?: Prisma.StringNullableFilter<"StorageFile"> | string | null
   encryptionKey?: Prisma.StringNullableFilter<"StorageFile"> | string | null
+  projectId?: Prisma.StringNullableFilter<"StorageFile"> | string | null
   organizationId?: Prisma.StringFilter<"StorageFile"> | string
   uploadedById?: Prisma.StringFilter<"StorageFile"> | string
   createdAt?: Prisma.DateTimeFilter<"StorageFile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StorageFile"> | Date | string
   folder?: Prisma.XOR<Prisma.StorageFolderNullableScalarRelationFilter, Prisma.StorageFolderWhereInput> | null
+  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   uploadedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   versions?: Prisma.FileVersionListRelationFilter
@@ -404,11 +413,13 @@ export type StorageFileOrderByWithRelationInput = {
   aiKeywords?: Prisma.SortOrder
   aiExtractedText?: Prisma.SortOrderInput | Prisma.SortOrder
   encryptionKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   folder?: Prisma.StorageFolderOrderByWithRelationInput
+  project?: Prisma.ProjectOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   uploadedBy?: Prisma.UserOrderByWithRelationInput
   versions?: Prisma.FileVersionOrderByRelationAggregateInput
@@ -443,11 +454,13 @@ export type StorageFileWhereUniqueInput = Prisma.AtLeast<{
   aiKeywords?: Prisma.StringNullableListFilter<"StorageFile">
   aiExtractedText?: Prisma.StringNullableFilter<"StorageFile"> | string | null
   encryptionKey?: Prisma.StringNullableFilter<"StorageFile"> | string | null
+  projectId?: Prisma.StringNullableFilter<"StorageFile"> | string | null
   organizationId?: Prisma.StringFilter<"StorageFile"> | string
   uploadedById?: Prisma.StringFilter<"StorageFile"> | string
   createdAt?: Prisma.DateTimeFilter<"StorageFile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StorageFile"> | Date | string
   folder?: Prisma.XOR<Prisma.StorageFolderNullableScalarRelationFilter, Prisma.StorageFolderWhereInput> | null
+  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   uploadedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   versions?: Prisma.FileVersionListRelationFilter
@@ -479,6 +492,7 @@ export type StorageFileOrderByWithAggregationInput = {
   aiKeywords?: Prisma.SortOrder
   aiExtractedText?: Prisma.SortOrderInput | Prisma.SortOrder
   encryptionKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -515,6 +529,7 @@ export type StorageFileScalarWhereWithAggregatesInput = {
   aiKeywords?: Prisma.StringNullableListFilter<"StorageFile">
   aiExtractedText?: Prisma.StringNullableWithAggregatesFilter<"StorageFile"> | string | null
   encryptionKey?: Prisma.StringNullableWithAggregatesFilter<"StorageFile"> | string | null
+  projectId?: Prisma.StringNullableWithAggregatesFilter<"StorageFile"> | string | null
   organizationId?: Prisma.StringWithAggregatesFilter<"StorageFile"> | string
   uploadedById?: Prisma.StringWithAggregatesFilter<"StorageFile"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StorageFile"> | Date | string
@@ -545,6 +560,7 @@ export type StorageFileCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
@@ -576,6 +592,7 @@ export type StorageFileUncheckedCreateInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -611,6 +628,7 @@ export type StorageFileUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
@@ -642,6 +660,7 @@ export type StorageFileUncheckedUpdateInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -675,6 +694,7 @@ export type StorageFileCreateManyInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -728,6 +748,7 @@ export type StorageFileUncheckedUpdateManyInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -747,14 +768,6 @@ export type StorageFileOrderByRelationAggregateInput = {
 export type StorageFileNullableScalarRelationFilter = {
   is?: Prisma.StorageFileWhereInput | null
   isNot?: Prisma.StorageFileWhereInput | null
-}
-
-export type StringNullableListFilter<$PrismaModel = never> = {
-  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
-  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
-  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
-  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
-  isEmpty?: boolean
 }
 
 export type StorageFileCountOrderByAggregateInput = {
@@ -779,6 +792,7 @@ export type StorageFileCountOrderByAggregateInput = {
   aiKeywords?: Prisma.SortOrder
   aiExtractedText?: Prisma.SortOrder
   encryptionKey?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -810,6 +824,7 @@ export type StorageFileMaxOrderByAggregateInput = {
   aiSummary?: Prisma.SortOrder
   aiExtractedText?: Prisma.SortOrder
   encryptionKey?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -836,6 +851,7 @@ export type StorageFileMinOrderByAggregateInput = {
   aiSummary?: Prisma.SortOrder
   aiExtractedText?: Prisma.SortOrder
   encryptionKey?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -933,6 +949,48 @@ export type StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput = {
   connect?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
   update?: Prisma.StorageFileUpdateWithWhereUniqueWithoutUploadedByInput | Prisma.StorageFileUpdateWithWhereUniqueWithoutUploadedByInput[]
   updateMany?: Prisma.StorageFileUpdateManyWithWhereWithoutUploadedByInput | Prisma.StorageFileUpdateManyWithWhereWithoutUploadedByInput[]
+  deleteMany?: Prisma.StorageFileScalarWhereInput | Prisma.StorageFileScalarWhereInput[]
+}
+
+export type StorageFileCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.StorageFileCreateWithoutProjectInput, Prisma.StorageFileUncheckedCreateWithoutProjectInput> | Prisma.StorageFileCreateWithoutProjectInput[] | Prisma.StorageFileUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.StorageFileCreateOrConnectWithoutProjectInput | Prisma.StorageFileCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.StorageFileCreateManyProjectInputEnvelope
+  connect?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+}
+
+export type StorageFileUncheckedCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.StorageFileCreateWithoutProjectInput, Prisma.StorageFileUncheckedCreateWithoutProjectInput> | Prisma.StorageFileCreateWithoutProjectInput[] | Prisma.StorageFileUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.StorageFileCreateOrConnectWithoutProjectInput | Prisma.StorageFileCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.StorageFileCreateManyProjectInputEnvelope
+  connect?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+}
+
+export type StorageFileUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.StorageFileCreateWithoutProjectInput, Prisma.StorageFileUncheckedCreateWithoutProjectInput> | Prisma.StorageFileCreateWithoutProjectInput[] | Prisma.StorageFileUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.StorageFileCreateOrConnectWithoutProjectInput | Prisma.StorageFileCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.StorageFileUpsertWithWhereUniqueWithoutProjectInput | Prisma.StorageFileUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.StorageFileCreateManyProjectInputEnvelope
+  set?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+  disconnect?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+  delete?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+  connect?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+  update?: Prisma.StorageFileUpdateWithWhereUniqueWithoutProjectInput | Prisma.StorageFileUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.StorageFileUpdateManyWithWhereWithoutProjectInput | Prisma.StorageFileUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.StorageFileScalarWhereInput | Prisma.StorageFileScalarWhereInput[]
+}
+
+export type StorageFileUncheckedUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.StorageFileCreateWithoutProjectInput, Prisma.StorageFileUncheckedCreateWithoutProjectInput> | Prisma.StorageFileCreateWithoutProjectInput[] | Prisma.StorageFileUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.StorageFileCreateOrConnectWithoutProjectInput | Prisma.StorageFileCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.StorageFileUpsertWithWhereUniqueWithoutProjectInput | Prisma.StorageFileUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.StorageFileCreateManyProjectInputEnvelope
+  set?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+  disconnect?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+  delete?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+  connect?: Prisma.StorageFileWhereUniqueInput | Prisma.StorageFileWhereUniqueInput[]
+  update?: Prisma.StorageFileUpdateWithWhereUniqueWithoutProjectInput | Prisma.StorageFileUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.StorageFileUpdateManyWithWhereWithoutProjectInput | Prisma.StorageFileUpdateManyWithWhereWithoutProjectInput[]
   deleteMany?: Prisma.StorageFileScalarWhereInput | Prisma.StorageFileScalarWhereInput[]
 }
 
@@ -1104,6 +1162,7 @@ export type StorageFileCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
@@ -1134,6 +1193,7 @@ export type StorageFileUncheckedCreateWithoutOrganizationInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   uploadedById: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1195,6 +1255,7 @@ export type StorageFileScalarWhereInput = {
   aiKeywords?: Prisma.StringNullableListFilter<"StorageFile">
   aiExtractedText?: Prisma.StringNullableFilter<"StorageFile"> | string | null
   encryptionKey?: Prisma.StringNullableFilter<"StorageFile"> | string | null
+  projectId?: Prisma.StringNullableFilter<"StorageFile"> | string | null
   organizationId?: Prisma.StringFilter<"StorageFile"> | string
   uploadedById?: Prisma.StringFilter<"StorageFile"> | string
   createdAt?: Prisma.DateTimeFilter<"StorageFile"> | Date | string
@@ -1225,6 +1286,7 @@ export type StorageFileCreateWithoutUploadedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
@@ -1255,6 +1317,7 @@ export type StorageFileUncheckedCreateWithoutUploadedByInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1291,6 +1354,98 @@ export type StorageFileUpdateManyWithWhereWithoutUploadedByInput = {
   data: Prisma.XOR<Prisma.StorageFileUpdateManyMutationInput, Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByInput>
 }
 
+export type StorageFileCreateWithoutProjectInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  category: string
+  sizeBytes: bigint | number
+  storageUrl: string
+  thumbnailUrl?: string | null
+  folderPath?: string
+  isStarred?: boolean
+  isTrashed?: boolean
+  trashedAt?: Date | string | null
+  checksum: string
+  virusScanStatus?: $Enums.VirusScanStatus
+  downloadCount?: number
+  tags?: Prisma.StorageFileCreatetagsInput | string[]
+  aiSummary?: string | null
+  aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
+  aiExtractedText?: string | null
+  encryptionKey?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
+  uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
+  shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
+  aiJobs?: Prisma.AiProcessingJobCreateNestedManyWithoutFileInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentCreateNestedManyWithoutStorageFileInput
+}
+
+export type StorageFileUncheckedCreateWithoutProjectInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  category: string
+  sizeBytes: bigint | number
+  storageUrl: string
+  thumbnailUrl?: string | null
+  folderId?: string | null
+  folderPath?: string
+  isStarred?: boolean
+  isTrashed?: boolean
+  trashedAt?: Date | string | null
+  checksum: string
+  virusScanStatus?: $Enums.VirusScanStatus
+  downloadCount?: number
+  tags?: Prisma.StorageFileCreatetagsInput | string[]
+  aiSummary?: string | null
+  aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
+  aiExtractedText?: string | null
+  encryptionKey?: string | null
+  organizationId: string
+  uploadedById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  versions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutFileInput
+  shares?: Prisma.FileShareUncheckedCreateNestedManyWithoutFileInput
+  aiJobs?: Prisma.AiProcessingJobUncheckedCreateNestedManyWithoutFileInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutFileInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutStorageFileInput
+}
+
+export type StorageFileCreateOrConnectWithoutProjectInput = {
+  where: Prisma.StorageFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StorageFileCreateWithoutProjectInput, Prisma.StorageFileUncheckedCreateWithoutProjectInput>
+}
+
+export type StorageFileCreateManyProjectInputEnvelope = {
+  data: Prisma.StorageFileCreateManyProjectInput | Prisma.StorageFileCreateManyProjectInput[]
+  skipDuplicates?: boolean
+}
+
+export type StorageFileUpsertWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.StorageFileWhereUniqueInput
+  update: Prisma.XOR<Prisma.StorageFileUpdateWithoutProjectInput, Prisma.StorageFileUncheckedUpdateWithoutProjectInput>
+  create: Prisma.XOR<Prisma.StorageFileCreateWithoutProjectInput, Prisma.StorageFileUncheckedCreateWithoutProjectInput>
+}
+
+export type StorageFileUpdateWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.StorageFileWhereUniqueInput
+  data: Prisma.XOR<Prisma.StorageFileUpdateWithoutProjectInput, Prisma.StorageFileUncheckedUpdateWithoutProjectInput>
+}
+
+export type StorageFileUpdateManyWithWhereWithoutProjectInput = {
+  where: Prisma.StorageFileScalarWhereInput
+  data: Prisma.XOR<Prisma.StorageFileUpdateManyMutationInput, Prisma.StorageFileUncheckedUpdateManyWithoutProjectInput>
+}
+
 export type StorageFileCreateWithoutKnowledgeDocsInput = {
   id?: string
   name: string
@@ -1315,6 +1470,7 @@ export type StorageFileCreateWithoutKnowledgeDocsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
@@ -1345,6 +1501,7 @@ export type StorageFileUncheckedCreateWithoutKnowledgeDocsInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -1395,6 +1552,7 @@ export type StorageFileUpdateWithoutKnowledgeDocsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
@@ -1425,6 +1583,7 @@ export type StorageFileUncheckedUpdateWithoutKnowledgeDocsInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1458,6 +1617,7 @@ export type StorageFileCreateWithoutFolderInput = {
   encryptionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
@@ -1488,6 +1648,7 @@ export type StorageFileUncheckedCreateWithoutFolderInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -1549,6 +1710,7 @@ export type StorageFileCreateWithoutVersionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   shares?: Prisma.FileShareCreateNestedManyWithoutFileInput
@@ -1579,6 +1741,7 @@ export type StorageFileUncheckedCreateWithoutVersionsInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -1629,6 +1792,7 @@ export type StorageFileUpdateWithoutVersionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
@@ -1659,6 +1823,7 @@ export type StorageFileUncheckedUpdateWithoutVersionsInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1693,6 +1858,7 @@ export type StorageFileCreateWithoutSharesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
@@ -1723,6 +1889,7 @@ export type StorageFileUncheckedCreateWithoutSharesInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -1773,6 +1940,7 @@ export type StorageFileUpdateWithoutSharesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
@@ -1803,6 +1971,7 @@ export type StorageFileUncheckedUpdateWithoutSharesInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1837,6 +2006,7 @@ export type StorageFileCreateWithoutAiJobsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
@@ -1867,6 +2037,7 @@ export type StorageFileUncheckedCreateWithoutAiJobsInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -1917,6 +2088,7 @@ export type StorageFileUpdateWithoutAiJobsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
@@ -1947,6 +2119,7 @@ export type StorageFileUncheckedUpdateWithoutAiJobsInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1981,6 +2154,7 @@ export type StorageFileCreateWithoutAccessLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder?: Prisma.StorageFolderCreateNestedOneWithoutFilesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutStorageFilesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutStorageFilesInput
   uploadedBy: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   versions?: Prisma.FileVersionCreateNestedManyWithoutFileInput
@@ -2011,6 +2185,7 @@ export type StorageFileUncheckedCreateWithoutAccessLogsInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -2061,6 +2236,7 @@ export type StorageFileUpdateWithoutAccessLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
@@ -2091,6 +2267,7 @@ export type StorageFileUncheckedUpdateWithoutAccessLogsInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2123,6 +2300,7 @@ export type StorageFileCreateManyOrganizationInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   uploadedById: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2152,6 +2330,7 @@ export type StorageFileUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
@@ -2182,6 +2361,7 @@ export type StorageFileUncheckedUpdateWithoutOrganizationInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2214,6 +2394,7 @@ export type StorageFileUncheckedUpdateManyWithoutOrganizationInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2241,6 +2422,7 @@ export type StorageFileCreateManyUploadedByInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2270,6 +2452,7 @@ export type StorageFileUpdateWithoutUploadedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
   shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
@@ -2300,6 +2483,7 @@ export type StorageFileUncheckedUpdateWithoutUploadedByInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2332,7 +2516,130 @@ export type StorageFileUncheckedUpdateManyWithoutUploadedByInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StorageFileCreateManyProjectInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  category: string
+  sizeBytes: bigint | number
+  storageUrl: string
+  thumbnailUrl?: string | null
+  folderId?: string | null
+  folderPath?: string
+  isStarred?: boolean
+  isTrashed?: boolean
+  trashedAt?: Date | string | null
+  checksum: string
+  virusScanStatus?: $Enums.VirusScanStatus
+  downloadCount?: number
+  tags?: Prisma.StorageFileCreatetagsInput | string[]
+  aiSummary?: string | null
+  aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
+  aiExtractedText?: string | null
+  encryptionKey?: string | null
+  organizationId: string
+  uploadedById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StorageFileUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  storageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderPath?: Prisma.StringFieldUpdateOperationsInput | string
+  isStarred?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isTrashed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trashedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  virusScanStatus?: Prisma.EnumVirusScanStatusFieldUpdateOperationsInput | $Enums.VirusScanStatus
+  downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  tags?: Prisma.StorageFileUpdatetagsInput | string[]
+  aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
+  aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  folder?: Prisma.StorageFolderUpdateOneWithoutFilesNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
+  versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
+  shares?: Prisma.FileShareUpdateManyWithoutFileNestedInput
+  aiJobs?: Prisma.AiProcessingJobUpdateManyWithoutFileNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUpdateManyWithoutStorageFileNestedInput
+}
+
+export type StorageFileUncheckedUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  storageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderPath?: Prisma.StringFieldUpdateOperationsInput | string
+  isStarred?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isTrashed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trashedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  virusScanStatus?: Prisma.EnumVirusScanStatusFieldUpdateOperationsInput | $Enums.VirusScanStatus
+  downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  tags?: Prisma.StorageFileUpdatetagsInput | string[]
+  aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
+  aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  versions?: Prisma.FileVersionUncheckedUpdateManyWithoutFileNestedInput
+  shares?: Prisma.FileShareUncheckedUpdateManyWithoutFileNestedInput
+  aiJobs?: Prisma.AiProcessingJobUncheckedUpdateManyWithoutFileNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutFileNestedInput
+  knowledgeDocs?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutStorageFileNestedInput
+}
+
+export type StorageFileUncheckedUpdateManyWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  storageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderPath?: Prisma.StringFieldUpdateOperationsInput | string
+  isStarred?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isTrashed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trashedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  virusScanStatus?: Prisma.EnumVirusScanStatusFieldUpdateOperationsInput | $Enums.VirusScanStatus
+  downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  tags?: Prisma.StorageFileUpdatetagsInput | string[]
+  aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
+  aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2358,6 +2665,7 @@ export type StorageFileCreateManyFolderInput = {
   aiKeywords?: Prisma.StorageFileCreateaiKeywordsInput | string[]
   aiExtractedText?: string | null
   encryptionKey?: string | null
+  projectId?: string | null
   organizationId: string
   uploadedById: string
   createdAt?: Date | string
@@ -2387,6 +2695,7 @@ export type StorageFileUpdateWithoutFolderInput = {
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneWithoutStorageFilesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStorageFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneRequiredWithoutUploadedFilesNestedInput
   versions?: Prisma.FileVersionUpdateManyWithoutFileNestedInput
@@ -2417,6 +2726,7 @@ export type StorageFileUncheckedUpdateWithoutFolderInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2449,6 +2759,7 @@ export type StorageFileUncheckedUpdateManyWithoutFolderInput = {
   aiKeywords?: Prisma.StorageFileUpdateaiKeywordsInput | string[]
   aiExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   encryptionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2544,11 +2855,13 @@ export type StorageFileSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   aiKeywords?: boolean
   aiExtractedText?: boolean
   encryptionKey?: boolean
+  projectId?: boolean
   organizationId?: boolean
   uploadedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   folder?: boolean | Prisma.StorageFile$folderArgs<ExtArgs>
+  project?: boolean | Prisma.StorageFile$projectArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   versions?: boolean | Prisma.StorageFile$versionsArgs<ExtArgs>
@@ -2581,11 +2894,13 @@ export type StorageFileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   aiKeywords?: boolean
   aiExtractedText?: boolean
   encryptionKey?: boolean
+  projectId?: boolean
   organizationId?: boolean
   uploadedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   folder?: boolean | Prisma.StorageFile$folderArgs<ExtArgs>
+  project?: boolean | Prisma.StorageFile$projectArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["storageFile"]>
@@ -2612,11 +2927,13 @@ export type StorageFileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   aiKeywords?: boolean
   aiExtractedText?: boolean
   encryptionKey?: boolean
+  projectId?: boolean
   organizationId?: boolean
   uploadedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   folder?: boolean | Prisma.StorageFile$folderArgs<ExtArgs>
+  project?: boolean | Prisma.StorageFile$projectArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["storageFile"]>
@@ -2643,15 +2960,17 @@ export type StorageFileSelectScalar = {
   aiKeywords?: boolean
   aiExtractedText?: boolean
   encryptionKey?: boolean
+  projectId?: boolean
   organizationId?: boolean
   uploadedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StorageFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "originalName" | "mimeType" | "category" | "sizeBytes" | "storageUrl" | "thumbnailUrl" | "folderId" | "folderPath" | "isStarred" | "isTrashed" | "trashedAt" | "checksum" | "virusScanStatus" | "downloadCount" | "tags" | "aiSummary" | "aiKeywords" | "aiExtractedText" | "encryptionKey" | "organizationId" | "uploadedById" | "createdAt" | "updatedAt", ExtArgs["result"]["storageFile"]>
+export type StorageFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "originalName" | "mimeType" | "category" | "sizeBytes" | "storageUrl" | "thumbnailUrl" | "folderId" | "folderPath" | "isStarred" | "isTrashed" | "trashedAt" | "checksum" | "virusScanStatus" | "downloadCount" | "tags" | "aiSummary" | "aiKeywords" | "aiExtractedText" | "encryptionKey" | "projectId" | "organizationId" | "uploadedById" | "createdAt" | "updatedAt", ExtArgs["result"]["storageFile"]>
 export type StorageFileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   folder?: boolean | Prisma.StorageFile$folderArgs<ExtArgs>
+  project?: boolean | Prisma.StorageFile$projectArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   versions?: boolean | Prisma.StorageFile$versionsArgs<ExtArgs>
@@ -2663,11 +2982,13 @@ export type StorageFileInclude<ExtArgs extends runtime.Types.Extensions.Internal
 }
 export type StorageFileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   folder?: boolean | Prisma.StorageFile$folderArgs<ExtArgs>
+  project?: boolean | Prisma.StorageFile$projectArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type StorageFileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   folder?: boolean | Prisma.StorageFile$folderArgs<ExtArgs>
+  project?: boolean | Prisma.StorageFile$projectArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -2676,6 +2997,7 @@ export type $StorageFilePayload<ExtArgs extends runtime.Types.Extensions.Interna
   name: "StorageFile"
   objects: {
     folder: Prisma.$StorageFolderPayload<ExtArgs> | null
+    project: Prisma.$ProjectPayload<ExtArgs> | null
     organization: Prisma.$OrganizationPayload<ExtArgs>
     uploadedBy: Prisma.$UserPayload<ExtArgs>
     versions: Prisma.$FileVersionPayload<ExtArgs>[]
@@ -2706,6 +3028,7 @@ export type $StorageFilePayload<ExtArgs extends runtime.Types.Extensions.Interna
     aiKeywords: string[]
     aiExtractedText: string | null
     encryptionKey: string | null
+    projectId: string | null
     organizationId: string
     uploadedById: string
     createdAt: Date
@@ -3105,6 +3428,7 @@ readonly fields: StorageFileFieldRefs;
 export interface Prisma__StorageFileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   folder<T extends Prisma.StorageFile$folderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StorageFile$folderArgs<ExtArgs>>): Prisma.Prisma__StorageFolderClient<runtime.Types.Result.GetResult<Prisma.$StorageFolderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  project<T extends Prisma.StorageFile$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StorageFile$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   uploadedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   versions<T extends Prisma.StorageFile$versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StorageFile$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3162,6 +3486,7 @@ export interface StorageFileFieldRefs {
   readonly aiKeywords: Prisma.FieldRef<"StorageFile", 'String[]'>
   readonly aiExtractedText: Prisma.FieldRef<"StorageFile", 'String'>
   readonly encryptionKey: Prisma.FieldRef<"StorageFile", 'String'>
+  readonly projectId: Prisma.FieldRef<"StorageFile", 'String'>
   readonly organizationId: Prisma.FieldRef<"StorageFile", 'String'>
   readonly uploadedById: Prisma.FieldRef<"StorageFile", 'String'>
   readonly createdAt: Prisma.FieldRef<"StorageFile", 'DateTime'>
@@ -3583,6 +3908,25 @@ export type StorageFile$folderArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.StorageFolderInclude<ExtArgs> | null
   where?: Prisma.StorageFolderWhereInput
+}
+
+/**
+ * StorageFile.project
+ */
+export type StorageFile$projectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Project
+   */
+  select?: Prisma.ProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Project
+   */
+  omit?: Prisma.ProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectInclude<ExtArgs> | null
+  where?: Prisma.ProjectWhereInput
 }
 
 /**

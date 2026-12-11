@@ -182,3 +182,28 @@ export type WorkflowExecutionLog = Prisma.WorkflowExecutionLogModel
  * 
  */
 export type WorkflowSchedule = Prisma.WorkflowScheduleModel
+/**
+ * Model ProjectTask
+ * 
+ */
+export type ProjectTask = Prisma.ProjectTaskModel
+/**
+ * Model ProjectActivity
+ * 
+ */
+export type ProjectActivity = Prisma.ProjectActivityModel
+/**
+ * Model Report
+ * 
+ */
+export type Report = Prisma.ReportModel
+/**
+ * Model ReportVersion
+ * 
+ */
+export type ReportVersion = Prisma.ReportVersionModel
+/**
+ * Model ReportShare
+ * 
+ */
+export type ReportShare = Prisma.ReportShareModel
