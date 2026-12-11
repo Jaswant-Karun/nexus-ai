@@ -207,3 +207,8 @@ export type ReportVersion = Prisma.ReportVersionModel
  * 
  */
 export type ReportShare = Prisma.ReportShareModel
+/**
+ * Model AiUsageEvent
+ * 
+ */
+export type AiUsageEvent = Prisma.AiUsageEventModel

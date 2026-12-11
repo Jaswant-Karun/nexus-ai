@@ -135,6 +135,7 @@ model Organization {
   projectActivities  ProjectActivity[]
   reports            Report[]
   reportShares       ReportShare[]
+  aiUsageEvents      AiUsageEvent[]
 }
 
 model User {
@@ -182,6 +183,7 @@ model User {
   reportVersions     ReportVersion[]
   reportSharesSent   ReportShare[]        @relation("ReportSharedBy")
   reportSharesRecv   ReportShare[]        @relation("ReportSharedWith")
+  aiUsageEvents      AiUsageEvent[]
 }
 
 model Agent {
@@ -975,5 +977,32 @@ model ReportShare {
 
   @@index([reportId, revokedAt])
   @@index([sharedWithUserId, revokedAt])
+}
+
+// ─── Persistent AI Usage & Inference Telemetry ────────────────────────────────
+
+model AiUsageEvent {
+  id               String        @id @default(cuid())
+  organizationId   String?
+  organization     Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  provider         String
+  model            String
+  category         String?
+  source           String        @default("chat") // "chat" | "rag_qa" | "workflow" | "project_report" | "search_research" | "api"
+  promptTokens     Int           @default(0)
+  completionTokens Int           @default(0)
+  totalTokens      Int           @default(0)
+  costUsd          Float         @default(0)
+  latencyMs        Int           @default(0)
+  success          Boolean       @default(true)
+  fellBack         Boolean       @default(false)
+  errorMessage     String?       @db.Text
+  createdAt        DateTime      @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([provider, model, createdAt])
+  @@index([userId, createdAt])
 }
 

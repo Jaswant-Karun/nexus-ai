@@ -88,7 +88,8 @@ export const ModelName = {
   ProjectActivity: 'ProjectActivity',
   Report: 'Report',
   ReportVersion: 'ReportVersion',
-  ReportShare: 'ReportShare'
+  ReportShare: 'ReportShare',
+  AiUsageEvent: 'AiUsageEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -813,6 +814,28 @@ export const ReportShareScalarFieldEnum = {
 } as const
 
 export type ReportShareScalarFieldEnum = (typeof ReportShareScalarFieldEnum)[keyof typeof ReportShareScalarFieldEnum]
+
+
+export const AiUsageEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  provider: 'provider',
+  model: 'model',
+  category: 'category',
+  source: 'source',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  costUsd: 'costUsd',
+  latencyMs: 'latencyMs',
+  success: 'success',
+  fellBack: 'fellBack',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt'
+} as const
+
+export type AiUsageEventScalarFieldEnum = (typeof AiUsageEventScalarFieldEnum)[keyof typeof AiUsageEventScalarFieldEnum]
 
 
 export const SortOrder = {
