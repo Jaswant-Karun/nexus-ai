@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-
+import '../../models/project.dart';
+import '../../services/project_service.dart';
+import '../reports/report_list.dart';
+import 'create_project.dart';
 import 'project_details.dart';
 
 class ProjectListScreen extends StatefulWidget {
@@ -10,95 +13,217 @@ class ProjectListScreen extends StatefulWidget {
 }
 
 class _ProjectListScreenState extends State<ProjectListScreen> {
-  final List<_Project> _projects = [
-    _Project('Website redesign', 'Design system and launch plan', .72, const Color(0xff2d6cdf)),
-    _Project('Q3 marketing strategy', 'Campaign planning and insights', .48, const Color(0xff6f52c9)),
-    _Project('Customer research', 'Interview synthesis and themes', .91, const Color(0xff16866b)),
-  ];
+  List<ProjectSummaryModel> _projects = const [];
+  bool _loading = true;
+  String? _error;
+  String _search = '';
+  String _status = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final list = await ProjectService.instance.listProjects(query: _search, status: _status);
+      if (!mounted) return;
+      setState(() {
+        _projects = list;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Projects'), actions: [
-        IconButton(tooltip: 'Search projects', onPressed: () {}, icon: const Icon(Icons.search)),
-      ]),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _createProject,
-        icon: const Icon(Icons.add),
-        label: const Text('New project'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-        children: [
-          const Text('Keep your work moving', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          const Text('Your active projects and their latest progress.', style: TextStyle(color: Color(0xff6c7890))),
-          const SizedBox(height: 20),
-          ..._projects.map(_projectCard),
-        ],
-      ),
-    );
-  }
-
-  Widget _projectCard(_Project project) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      elevation: 0,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ProjectDetailsScreen()),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-                CircleAvatar(backgroundColor: project.color.withValues(alpha: .12), child: Icon(Icons.folder_copy_outlined, color: project.color, size: 20)),
-              const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(project.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 3),
-                Text(project.description, style: const TextStyle(fontSize: 12, color: Color(0xff6c7890))),
-              ])),
-              Text('${(project.progress * 100).round()}%', style: TextStyle(color: project.color, fontWeight: FontWeight.w700)),
-            ]),
-            const SizedBox(height: 18),
-            LinearProgressIndicator(value: project.progress, minHeight: 7, borderRadius: BorderRadius.circular(10), color: project.color),
-            const SizedBox(height: 12),
-            const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Updated today', style: TextStyle(fontSize: 11, color: Color(0xff6c7890))), Text('View details', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xff2d6cdf)))]),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _createProject() async {
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Create project'),
-        content: TextField(controller: controller, autofocus: true, decoration: const InputDecoration(labelText: 'Project name', hintText: 'e.g. Mobile launch')),
+      appBar: AppBar(
+        title: const Text('Projects'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('Create')),
+          IconButton(
+            tooltip: 'Reports',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const ReportListScreen()),
+              );
+            },
+            icon: const Icon(Icons.assessment_outlined),
+          ),
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _loading ? null : _load,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          final created = await Navigator.of(context).push<ProjectSummaryModel>(
+            MaterialPageRoute(builder: (_) => const CreateProjectScreen()),
+          );
+          if (created != null) _load();
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('New Project'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+            child: TextField(
+              onChanged: (v) {
+                _search = v;
+                _load();
+              },
+              decoration: InputDecoration(
+                hintText: 'Search workspaces...',
+                prefixIcon: const Icon(Icons.search_rounded, size: 19),
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Row(
+              children: ['all', 'Active', 'Planning', 'In Progress', 'Completed'].map((st) {
+                final selected = _status == st;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    label: Text(st == 'all' ? 'All' : st, style: const TextStyle(fontSize: 11.5)),
+                    selected: selected,
+                    onSelected: (_) {
+                      setState(() => _status = st);
+                      _load();
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          Expanded(
+            child: _loading && _projects.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(_error!, textAlign: TextAlign.center),
+                              const SizedBox(height: 12),
+                              FilledButton(onPressed: _load, child: const Text('Retry')),
+                            ],
+                          ),
+                        ),
+                      )
+                    : _projects.isEmpty
+                        ? const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(24),
+                              child: Text(
+                                'No project workspaces yet. Tap "New Project" to create one.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: _load,
+                            child: ListView.builder(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+                              itemCount: _projects.length,
+                              itemBuilder: (_, idx) {
+                                final p = _projects[idx];
+                                return Card(
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    side: BorderSide(color: Theme.of(context).dividerColor),
+                                  ),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () {
+                                      Navigator.of(context)
+                                          .push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) => ProjectDetailsScreen(projectId: p.id),
+                                            ),
+                                          )
+                                          .then((_) => _load());
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(14),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  p.name,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: 14.5,
+                                                  ),
+                                                ),
+                                              ),
+                                              Text(
+                                                '${p.progress}%',
+                                                style: const TextStyle(
+                                                  color: Color(0xff10b981),
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (p.description.isNotEmpty) ...[
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              p.description,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                            ),
+                                          ],
+                                          const SizedBox(height: 10),
+                                          LinearProgressIndicator(
+                                            value: (p.progress.clamp(0, 100)) / 100.0,
+                                            minHeight: 6,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            '${p.status} · ${p.role} · ${p.tasksCount} tasks · ${p.reportsCount} reports · ${p.membersCount} members',
+                                            style: const TextStyle(fontSize: 11, color: Colors.grey),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+          ),
         ],
       ),
     );
-    controller.dispose();
-    if (name == null || name.isEmpty || !mounted) return;
-    setState(() => _projects.insert(0, _Project(name, 'New workspace project', 0, const Color(0xff2d6cdf))));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$name created')));
   }
-}
-
-class _Project {
-  const _Project(this.name, this.description, this.progress, this.color);
-
-  final String name;
-  final String description;
-  final double progress;
-  final Color color;
 }

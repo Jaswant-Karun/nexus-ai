@@ -266,6 +266,22 @@ class ApiConfig {
   static String get memorySearchUrl => '$webApiBaseUrl/api/memory/search';
   static String get memoryPolicyUrl => '$webApiBaseUrl/api/memory/policy';
   static String get projectsUrl => '$webApiBaseUrl/api/projects';
+  static String projectDetailUrl(String id) => '$webApiBaseUrl/api/projects/$id';
+  static String get projectsTasksUrl => '$webApiBaseUrl/api/projects/tasks';
+  static String projectTasksUrl(String id) => '$webApiBaseUrl/api/projects/$id/tasks';
+  static String projectTaskDetailUrl(String id, String taskId) =>
+      '$webApiBaseUrl/api/projects/$id/tasks/$taskId';
+  static String projectMembersUrl(String id) => '$webApiBaseUrl/api/projects/$id/members';
+  static String projectLinkUrl(String id) => '$webApiBaseUrl/api/projects/$id/link';
+  static String projectActivityUrl(String id) => '$webApiBaseUrl/api/projects/$id/activity';
+  static String get reportsUrl => '$webApiBaseUrl/api/reports';
+  static String reportDetailUrl(String id) => '$webApiBaseUrl/api/reports/$id';
+  static String reportVersionRestoreUrl(String id, int version) =>
+      '$webApiBaseUrl/api/reports/$id/versions/$version/restore';
+  static String reportShareUrl(String id) => '$webApiBaseUrl/api/reports/$id/share';
+  static String reportExportUrl(String id, {String format = 'pdf'}) =>
+      '$webApiBaseUrl/api/reports/$id/export?format=$format';
+  static String sharedReportUrl(String token) => '$webApiBaseUrl/api/reports/shared/$token';
   static String get kgStatsUrl => '$webApiBaseUrl/api/knowledge-graph/stats';
   static String get kgEntitiesUrl => '$webApiBaseUrl/api/knowledge-graph/entities';
   static String kgEntityNeighborsUrl(String id, {int depth = 1}) =>

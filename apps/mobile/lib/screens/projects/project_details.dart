@@ -1,177 +1,394 @@
 import 'package:flutter/material.dart';
+import '../../models/project.dart';
+import '../../services/project_service.dart';
+import '../../services/report_service.dart';
+import '../reports/report_details.dart';
+import 'edit_project.dart';
+import 'project_members.dart';
 
-class ProjectDetailsScreen extends StatelessWidget {
-  const ProjectDetailsScreen({super.key});
+class ProjectDetailsScreen extends StatefulWidget {
+  final String? projectId;
+
+  const ProjectDetailsScreen({super.key, this.projectId});
+
+  @override
+  State<ProjectDetailsScreen> createState() => _ProjectDetailsScreenState();
+}
+
+class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
+  ProjectDetailModel? _project;
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+  int _tab = 0; // 0=Tasks, 1=Assets & Workflows, 2=Reports & Memory, 3=Activity
+  final TextEditingController _taskCtrl = TextEditingController();
+  final TextEditingController _memCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _taskCtrl.dispose();
+    _memCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      String? targetId = widget.projectId;
+      if (targetId == null || targetId.isEmpty) {
+        final list = await ProjectService.instance.listProjects();
+        targetId = list.isNotEmpty ? list.first.id : null;
+      }
+      if (targetId == null) {
+        if (!mounted) return;
+        setState(() {
+          _project = null;
+          _loading = false;
+        });
+        return;
+      }
+      final detail = await ProjectService.instance.getProject(targetId);
+      if (!mounted) return;
+      setState(() {
+        _project = detail;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _addTask() async {
+    final p = _project;
+    final title = _taskCtrl.text.trim();
+    if (p == null || title.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await ProjectService.instance.createTask(p.id, title: title);
+      _taskCtrl.clear();
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _cycleTask(ProjectTaskModel t) async {
+    final p = _project;
+    if (p == null) return;
+    const order = ['TODO', 'IN_PROGRESS', 'REVIEW', 'DONE'];
+    final next = order[(order.indexOf(t.status) + 1) % order.length];
+    await ProjectService.instance.updateTaskStatus(p.id, t.id, next);
+    await _load();
+  }
+
+  Future<void> _generateReport() async {
+    final p = _project;
+    if (p == null) return;
+    setState(() => _busy = true);
+    try {
+      final rep = await ReportService.instance.createReport(
+        title: '${p.name} Status Report',
+        type: 'Project Audit',
+        projectId: p.id,
+        prompt: 'Synthesize progress, tasks, workflows, and risks for ${p.name}.',
+      );
+      if (!mounted) return;
+      setState(() => _busy = false);
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ReportDetailsScreen(reportId: rep.id)),
+      );
+      _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _busy = false;
+      });
+    }
+  }
+
+  Future<void> _deleteProject() async {
+    final p = _project;
+    if (p == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Project'),
+        content: Text('Permanently delete "${p.name}" and its tasks?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ProjectService.instance.deleteProject(p.id);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xff0e1626) : Colors.white;
-    final cardBorder = isDark ? const Color(0xff1e293b) : const Color(0xffe2e8f0);
-    final textPrimary = isDark ? Colors.white : const Color(0xff0f172a);
-    final textMuted = isDark ? const Color(0xff94a3b8) : const Color(0xff64748b);
+    final p = _project;
+    final canEdit = p != null && (p.myRole == 'OWNER' || p.myRole == 'EDITOR');
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Project Details', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(p?.name ?? 'Project Workspace'),
+        actions: [
+          if (p != null)
+            IconButton(
+              tooltip: 'Team Members',
+              onPressed: () {
+                Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => ProjectMembersScreen(project: p)))
+                    .then((_) => _load());
+              },
+              icon: const Icon(Icons.group_outlined),
+            ),
+          if (p != null && canEdit)
+            IconButton(
+              tooltip: 'Edit Project',
+              onPressed: () {
+                Navigator.of(context)
+                    .push<bool>(MaterialPageRoute(builder: (_) => EditProjectScreen(project: p)))
+                    .then((updated) {
+                  if (updated == true) _load();
+                });
+              },
+              icon: const Icon(Icons.edit_outlined),
+            ),
+          if (p != null && p.myRole == 'OWNER')
+            IconButton(
+              tooltip: 'Delete Project',
+              onPressed: _deleteProject,
+              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            ),
+        ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xff2457c5), Color(0xff4389ed)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+      body: _loading && p == null
+          ? const Center(child: CircularProgressIndicator())
+          : p == null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_error ?? 'No project workspace found.', textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton(onPressed: _load, child: const Text('Retry')),
+                      ],
+                    ),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xff2457c5).withValues(alpha: 0.35),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text(
-                      'Website Redesign & AI Agents',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                )
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      if (_error != null) ...[
+                        Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                        const SizedBox(height: 8),
+                      ],
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xff2457c5), Color(0xff4389ed)],
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p.name,
+                              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                            ),
+                            if (p.description.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(p.description, style: const TextStyle(color: Color(0xffdfe8ff), fontSize: 12.5)),
+                            ],
+                            const SizedBox(height: 12),
+                            LinearProgressIndicator(
+                              value: p.progress.clamp(0, 100) / 100.0,
+                              minHeight: 7,
+                              borderRadius: BorderRadius.circular(8),
+                              backgroundColor: Colors.white24,
+                              color: const Color(0xff10b981),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '${p.status} · ${p.progress}% · Role: ${p.myRole}',
+                              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Universal design system refresh, mobile client unification, and real-time backend API synchronization.',
-                      style: TextStyle(
-                        color: Color(0xffdfe8ff),
-                        fontSize: 13,
-                        height: 1.45,
+                      const SizedBox(height: 12),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: SegmentedButton<int>(
+                          segments: const [
+                            ButtonSegment(value: 0, label: Text('Tasks')),
+                            ButtonSegment(value: 1, label: Text('Assets')),
+                            ButtonSegment(value: 2, label: Text('Reports & Mem')),
+                            ButtonSegment(value: 3, label: Text('Activity')),
+                          ],
+                          selected: {_tab},
+                          onSelectionChanged: (s) => setState(() => _tab = s.first),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Overview',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: textPrimary),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: cardBorder, width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    _statRow('Progress', '72%', textPrimary, textMuted),
-                    _statRow('Owner', 'Jaswant Karun', textPrimary, textMuted),
-                    _statRow('Architecture', 'Next.js + FastAPI + Flutter', textPrimary, textMuted),
-                    _statRow('Status', 'Active & Synchronized', const Color(0xff10b981), textMuted),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Milestones',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: textPrimary),
-              ),
-              const SizedBox(height: 12),
-              _milestone('Backend Auth & Tokens API', 'Live on Next.js :3000 and FastAPI :8000', true, cardBg, cardBorder, textPrimary, textMuted, isDark),
-              _milestone('Mobile & Web Dark Mode UI', '100% matched Obsidian Dark palette', true, cardBg, cardBorder, textPrimary, textMuted, isDark),
-              _milestone('Mobile Token Vault & Scopes', 'Real cryptographic token generation & revocation', true, cardBg, cardBorder, textPrimary, textMuted, isDark),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _statRow(String label, String value, Color valueColor, Color textMuted) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: TextStyle(color: textMuted, fontSize: 13)),
-          Text(value, style: TextStyle(fontWeight: FontWeight.w700, color: valueColor, fontSize: 13)),
-        ],
-      ),
-    );
-  }
-
-  Widget _milestone(String title, String subtitle, bool done, Color cardBg, Color cardBorder, Color textPrimary, Color textMuted, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cardBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: done ? const Color(0xff10b981) : (isDark ? const Color(0xff1e293b) : const Color(0xffe9f0ff)),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(
-              done ? Icons.check_rounded : Icons.radio_button_unchecked,
-              color: done ? Colors.white : const Color(0xff4f52ea),
-              size: 17,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: textPrimary),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: textMuted,
+                      const SizedBox(height: 14),
+                      if (_tab == 0) ...[
+                        if (canEdit)
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _taskCtrl,
+                                  decoration: const InputDecoration(
+                                    hintText: 'Add new task...',
+                                    isDense: true,
+                                    border: OutlineInputBorder(),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              FilledButton(
+                                onPressed: _busy ? null : _addTask,
+                                child: const Text('Add'),
+                              ),
+                            ],
+                          ),
+                        const SizedBox(height: 10),
+                        if (p.tasks.isEmpty)
+                          const Text('No tasks yet.', style: TextStyle(color: Colors.grey))
+                        else
+                          for (final t in p.tasks)
+                            Card(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              child: ListTile(
+                                onTap: canEdit ? () => _cycleTask(t) : null,
+                                leading: Icon(
+                                  t.status == 'DONE' ? Icons.check_circle : Icons.radio_button_unchecked,
+                                  color: t.status == 'DONE' ? const Color(0xff10b981) : null,
+                                ),
+                                title: Text(t.title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                                subtitle: Text('${t.status} · ${t.priority}', style: const TextStyle(fontSize: 11.5)),
+                                trailing: canEdit
+                                    ? IconButton(
+                                        icon: const Icon(Icons.delete_outline, size: 18),
+                                        onPressed: () async {
+                                          await ProjectService.instance.deleteTask(p.id, t.id);
+                                          await _load();
+                                        },
+                                      )
+                                    : null,
+                              ),
+                            ),
+                      ] else if (_tab == 1) ...[
+                        Text('Conversations (${p.conversations.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        for (final c in p.conversations)
+                          ListTile(dense: true, title: Text((c['title'] ?? '').toString())),
+                        const SizedBox(height: 8),
+                        Text('Documents (${p.documents.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        for (final d in p.documents)
+                          ListTile(dense: true, title: Text((d['title'] ?? '').toString())),
+                        const SizedBox(height: 8),
+                        Text('Workflows (${p.workflows.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        for (final w in p.workflows)
+                          ListTile(dense: true, title: Text((w['name'] ?? '').toString())),
+                      ] else if (_tab == 2) ...[
+                        if (canEdit)
+                          FilledButton.icon(
+                            onPressed: _busy ? null : _generateReport,
+                            icon: const Icon(Icons.auto_awesome_rounded),
+                            label: Text(_busy ? 'Generating...' : 'Generate Project Report'),
+                          ),
+                        const SizedBox(height: 10),
+                        Text('Reports (${p.reports.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        for (final r in p.reports)
+                          Card(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: ListTile(
+                              title: Text((r['title'] ?? '').toString(), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                              subtitle: Text('v${r['version'] ?? 1} · ${r['status'] ?? ''}', style: const TextStyle(fontSize: 11.5)),
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ReportDetailsScreen(reportId: (r['id'] ?? '').toString()),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        const SizedBox(height: 12),
+                        Text('Project Memory (${p.memories.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        if (canEdit) ...[
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _memCtrl,
+                                  decoration: const InputDecoration(
+                                    hintText: 'Add project memory note...',
+                                    isDense: true,
+                                    border: OutlineInputBorder(),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              OutlinedButton(
+                                onPressed: () async {
+                                  final txt = _memCtrl.text.trim();
+                                  if (txt.isEmpty) return;
+                                  await ProjectService.instance.addProjectMemory(p.id, 'mobile_note', txt);
+                                  _memCtrl.clear();
+                                  await _load();
+                                },
+                                child: const Text('Save'),
+                              ),
+                            ],
+                          ),
+                        ],
+                        for (final m in p.memories)
+                          ListTile(
+                            dense: true,
+                            title: Text((m['key'] ?? 'memory').toString(), style: const TextStyle(fontWeight: FontWeight.w600)),
+                            subtitle: Text((m['content'] ?? '').toString()),
+                          ),
+                      ] else ...[
+                        for (final a in p.activities)
+                          Card(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: ListTile(
+                              title: Text(a.summary, style: const TextStyle(fontSize: 12.5)),
+                              subtitle: Text('${a.actorName} · ${a.action}', style: const TextStyle(fontSize: 11)),
+                            ),
+                          ),
+                      ],
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
