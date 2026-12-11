@@ -1,9 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Download, FileText, FileCode, CheckCircle2, ArrowLeft } from 'lucide-react';
+import {
+  downloadReportExport,
+  listReports,
+  type ReportSummary,
+} from '@/services/project-report.service';
+import { ArrowLeft, Download, FileCode, FileText, RefreshCw } from 'lucide-react';
 
 const reportsSubnav = [
   { label: 'All Reports', href: '/reports' },
@@ -13,72 +18,107 @@ const reportsSubnav = [
 ];
 
 export default function ReportsExportPage() {
+  const [reports, setReports] = useState<ReportSummary[]>([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleExport = (fmt: string) => {
+  useEffect(() => {
+    listReports()
+      .then((list) => {
+        setReports(list);
+        if (list[0]?.id) setSelectedId(list[0].id);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleExport = async (fmt: 'pdf' | 'md' | 'json') => {
+    if (!selectedId) return;
     setDownloading(fmt);
-    setTimeout(() => {
-      const content = `NEXUS AI Enterprise Report Export\nGenerated: ${new Date().toISOString()}\nSLA Availability: 99.98%\nTotal Runs: 1,429\nConsensus Score: 99.4%`;
-      const blob = new Blob([content], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `nexus_report_export.${fmt.toLowerCase()}`;
-      a.click();
-      URL.revokeObjectURL(url);
+    setError(null);
+    try {
+      await downloadReportExport(selectedId, fmt);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Export failed');
+    } finally {
       setDownloading(null);
-    }, 800);
+    }
   };
 
   return (
     <ModuleLayout
-      title="Bulk Report Export Engine"
-      subtitle="Export aggregated reports, audit logs, and compliance filings into industry-standard formats"
+      title="Report Export Engine"
+      subtitle="Export real PostgreSQL reports as standards-compliant PDF documents, Markdown, or structured JSON."
       subnav={reportsSubnav}
       actions={
         <Link
           href="/reports"
-          className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5"
+          className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Reports
         </Link>
       }
     >
       <div className="max-w-2xl mx-auto space-y-6">
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
-          <h3 className="text-base font-bold text-white mb-2">Select Export Format</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
-              <div>
-                <FileText className="w-5 h-5 text-indigo-400 mb-2" />
-                <h4 className="text-sm font-bold text-white">PDF Document Bundle</h4>
-                <p className="text-xs text-slate-400 mt-1 mb-4">Formatted for executive stakeholders and compliance auditors.</p>
-              </div>
-              <button
-                onClick={() => handleExport('PDF')}
-                disabled={downloading !== null}
-                className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
+        {loading ? (
+          <div className="p-10 text-center text-xs text-slate-400">
+            <RefreshCw className="w-4 h-4 animate-spin inline mr-2" /> Loading persisted reports...
+          </div>
+        ) : reports.length === 0 ? (
+          <div className="p-10 rounded-2xl border border-slate-800 bg-slate-900/60 text-center text-xs text-slate-400">
+            No reports available to export yet. Create a report first.
+          </div>
+        ) : (
+          <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-5">
+            <div>
+              <label className="text-xs font-semibold text-slate-300 block mb-2">Select Persisted Report</label>
+              <select
+                value={selectedId}
+                onChange={(e) => setSelectedId(e.target.value)}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white"
               >
-                <Download className="w-3.5 h-3.5" /> {downloading === 'PDF' ? 'Exporting...' : 'Export PDF'}
-              </button>
+                {reports.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.title} (v{r.version} · {r.status})
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
-              <div>
-                <FileCode className="w-5 h-5 text-emerald-400 mb-2" />
-                <h4 className="text-sm font-bold text-white">CSV / JSON Raw Telemetry</h4>
-                <p className="text-xs text-slate-400 mt-1 mb-4">Structured machine-readable data for external analytics tools.</p>
-              </div>
+            {error && <p className="text-xs text-rose-400">{error}</p>}
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
-                onClick={() => handleExport('JSON')}
+                type="button"
                 disabled={downloading !== null}
-                className="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
+                onClick={() => void handleExport('pdf')}
+                className="p-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex flex-col items-center gap-2"
               >
-                <Download className="w-3.5 h-3.5" /> {downloading === 'JSON' ? 'Exporting...' : 'Export JSON'}
+                <FileText className="w-5 h-5" />
+                <span>{downloading === 'pdf' ? 'Generating PDF...' : 'Download PDF'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={downloading !== null}
+                onClick={() => void handleExport('md')}
+                className="p-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex flex-col items-center gap-2"
+              >
+                <Download className="w-5 h-5" />
+                <span>{downloading === 'md' ? 'Exporting...' : 'Download Markdown'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={downloading !== null}
+                onClick={() => void handleExport('json')}
+                className="p-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex flex-col items-center gap-2"
+              >
+                <FileCode className="w-5 h-5 text-emerald-400" />
+                <span>{downloading === 'json' ? 'Exporting...' : 'Download JSON'}</span>
               </button>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </ModuleLayout>
   );
