@@ -78,7 +78,12 @@ export const ModelName = {
   ApiToken: 'ApiToken',
   SecurityAuditLog: 'SecurityAuditLog',
   SearchLog: 'SearchLog',
-  SavedSearch: 'SavedSearch'
+  SavedSearch: 'SavedSearch',
+  WorkflowVersion: 'WorkflowVersion',
+  WorkflowExecution: 'WorkflowExecution',
+  WorkflowNodeExecution: 'WorkflowNodeExecution',
+  WorkflowExecutionLog: 'WorkflowExecutionLog',
+  WorkflowSchedule: 'WorkflowSchedule'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -293,8 +298,12 @@ export const WorkflowScalarFieldEnum = {
   name: 'name',
   description: 'description',
   status: 'status',
+  version: 'version',
   nodes: 'nodes',
   edges: 'edges',
+  inputSchema: 'inputSchema',
+  outputSchema: 'outputSchema',
+  settings: 'settings',
   organizationId: 'organizationId',
   createdById: 'createdById',
   createdAt: 'createdAt',
@@ -586,6 +595,113 @@ export const SavedSearchScalarFieldEnum = {
 } as const
 
 export type SavedSearchScalarFieldEnum = (typeof SavedSearchScalarFieldEnum)[keyof typeof SavedSearchScalarFieldEnum]
+
+
+export const WorkflowVersionScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  version: 'version',
+  name: 'name',
+  description: 'description',
+  nodes: 'nodes',
+  edges: 'edges',
+  inputSchema: 'inputSchema',
+  outputSchema: 'outputSchema',
+  changelog: 'changelog',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkflowVersionScalarFieldEnum = (typeof WorkflowVersionScalarFieldEnum)[keyof typeof WorkflowVersionScalarFieldEnum]
+
+
+export const WorkflowExecutionScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  workflowVersion: 'workflowVersion',
+  organizationId: 'organizationId',
+  triggeredById: 'triggeredById',
+  triggerType: 'triggerType',
+  status: 'status',
+  input: 'input',
+  output: 'output',
+  error: 'error',
+  cancelRequested: 'cancelRequested',
+  pausedNodeId: 'pausedNodeId',
+  totalNodes: 'totalNodes',
+  completedNodes: 'completedNodes',
+  failedNodes: 'failedNodes',
+  skippedNodes: 'skippedNodes',
+  tokensUsed: 'tokensUsed',
+  costUsd: 'costUsd',
+  durationMs: 'durationMs',
+  metadata: 'metadata',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type WorkflowExecutionScalarFieldEnum = (typeof WorkflowExecutionScalarFieldEnum)[keyof typeof WorkflowExecutionScalarFieldEnum]
+
+
+export const WorkflowNodeExecutionScalarFieldEnum = {
+  id: 'id',
+  executionId: 'executionId',
+  nodeId: 'nodeId',
+  nodeKind: 'nodeKind',
+  label: 'label',
+  wave: 'wave',
+  status: 'status',
+  attempts: 'attempts',
+  input: 'input',
+  output: 'output',
+  error: 'error',
+  tokensUsed: 'tokensUsed',
+  costUsd: 'costUsd',
+  durationMs: 'durationMs',
+  approvalNote: 'approvalNote',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type WorkflowNodeExecutionScalarFieldEnum = (typeof WorkflowNodeExecutionScalarFieldEnum)[keyof typeof WorkflowNodeExecutionScalarFieldEnum]
+
+
+export const WorkflowExecutionLogScalarFieldEnum = {
+  id: 'id',
+  executionId: 'executionId',
+  nodeId: 'nodeId',
+  level: 'level',
+  event: 'event',
+  message: 'message',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkflowExecutionLogScalarFieldEnum = (typeof WorkflowExecutionLogScalarFieldEnum)[keyof typeof WorkflowExecutionLogScalarFieldEnum]
+
+
+export const WorkflowScheduleScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  organizationId: 'organizationId',
+  createdById: 'createdById',
+  name: 'name',
+  cronExpr: 'cronExpr',
+  timezone: 'timezone',
+  enabled: 'enabled',
+  inputPayload: 'inputPayload',
+  lastRunAt: 'lastRunAt',
+  nextRunAt: 'nextRunAt',
+  lastStatus: 'lastStatus',
+  lastExecutionId: 'lastExecutionId',
+  runCount: 'runCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowScheduleScalarFieldEnum = (typeof WorkflowScheduleScalarFieldEnum)[keyof typeof WorkflowScheduleScalarFieldEnum]
 
 
 export const SortOrder = {

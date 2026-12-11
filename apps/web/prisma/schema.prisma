@@ -28,6 +28,25 @@ enum WorkflowStatus {
   DRAFT
 }
 
+enum WorkflowExecutionStatus {
+  PENDING
+  RUNNING
+  PAUSED_APPROVAL
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WorkflowNodeStatus {
+  PENDING
+  RUNNING
+  WAITING_APPROVAL
+  COMPLETED
+  FAILED
+  SKIPPED
+  CANCELLED
+}
+
 enum VirusScanStatus {
   PENDING
   CLEAN
@@ -89,6 +108,8 @@ model Organization {
   knowledgeRelations KnowledgeRelationship[]
   searchLogs         SearchLog[]
   savedSearches      SavedSearch[]
+  workflowExecutions WorkflowExecution[]
+  workflowSchedules  WorkflowSchedule[]
 }
 
 model User {
@@ -126,6 +147,9 @@ model User {
   projectMemberships ProjectMember[]
   searchLogs         SearchLog[]
   savedSearches      SavedSearch[]
+  workflowVersions   WorkflowVersion[]
+  workflowExecutions WorkflowExecution[]
+  workflowSchedules  WorkflowSchedule[]
 }
 
 model Agent {
@@ -318,14 +342,24 @@ model Workflow {
   name           String
   description    String
   status         WorkflowStatus @default(DRAFT)
+  version        Int            @default(1)
   nodes          Json
   edges          Json
+  inputSchema    Json?
+  outputSchema   Json?
+  settings       Json?
   organizationId String
   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdById    String
   createdBy      User           @relation(fields: [createdById], references: [id])
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
+
+  versions   WorkflowVersion[]
+  executions WorkflowExecution[]
+  schedules  WorkflowSchedule[]
+
+  @@index([organizationId, updatedAt])
 }
 
 model KnowledgeDocument {
@@ -641,5 +675,127 @@ model SavedSearch {
 
   @@index([userId, createdAt])
   @@index([organizationId])
+}
+
+// ─── Workflow Automation DAG Engine, Versioning & Scheduler ──────────────────
+
+model WorkflowVersion {
+  id           String   @id @default(cuid())
+  workflowId   String
+  workflow     Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  version      Int
+  name         String
+  description  String   @default("")
+  nodes        Json
+  edges        Json
+  inputSchema  Json?
+  outputSchema Json?
+  changelog    String?  @db.Text
+  createdById  String
+  createdBy    User     @relation(fields: [createdById], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@unique([workflowId, version])
+  @@index([workflowId, createdAt])
+}
+
+model WorkflowExecution {
+  id              String                  @id @default(cuid())
+  workflowId      String
+  workflow        Workflow                @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowVersion Int                     @default(1)
+  organizationId  String
+  organization    Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  triggeredById   String
+  triggeredBy     User                    @relation(fields: [triggeredById], references: [id])
+  triggerType     String                  @default("manual") // manual | scheduled | webhook | api | n8n
+  status          WorkflowExecutionStatus @default(PENDING)
+  input           Json?
+  output          Json?
+  error           String?                 @db.Text
+  cancelRequested Boolean                 @default(false)
+  pausedNodeId    String?
+  totalNodes      Int                     @default(0)
+  completedNodes  Int                     @default(0)
+  failedNodes     Int                     @default(0)
+  skippedNodes    Int                     @default(0)
+  tokensUsed      Int                     @default(0)
+  costUsd         Float                   @default(0)
+  durationMs      Int                     @default(0)
+  metadata        Json?
+  startedAt       DateTime                @default(now())
+  completedAt     DateTime?
+
+  nodeExecutions WorkflowNodeExecution[]
+  logs           WorkflowExecutionLog[]
+
+  @@index([workflowId, startedAt])
+  @@index([organizationId, startedAt])
+  @@index([status, startedAt])
+}
+
+model WorkflowNodeExecution {
+  id           String             @id @default(cuid())
+  executionId  String
+  execution    WorkflowExecution  @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  nodeId       String
+  nodeKind     String
+  label        String
+  wave         Int                @default(0)
+  status       WorkflowNodeStatus @default(PENDING)
+  attempts     Int                @default(0)
+  input        Json?
+  output       Json?
+  error        String?            @db.Text
+  tokensUsed   Int                @default(0)
+  costUsd      Float              @default(0)
+  durationMs   Int                @default(0)
+  approvalNote String?            @db.Text
+  approvedById String?
+  approvedAt   DateTime?
+  startedAt    DateTime?
+  completedAt  DateTime?
+
+  @@unique([executionId, nodeId])
+  @@index([executionId, wave])
+}
+
+model WorkflowExecutionLog {
+  id          String            @id @default(cuid())
+  executionId String
+  execution   WorkflowExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  nodeId      String?
+  level       String            @default("INFO") // INFO | WARN | ERROR
+  event       String
+  message     String            @db.Text
+  metadata    Json?
+  createdAt   DateTime          @default(now())
+
+  @@index([executionId, createdAt])
+}
+
+model WorkflowSchedule {
+  id              String       @id @default(cuid())
+  workflowId      String
+  workflow        Workflow     @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById     String
+  createdBy       User         @relation(fields: [createdById], references: [id])
+  name            String
+  cronExpr        String
+  timezone        String       @default("UTC")
+  enabled         Boolean      @default(true)
+  inputPayload    Json?
+  lastRunAt       DateTime?
+  nextRunAt       DateTime
+  lastStatus      String?
+  lastExecutionId String?
+  runCount        Int          @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([organizationId, enabled])
+  @@index([enabled, nextRunAt])
 }
 

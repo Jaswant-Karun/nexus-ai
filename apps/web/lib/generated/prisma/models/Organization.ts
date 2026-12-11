@@ -204,6 +204,8 @@ export type OrganizationWhereInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipListRelationFilter
   searchLogs?: Prisma.SearchLogListRelationFilter
   savedSearches?: Prisma.SavedSearchListRelationFilter
+  workflowExecutions?: Prisma.WorkflowExecutionListRelationFilter
+  workflowSchedules?: Prisma.WorkflowScheduleListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -227,6 +229,8 @@ export type OrganizationOrderByWithRelationInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipOrderByRelationAggregateInput
   searchLogs?: Prisma.SearchLogOrderByRelationAggregateInput
   savedSearches?: Prisma.SavedSearchOrderByRelationAggregateInput
+  workflowExecutions?: Prisma.WorkflowExecutionOrderByRelationAggregateInput
+  workflowSchedules?: Prisma.WorkflowScheduleOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -253,6 +257,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   knowledgeRelations?: Prisma.KnowledgeRelationshipListRelationFilter
   searchLogs?: Prisma.SearchLogListRelationFilter
   savedSearches?: Prisma.SavedSearchListRelationFilter
+  workflowExecutions?: Prisma.WorkflowExecutionListRelationFilter
+  workflowSchedules?: Prisma.WorkflowScheduleListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -300,6 +306,8 @@ export type OrganizationCreateInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -323,6 +331,8 @@ export type OrganizationUncheckedCreateInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -346,6 +356,8 @@ export type OrganizationUpdateInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -369,6 +381,8 @@ export type OrganizationUncheckedUpdateInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -641,6 +655,34 @@ export type OrganizationUpdateOneRequiredWithoutSavedSearchesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSavedSearchesInput, Prisma.OrganizationUpdateWithoutSavedSearchesInput>, Prisma.OrganizationUncheckedUpdateWithoutSavedSearchesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutWorkflowExecutionsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWorkflowExecutionsInput, Prisma.OrganizationUncheckedCreateWithoutWorkflowExecutionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWorkflowExecutionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutWorkflowExecutionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWorkflowExecutionsInput, Prisma.OrganizationUncheckedCreateWithoutWorkflowExecutionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWorkflowExecutionsInput
+  upsert?: Prisma.OrganizationUpsertWithoutWorkflowExecutionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutWorkflowExecutionsInput, Prisma.OrganizationUpdateWithoutWorkflowExecutionsInput>, Prisma.OrganizationUncheckedUpdateWithoutWorkflowExecutionsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutWorkflowSchedulesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWorkflowSchedulesInput, Prisma.OrganizationUncheckedCreateWithoutWorkflowSchedulesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWorkflowSchedulesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutWorkflowSchedulesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWorkflowSchedulesInput, Prisma.OrganizationUncheckedCreateWithoutWorkflowSchedulesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWorkflowSchedulesInput
+  upsert?: Prisma.OrganizationUpsertWithoutWorkflowSchedulesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutWorkflowSchedulesInput, Prisma.OrganizationUpdateWithoutWorkflowSchedulesInput>, Prisma.OrganizationUncheckedUpdateWithoutWorkflowSchedulesInput>
+}
+
 export type OrganizationCreateWithoutUsersInput = {
   id?: string
   name: string
@@ -661,6 +703,8 @@ export type OrganizationCreateWithoutUsersInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -683,6 +727,8 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -721,6 +767,8 @@ export type OrganizationUpdateWithoutUsersInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -743,6 +791,8 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAgentsInput = {
@@ -765,6 +815,8 @@ export type OrganizationCreateWithoutAgentsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAgentsInput = {
@@ -787,6 +839,8 @@ export type OrganizationUncheckedCreateWithoutAgentsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAgentsInput = {
@@ -825,6 +879,8 @@ export type OrganizationUpdateWithoutAgentsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAgentsInput = {
@@ -847,6 +903,8 @@ export type OrganizationUncheckedUpdateWithoutAgentsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProjectsInput = {
@@ -869,6 +927,8 @@ export type OrganizationCreateWithoutProjectsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProjectsInput = {
@@ -891,6 +951,8 @@ export type OrganizationUncheckedCreateWithoutProjectsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProjectsInput = {
@@ -929,6 +991,8 @@ export type OrganizationUpdateWithoutProjectsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProjectsInput = {
@@ -951,6 +1015,8 @@ export type OrganizationUncheckedUpdateWithoutProjectsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutKnowledgeEntitiesInput = {
@@ -973,6 +1039,8 @@ export type OrganizationCreateWithoutKnowledgeEntitiesInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutKnowledgeEntitiesInput = {
@@ -995,6 +1063,8 @@ export type OrganizationUncheckedCreateWithoutKnowledgeEntitiesInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutKnowledgeEntitiesInput = {
@@ -1033,6 +1103,8 @@ export type OrganizationUpdateWithoutKnowledgeEntitiesInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutKnowledgeEntitiesInput = {
@@ -1055,6 +1127,8 @@ export type OrganizationUncheckedUpdateWithoutKnowledgeEntitiesInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutKnowledgeRelationsInput = {
@@ -1077,6 +1151,8 @@ export type OrganizationCreateWithoutKnowledgeRelationsInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutKnowledgeRelationsInput = {
@@ -1099,6 +1175,8 @@ export type OrganizationUncheckedCreateWithoutKnowledgeRelationsInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutKnowledgeRelationsInput = {
@@ -1137,6 +1215,8 @@ export type OrganizationUpdateWithoutKnowledgeRelationsInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutKnowledgeRelationsInput = {
@@ -1159,6 +1239,8 @@ export type OrganizationUncheckedUpdateWithoutKnowledgeRelationsInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWorkflowsInput = {
@@ -1181,6 +1263,8 @@ export type OrganizationCreateWithoutWorkflowsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
@@ -1203,6 +1287,8 @@ export type OrganizationUncheckedCreateWithoutWorkflowsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWorkflowsInput = {
@@ -1241,6 +1327,8 @@ export type OrganizationUpdateWithoutWorkflowsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
@@ -1263,6 +1351,8 @@ export type OrganizationUncheckedUpdateWithoutWorkflowsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutKnowledgeDocumentsInput = {
@@ -1285,6 +1375,8 @@ export type OrganizationCreateWithoutKnowledgeDocumentsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutKnowledgeDocumentsInput = {
@@ -1307,6 +1399,8 @@ export type OrganizationUncheckedCreateWithoutKnowledgeDocumentsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutKnowledgeDocumentsInput = {
@@ -1345,6 +1439,8 @@ export type OrganizationUpdateWithoutKnowledgeDocumentsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutKnowledgeDocumentsInput = {
@@ -1367,6 +1463,8 @@ export type OrganizationUncheckedUpdateWithoutKnowledgeDocumentsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStorageFoldersInput = {
@@ -1389,6 +1487,8 @@ export type OrganizationCreateWithoutStorageFoldersInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStorageFoldersInput = {
@@ -1411,6 +1511,8 @@ export type OrganizationUncheckedCreateWithoutStorageFoldersInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStorageFoldersInput = {
@@ -1449,6 +1551,8 @@ export type OrganizationUpdateWithoutStorageFoldersInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStorageFoldersInput = {
@@ -1471,6 +1575,8 @@ export type OrganizationUncheckedUpdateWithoutStorageFoldersInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStorageFilesInput = {
@@ -1493,6 +1599,8 @@ export type OrganizationCreateWithoutStorageFilesInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStorageFilesInput = {
@@ -1515,6 +1623,8 @@ export type OrganizationUncheckedCreateWithoutStorageFilesInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStorageFilesInput = {
@@ -1553,6 +1663,8 @@ export type OrganizationUpdateWithoutStorageFilesInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStorageFilesInput = {
@@ -1575,6 +1687,8 @@ export type OrganizationUncheckedUpdateWithoutStorageFilesInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -1597,6 +1711,8 @@ export type OrganizationCreateWithoutInvitationsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -1619,6 +1735,8 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -1657,6 +1775,8 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -1679,6 +1799,8 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutApiTokensInput = {
@@ -1701,6 +1823,8 @@ export type OrganizationCreateWithoutApiTokensInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutApiTokensInput = {
@@ -1723,6 +1847,8 @@ export type OrganizationUncheckedCreateWithoutApiTokensInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutApiTokensInput = {
@@ -1761,6 +1887,8 @@ export type OrganizationUpdateWithoutApiTokensInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutApiTokensInput = {
@@ -1783,6 +1911,8 @@ export type OrganizationUncheckedUpdateWithoutApiTokensInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSecurityLogsInput = {
@@ -1805,6 +1935,8 @@ export type OrganizationCreateWithoutSecurityLogsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSecurityLogsInput = {
@@ -1827,6 +1959,8 @@ export type OrganizationUncheckedCreateWithoutSecurityLogsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSecurityLogsInput = {
@@ -1865,6 +1999,8 @@ export type OrganizationUpdateWithoutSecurityLogsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSecurityLogsInput = {
@@ -1887,6 +2023,8 @@ export type OrganizationUncheckedUpdateWithoutSecurityLogsInput = {
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSearchLogsInput = {
@@ -1909,6 +2047,8 @@ export type OrganizationCreateWithoutSearchLogsInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityCreateNestedManyWithoutOrganizationInput
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSearchLogsInput = {
@@ -1931,6 +2071,8 @@ export type OrganizationUncheckedCreateWithoutSearchLogsInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUncheckedCreateNestedManyWithoutOrganizationInput
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSearchLogsInput = {
@@ -1969,6 +2111,8 @@ export type OrganizationUpdateWithoutSearchLogsInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUpdateManyWithoutOrganizationNestedInput
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSearchLogsInput = {
@@ -1991,6 +2135,8 @@ export type OrganizationUncheckedUpdateWithoutSearchLogsInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUncheckedUpdateManyWithoutOrganizationNestedInput
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSavedSearchesInput = {
@@ -2013,6 +2159,8 @@ export type OrganizationCreateWithoutSavedSearchesInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityCreateNestedManyWithoutOrganizationInput
   knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSavedSearchesInput = {
@@ -2035,6 +2183,8 @@ export type OrganizationUncheckedCreateWithoutSavedSearchesInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUncheckedCreateNestedManyWithoutOrganizationInput
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
   searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSavedSearchesInput = {
@@ -2073,6 +2223,8 @@ export type OrganizationUpdateWithoutSavedSearchesInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUpdateManyWithoutOrganizationNestedInput
   knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSavedSearchesInput = {
@@ -2095,6 +2247,232 @@ export type OrganizationUncheckedUpdateWithoutSavedSearchesInput = {
   knowledgeEntities?: Prisma.KnowledgeEntityUncheckedUpdateManyWithoutOrganizationNestedInput
   knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
   searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutWorkflowExecutionsInput = {
+  id?: string
+  name: string
+  slug: string
+  plan?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  agents?: Prisma.AgentCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  knowledgeDocuments?: Prisma.KnowledgeDocumentCreateNestedManyWithoutOrganizationInput
+  storageFolders?: Prisma.StorageFolderCreateNestedManyWithoutOrganizationInput
+  storageFiles?: Prisma.StorageFileCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutOrganizationInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
+  knowledgeEntities?: Prisma.KnowledgeEntityCreateNestedManyWithoutOrganizationInput
+  knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutWorkflowExecutionsInput = {
+  id?: string
+  name: string
+  slug: string
+  plan?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  knowledgeDocuments?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  storageFolders?: Prisma.StorageFolderUncheckedCreateNestedManyWithoutOrganizationInput
+  storageFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutOrganizationInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
+  knowledgeEntities?: Prisma.KnowledgeEntityUncheckedCreateNestedManyWithoutOrganizationInput
+  knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutWorkflowExecutionsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutWorkflowExecutionsInput, Prisma.OrganizationUncheckedCreateWithoutWorkflowExecutionsInput>
+}
+
+export type OrganizationUpsertWithoutWorkflowExecutionsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutWorkflowExecutionsInput, Prisma.OrganizationUncheckedUpdateWithoutWorkflowExecutionsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutWorkflowExecutionsInput, Prisma.OrganizationUncheckedCreateWithoutWorkflowExecutionsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutWorkflowExecutionsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutWorkflowExecutionsInput, Prisma.OrganizationUncheckedUpdateWithoutWorkflowExecutionsInput>
+}
+
+export type OrganizationUpdateWithoutWorkflowExecutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  knowledgeDocuments?: Prisma.KnowledgeDocumentUpdateManyWithoutOrganizationNestedInput
+  storageFolders?: Prisma.StorageFolderUpdateManyWithoutOrganizationNestedInput
+  storageFiles?: Prisma.StorageFileUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutOrganizationNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
+  knowledgeEntities?: Prisma.KnowledgeEntityUpdateManyWithoutOrganizationNestedInput
+  knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutWorkflowExecutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  knowledgeDocuments?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  storageFolders?: Prisma.StorageFolderUncheckedUpdateManyWithoutOrganizationNestedInput
+  storageFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutOrganizationNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
+  knowledgeEntities?: Prisma.KnowledgeEntityUncheckedUpdateManyWithoutOrganizationNestedInput
+  knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutWorkflowSchedulesInput = {
+  id?: string
+  name: string
+  slug: string
+  plan?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  agents?: Prisma.AgentCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutOrganizationInput
+  knowledgeDocuments?: Prisma.KnowledgeDocumentCreateNestedManyWithoutOrganizationInput
+  storageFolders?: Prisma.StorageFolderCreateNestedManyWithoutOrganizationInput
+  storageFiles?: Prisma.StorageFileCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutOrganizationInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
+  knowledgeEntities?: Prisma.KnowledgeEntityCreateNestedManyWithoutOrganizationInput
+  knowledgeRelations?: Prisma.KnowledgeRelationshipCreateNestedManyWithoutOrganizationInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutOrganizationInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutWorkflowSchedulesInput = {
+  id?: string
+  name: string
+  slug: string
+  plan?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutOrganizationInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutOrganizationInput
+  knowledgeDocuments?: Prisma.KnowledgeDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  storageFolders?: Prisma.StorageFolderUncheckedCreateNestedManyWithoutOrganizationInput
+  storageFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutOrganizationInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
+  knowledgeEntities?: Prisma.KnowledgeEntityUncheckedCreateNestedManyWithoutOrganizationInput
+  knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedCreateNestedManyWithoutOrganizationInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutWorkflowSchedulesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutWorkflowSchedulesInput, Prisma.OrganizationUncheckedCreateWithoutWorkflowSchedulesInput>
+}
+
+export type OrganizationUpsertWithoutWorkflowSchedulesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutWorkflowSchedulesInput, Prisma.OrganizationUncheckedUpdateWithoutWorkflowSchedulesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutWorkflowSchedulesInput, Prisma.OrganizationUncheckedCreateWithoutWorkflowSchedulesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutWorkflowSchedulesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutWorkflowSchedulesInput, Prisma.OrganizationUncheckedUpdateWithoutWorkflowSchedulesInput>
+}
+
+export type OrganizationUpdateWithoutWorkflowSchedulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutOrganizationNestedInput
+  knowledgeDocuments?: Prisma.KnowledgeDocumentUpdateManyWithoutOrganizationNestedInput
+  storageFolders?: Prisma.StorageFolderUpdateManyWithoutOrganizationNestedInput
+  storageFiles?: Prisma.StorageFileUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutOrganizationNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
+  knowledgeEntities?: Prisma.KnowledgeEntityUpdateManyWithoutOrganizationNestedInput
+  knowledgeRelations?: Prisma.KnowledgeRelationshipUpdateManyWithoutOrganizationNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutOrganizationNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutWorkflowSchedulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutOrganizationNestedInput
+  knowledgeDocuments?: Prisma.KnowledgeDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  storageFolders?: Prisma.StorageFolderUncheckedUpdateManyWithoutOrganizationNestedInput
+  storageFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutOrganizationNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
+  knowledgeEntities?: Prisma.KnowledgeEntityUncheckedUpdateManyWithoutOrganizationNestedInput
+  knowledgeRelations?: Prisma.KnowledgeRelationshipUncheckedUpdateManyWithoutOrganizationNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -2117,6 +2495,8 @@ export type OrganizationCountOutputType = {
   knowledgeRelations: number
   searchLogs: number
   savedSearches: number
+  workflowExecutions: number
+  workflowSchedules: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2134,6 +2514,8 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   knowledgeRelations?: boolean | OrganizationCountOutputTypeCountKnowledgeRelationsArgs
   searchLogs?: boolean | OrganizationCountOutputTypeCountSearchLogsArgs
   savedSearches?: boolean | OrganizationCountOutputTypeCountSavedSearchesArgs
+  workflowExecutions?: boolean | OrganizationCountOutputTypeCountWorkflowExecutionsArgs
+  workflowSchedules?: boolean | OrganizationCountOutputTypeCountWorkflowSchedulesArgs
 }
 
 /**
@@ -2244,6 +2626,20 @@ export type OrganizationCountOutputTypeCountSavedSearchesArgs<ExtArgs extends ru
   where?: Prisma.SavedSearchWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountWorkflowExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowExecutionWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountWorkflowSchedulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowScheduleWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2266,6 +2662,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   knowledgeRelations?: boolean | Prisma.Organization$knowledgeRelationsArgs<ExtArgs>
   searchLogs?: boolean | Prisma.Organization$searchLogsArgs<ExtArgs>
   savedSearches?: boolean | Prisma.Organization$savedSearchesArgs<ExtArgs>
+  workflowExecutions?: boolean | Prisma.Organization$workflowExecutionsArgs<ExtArgs>
+  workflowSchedules?: boolean | Prisma.Organization$workflowSchedulesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -2312,6 +2710,8 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   knowledgeRelations?: boolean | Prisma.Organization$knowledgeRelationsArgs<ExtArgs>
   searchLogs?: boolean | Prisma.Organization$searchLogsArgs<ExtArgs>
   savedSearches?: boolean | Prisma.Organization$savedSearchesArgs<ExtArgs>
+  workflowExecutions?: boolean | Prisma.Organization$workflowExecutionsArgs<ExtArgs>
+  workflowSchedules?: boolean | Prisma.Organization$workflowSchedulesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2334,6 +2734,8 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     knowledgeRelations: Prisma.$KnowledgeRelationshipPayload<ExtArgs>[]
     searchLogs: Prisma.$SearchLogPayload<ExtArgs>[]
     savedSearches: Prisma.$SavedSearchPayload<ExtArgs>[]
+    workflowExecutions: Prisma.$WorkflowExecutionPayload<ExtArgs>[]
+    workflowSchedules: Prisma.$WorkflowSchedulePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2750,6 +3152,8 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   knowledgeRelations<T extends Prisma.Organization$knowledgeRelationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$knowledgeRelationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KnowledgeRelationshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   searchLogs<T extends Prisma.Organization$searchLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$searchLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SearchLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savedSearches<T extends Prisma.Organization$savedSearchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$savedSearchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedSearchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workflowExecutions<T extends Prisma.Organization$workflowExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$workflowExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workflowSchedules<T extends Prisma.Organization$workflowSchedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$workflowSchedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3511,6 +3915,54 @@ export type Organization$savedSearchesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.SavedSearchScalarFieldEnum | Prisma.SavedSearchScalarFieldEnum[]
+}
+
+/**
+ * Organization.workflowExecutions
+ */
+export type Organization$workflowExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowExecution
+   */
+  select?: Prisma.WorkflowExecutionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowExecution
+   */
+  omit?: Prisma.WorkflowExecutionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowExecutionInclude<ExtArgs> | null
+  where?: Prisma.WorkflowExecutionWhereInput
+  orderBy?: Prisma.WorkflowExecutionOrderByWithRelationInput | Prisma.WorkflowExecutionOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowExecutionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowExecutionScalarFieldEnum | Prisma.WorkflowExecutionScalarFieldEnum[]
+}
+
+/**
+ * Organization.workflowSchedules
+ */
+export type Organization$workflowSchedulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowSchedule
+   */
+  select?: Prisma.WorkflowScheduleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowSchedule
+   */
+  omit?: Prisma.WorkflowScheduleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowScheduleInclude<ExtArgs> | null
+  where?: Prisma.WorkflowScheduleWhereInput
+  orderBy?: Prisma.WorkflowScheduleOrderByWithRelationInput | Prisma.WorkflowScheduleOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowScheduleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowScheduleScalarFieldEnum | Prisma.WorkflowScheduleScalarFieldEnum[]
 }
 
 /**

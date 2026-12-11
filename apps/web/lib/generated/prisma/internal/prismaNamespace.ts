@@ -424,7 +424,12 @@ export const ModelName = {
   ApiToken: 'ApiToken',
   SecurityAuditLog: 'SecurityAuditLog',
   SearchLog: 'SearchLog',
-  SavedSearch: 'SavedSearch'
+  SavedSearch: 'SavedSearch',
+  WorkflowVersion: 'WorkflowVersion',
+  WorkflowExecution: 'WorkflowExecution',
+  WorkflowNodeExecution: 'WorkflowNodeExecution',
+  WorkflowExecutionLog: 'WorkflowExecutionLog',
+  WorkflowSchedule: 'WorkflowSchedule'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -440,7 +445,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "agent" | "conversation" | "message" | "project" | "projectMember" | "conversationMemory" | "memoryPolicy" | "knowledgeEntity" | "knowledgeRelationship" | "workflow" | "knowledgeDocument" | "knowledgeChunk" | "storageFolder" | "storageFile" | "fileVersion" | "fileShare" | "aiProcessingJob" | "accessLog" | "chatTrainingSample" | "userSession" | "verificationToken" | "organizationInvitation" | "apiToken" | "securityAuditLog" | "searchLog" | "savedSearch"
+    modelProps: "organization" | "user" | "agent" | "conversation" | "message" | "project" | "projectMember" | "conversationMemory" | "memoryPolicy" | "knowledgeEntity" | "knowledgeRelationship" | "workflow" | "knowledgeDocument" | "knowledgeChunk" | "storageFolder" | "storageFile" | "fileVersion" | "fileShare" | "aiProcessingJob" | "accessLog" | "chatTrainingSample" | "userSession" | "verificationToken" | "organizationInvitation" | "apiToken" | "securityAuditLog" | "searchLog" | "savedSearch" | "workflowVersion" | "workflowExecution" | "workflowNodeExecution" | "workflowExecutionLog" | "workflowSchedule"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2516,6 +2521,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WorkflowVersion: {
+      payload: Prisma.$WorkflowVersionPayload<ExtArgs>
+      fields: Prisma.WorkflowVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkflowVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkflowVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkflowVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkflowVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>
+        }
+        findMany: {
+          args: Prisma.WorkflowVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>[]
+        }
+        create: {
+          args: Prisma.WorkflowVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>
+        }
+        createMany: {
+          args: Prisma.WorkflowVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WorkflowVersionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>[]
+        }
+        delete: {
+          args: Prisma.WorkflowVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>
+        }
+        update: {
+          args: Prisma.WorkflowVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkflowVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkflowVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WorkflowVersionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>[]
+        }
+        upsert: {
+          args: Prisma.WorkflowVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkflowVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkflowVersion>
+        }
+        groupBy: {
+          args: Prisma.WorkflowVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkflowVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowVersionCountAggregateOutputType> | number
+        }
+      }
+    }
+    WorkflowExecution: {
+      payload: Prisma.$WorkflowExecutionPayload<ExtArgs>
+      fields: Prisma.WorkflowExecutionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkflowExecutionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkflowExecutionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkflowExecutionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkflowExecutionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>
+        }
+        findMany: {
+          args: Prisma.WorkflowExecutionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>[]
+        }
+        create: {
+          args: Prisma.WorkflowExecutionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>
+        }
+        createMany: {
+          args: Prisma.WorkflowExecutionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WorkflowExecutionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>[]
+        }
+        delete: {
+          args: Prisma.WorkflowExecutionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>
+        }
+        update: {
+          args: Prisma.WorkflowExecutionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkflowExecutionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkflowExecutionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WorkflowExecutionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>[]
+        }
+        upsert: {
+          args: Prisma.WorkflowExecutionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkflowExecutionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkflowExecution>
+        }
+        groupBy: {
+          args: Prisma.WorkflowExecutionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowExecutionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkflowExecutionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowExecutionCountAggregateOutputType> | number
+        }
+      }
+    }
+    WorkflowNodeExecution: {
+      payload: Prisma.$WorkflowNodeExecutionPayload<ExtArgs>
+      fields: Prisma.WorkflowNodeExecutionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkflowNodeExecutionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkflowNodeExecutionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkflowNodeExecutionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkflowNodeExecutionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>
+        }
+        findMany: {
+          args: Prisma.WorkflowNodeExecutionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>[]
+        }
+        create: {
+          args: Prisma.WorkflowNodeExecutionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>
+        }
+        createMany: {
+          args: Prisma.WorkflowNodeExecutionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WorkflowNodeExecutionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>[]
+        }
+        delete: {
+          args: Prisma.WorkflowNodeExecutionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>
+        }
+        update: {
+          args: Prisma.WorkflowNodeExecutionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkflowNodeExecutionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkflowNodeExecutionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WorkflowNodeExecutionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>[]
+        }
+        upsert: {
+          args: Prisma.WorkflowNodeExecutionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowNodeExecutionPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkflowNodeExecutionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkflowNodeExecution>
+        }
+        groupBy: {
+          args: Prisma.WorkflowNodeExecutionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowNodeExecutionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkflowNodeExecutionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowNodeExecutionCountAggregateOutputType> | number
+        }
+      }
+    }
+    WorkflowExecutionLog: {
+      payload: Prisma.$WorkflowExecutionLogPayload<ExtArgs>
+      fields: Prisma.WorkflowExecutionLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkflowExecutionLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkflowExecutionLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkflowExecutionLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkflowExecutionLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>
+        }
+        findMany: {
+          args: Prisma.WorkflowExecutionLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>[]
+        }
+        create: {
+          args: Prisma.WorkflowExecutionLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>
+        }
+        createMany: {
+          args: Prisma.WorkflowExecutionLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WorkflowExecutionLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>[]
+        }
+        delete: {
+          args: Prisma.WorkflowExecutionLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>
+        }
+        update: {
+          args: Prisma.WorkflowExecutionLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkflowExecutionLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkflowExecutionLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WorkflowExecutionLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.WorkflowExecutionLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowExecutionLogPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkflowExecutionLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkflowExecutionLog>
+        }
+        groupBy: {
+          args: Prisma.WorkflowExecutionLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowExecutionLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkflowExecutionLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowExecutionLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    WorkflowSchedule: {
+      payload: Prisma.$WorkflowSchedulePayload<ExtArgs>
+      fields: Prisma.WorkflowScheduleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkflowScheduleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkflowScheduleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>
+        }
+        findFirst: {
+          args: Prisma.WorkflowScheduleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkflowScheduleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>
+        }
+        findMany: {
+          args: Prisma.WorkflowScheduleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>[]
+        }
+        create: {
+          args: Prisma.WorkflowScheduleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>
+        }
+        createMany: {
+          args: Prisma.WorkflowScheduleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WorkflowScheduleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>[]
+        }
+        delete: {
+          args: Prisma.WorkflowScheduleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>
+        }
+        update: {
+          args: Prisma.WorkflowScheduleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkflowScheduleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkflowScheduleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WorkflowScheduleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>[]
+        }
+        upsert: {
+          args: Prisma.WorkflowScheduleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkflowSchedulePayload>
+        }
+        aggregate: {
+          args: Prisma.WorkflowScheduleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkflowSchedule>
+        }
+        groupBy: {
+          args: Prisma.WorkflowScheduleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowScheduleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkflowScheduleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkflowScheduleCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2751,8 +3126,12 @@ export const WorkflowScalarFieldEnum = {
   name: 'name',
   description: 'description',
   status: 'status',
+  version: 'version',
   nodes: 'nodes',
   edges: 'edges',
+  inputSchema: 'inputSchema',
+  outputSchema: 'outputSchema',
+  settings: 'settings',
   organizationId: 'organizationId',
   createdById: 'createdById',
   createdAt: 'createdAt',
@@ -3046,6 +3425,113 @@ export const SavedSearchScalarFieldEnum = {
 export type SavedSearchScalarFieldEnum = (typeof SavedSearchScalarFieldEnum)[keyof typeof SavedSearchScalarFieldEnum]
 
 
+export const WorkflowVersionScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  version: 'version',
+  name: 'name',
+  description: 'description',
+  nodes: 'nodes',
+  edges: 'edges',
+  inputSchema: 'inputSchema',
+  outputSchema: 'outputSchema',
+  changelog: 'changelog',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkflowVersionScalarFieldEnum = (typeof WorkflowVersionScalarFieldEnum)[keyof typeof WorkflowVersionScalarFieldEnum]
+
+
+export const WorkflowExecutionScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  workflowVersion: 'workflowVersion',
+  organizationId: 'organizationId',
+  triggeredById: 'triggeredById',
+  triggerType: 'triggerType',
+  status: 'status',
+  input: 'input',
+  output: 'output',
+  error: 'error',
+  cancelRequested: 'cancelRequested',
+  pausedNodeId: 'pausedNodeId',
+  totalNodes: 'totalNodes',
+  completedNodes: 'completedNodes',
+  failedNodes: 'failedNodes',
+  skippedNodes: 'skippedNodes',
+  tokensUsed: 'tokensUsed',
+  costUsd: 'costUsd',
+  durationMs: 'durationMs',
+  metadata: 'metadata',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type WorkflowExecutionScalarFieldEnum = (typeof WorkflowExecutionScalarFieldEnum)[keyof typeof WorkflowExecutionScalarFieldEnum]
+
+
+export const WorkflowNodeExecutionScalarFieldEnum = {
+  id: 'id',
+  executionId: 'executionId',
+  nodeId: 'nodeId',
+  nodeKind: 'nodeKind',
+  label: 'label',
+  wave: 'wave',
+  status: 'status',
+  attempts: 'attempts',
+  input: 'input',
+  output: 'output',
+  error: 'error',
+  tokensUsed: 'tokensUsed',
+  costUsd: 'costUsd',
+  durationMs: 'durationMs',
+  approvalNote: 'approvalNote',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type WorkflowNodeExecutionScalarFieldEnum = (typeof WorkflowNodeExecutionScalarFieldEnum)[keyof typeof WorkflowNodeExecutionScalarFieldEnum]
+
+
+export const WorkflowExecutionLogScalarFieldEnum = {
+  id: 'id',
+  executionId: 'executionId',
+  nodeId: 'nodeId',
+  level: 'level',
+  event: 'event',
+  message: 'message',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkflowExecutionLogScalarFieldEnum = (typeof WorkflowExecutionLogScalarFieldEnum)[keyof typeof WorkflowExecutionLogScalarFieldEnum]
+
+
+export const WorkflowScheduleScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  organizationId: 'organizationId',
+  createdById: 'createdById',
+  name: 'name',
+  cronExpr: 'cronExpr',
+  timezone: 'timezone',
+  enabled: 'enabled',
+  inputPayload: 'inputPayload',
+  lastRunAt: 'lastRunAt',
+  nextRunAt: 'nextRunAt',
+  lastStatus: 'lastStatus',
+  lastExecutionId: 'lastExecutionId',
+  runCount: 'runCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowScheduleScalarFieldEnum = (typeof WorkflowScheduleScalarFieldEnum)[keyof typeof WorkflowScheduleScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3302,6 +3788,34 @@ export type EnumVerificationTokenTypeFieldRefInput<$PrismaModel> = FieldRefInput
 export type ListEnumVerificationTokenTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationTokenType[]'>
     
 
+
+/**
+ * Reference to a field of type 'WorkflowExecutionStatus'
+ */
+export type EnumWorkflowExecutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkflowExecutionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WorkflowExecutionStatus[]'
+ */
+export type ListEnumWorkflowExecutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkflowExecutionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'WorkflowNodeStatus'
+ */
+export type EnumWorkflowNodeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkflowNodeStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WorkflowNodeStatus[]'
+ */
+export type ListEnumWorkflowNodeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkflowNodeStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3481,6 +3995,11 @@ export type GlobalOmitConfig = {
   securityAuditLog?: Prisma.SecurityAuditLogOmit
   searchLog?: Prisma.SearchLogOmit
   savedSearch?: Prisma.SavedSearchOmit
+  workflowVersion?: Prisma.WorkflowVersionOmit
+  workflowExecution?: Prisma.WorkflowExecutionOmit
+  workflowNodeExecution?: Prisma.WorkflowNodeExecutionOmit
+  workflowExecutionLog?: Prisma.WorkflowExecutionLogOmit
+  workflowSchedule?: Prisma.WorkflowScheduleOmit
 }
 
 /* Types for Logging */

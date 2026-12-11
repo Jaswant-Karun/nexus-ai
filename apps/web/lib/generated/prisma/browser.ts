@@ -157,3 +157,28 @@ export type SearchLog = Prisma.SearchLogModel
  * 
  */
 export type SavedSearch = Prisma.SavedSearchModel
+/**
+ * Model WorkflowVersion
+ * 
+ */
+export type WorkflowVersion = Prisma.WorkflowVersionModel
+/**
+ * Model WorkflowExecution
+ * 
+ */
+export type WorkflowExecution = Prisma.WorkflowExecutionModel
+/**
+ * Model WorkflowNodeExecution
+ * 
+ */
+export type WorkflowNodeExecution = Prisma.WorkflowNodeExecutionModel
+/**
+ * Model WorkflowExecutionLog
+ * 
+ */
+export type WorkflowExecutionLog = Prisma.WorkflowExecutionLogModel
+/**
+ * Model WorkflowSchedule
+ * 
+ */
+export type WorkflowSchedule = Prisma.WorkflowScheduleModel
