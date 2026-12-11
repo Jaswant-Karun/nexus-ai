@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getModel } from "@/lib/ai/config";
-import { completeWithFallback } from "@/lib/ai/nexus";
+import { chat as completeWithFallback } from "@/lib/ai/nexus";
 import { answerKnowledgeQuestion, searchKnowledgeDocuments } from "@/lib/document-pipeline";
 import { executeN8nAgent } from "@/lib/n8n";
 import { executeUnifiedSearch, validateExternalUrl } from "@/lib/search-engine";

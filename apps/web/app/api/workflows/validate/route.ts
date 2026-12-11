@@ -43,3 +43,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: "Invalid validation request" }, { status: 400 });
   }
 }
+

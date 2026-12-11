@@ -373,3 +373,4 @@ export const runDueSchedulesApi = (scheduleId?: string) =>
 
 export const getWorkflowAnalytics = () =>
   wfRequest<WorkflowAnalyticsSummary>("/api/workflows/analytics");
+

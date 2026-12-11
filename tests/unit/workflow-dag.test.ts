@@ -127,7 +127,7 @@ describe("NEXUS AI Server-Side DAG Workflow Automation Engine", () => {
         title: `Irrigation Guide ${suffix}`,
         mimeType: "text/plain",
         sizeBytes: 180,
-        status: "READY",
+        status: "INDEXED",
         extractedText:
           "Low-cost drip irrigation with ESP32 soil moisture sensors reduces farmer water usage by 45 percent.",
         chunkCount: 1,
@@ -273,11 +273,20 @@ describe("NEXUS AI Server-Side DAG Workflow Automation Engine", () => {
     );
     assert.equal(restoreRes.status, 200);
     const restored = ((await restoreRes.json()) as {
-      data: { version: number; description: string; versions: unknown[] };
+      data: { version: number; description: string };
     }).data;
     assert.equal(restored.version, 3);
     assert.equal(restored.description, "v1 description");
-    assert.equal(restored.versions.length, 3);
+
+    const detailRes = await wfIdRoute.GET(
+      new NextRequest(`http://localhost/api/workflows/${created.id}`, {
+        headers: authHeaders(memberToken),
+      }),
+      { params: Promise.resolve({ id: created.id }) },
+    );
+    assert.equal(detailRes.status, 200);
+    const detail = ((await detailRes.json()) as { data: { versions: unknown[] } }).data;
+    assert.equal(detail.versions.length, 3);
   });
 
   it("executes sequential and parallel waves with search, document RAG, agent, validation, and metrics", async () => {
@@ -403,15 +412,16 @@ describe("NEXUS AI Server-Side DAG Workflow Automation Engine", () => {
       const exec = ((await runRes.json()) as {
         data: {
           status: string;
+          error?: string | null;
           completedNodes: number;
           totalNodes: number;
           tokensUsed: number;
-          nodeExecutions: Array<{ nodeId: string; wave: number; status: string; output: Record<string, unknown> }>;
+          nodeExecutions: Array<{ nodeId: string; wave: number; status: string; error?: string | null; output: Record<string, unknown> }>;
           logs: Array<{ event: string }>;
         };
       }).data;
 
-      assert.equal(exec.status, "COMPLETED");
+      assert.equal(exec.status, "COMPLETED", `Exec failed: ${exec.error} | nodes=${JSON.stringify(exec.nodeExecutions.map((n) => ({ id: n.nodeId, s: n.status, e: n.error })))}`);
       assert.equal(exec.completedNodes, 5);
       assert.equal(exec.totalNodes, 5);
       assert.ok(exec.tokensUsed >= 67);
