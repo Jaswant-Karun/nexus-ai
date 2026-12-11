@@ -32,7 +32,8 @@ ENV PORT=3000
 
 # Copy built workspace
 COPY --from=builder /app /app
+RUN chmod +x /app/apps/web/docker-entrypoint.sh
 
 EXPOSE 3000
 
-CMD ["pnpm", "--filter", "@nexus-ai/web", "start"]
+CMD ["sh", "/app/apps/web/docker-entrypoint.sh"]

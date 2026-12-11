@@ -60,8 +60,8 @@ services:
   # ─── NEXUS Backend API (FastAPI) ───────────────────────────────────
   backend:
     build:
-      context: ./backend/api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/api/Dockerfile
     container_name: nexus-backend
     restart: unless-stopped
     ports:
@@ -71,6 +71,7 @@ services:
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/nexus_ai
       - QDRANT_URL=http://qdrant:6333
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook
+      - JWT_SECRET=${JWT_SECRET:-nexus-enterprise-jwt-super-secret-key-2026}
       - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
@@ -100,15 +101,20 @@ services:
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/nexus_ai
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook
       - NEXUS_BACKEND_URL=http://backend:8000
+      - CORE_API_URL=http://backend:8000
+      - API_BASE_URL=http://backend:8000
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
       - JWT_SECRET=${JWT_SECRET:-nexus-enterprise-jwt-super-secret-key-2026}
       - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
     depends_on:
-      - postgres
-      - backend
-      - n8n
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+      n8n:
+        condition: service_started
     networks:
       - nexus-network
 

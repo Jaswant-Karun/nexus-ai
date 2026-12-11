@@ -12,7 +12,7 @@ import httpx
 from _isolation import AGENTS_ROOT, activate_service_root
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-AI_SVC_TOOL_PATH = ROOT_DIR / "ai-service" / "tools" / "tool_registry.py"
+AI_SVC_TOOL_PATH = ROOT_DIR / "backend" / "ai-service" / "tools" / "tool_registry.py"
 
 
 class SearchAndResearchEngineTests(unittest.TestCase):

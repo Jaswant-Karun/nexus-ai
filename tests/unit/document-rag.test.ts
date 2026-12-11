@@ -78,6 +78,10 @@ describe("NEXUS AI Document Intelligence, Background Jobs & Hybrid RAG", () => {
       await prisma.storageFile.deleteMany({ where: { organizationId: orgId } }).catch(() => undefined);
       await prisma.user.deleteMany({ where: { organizationId: orgId } }).catch(() => undefined);
       await prisma.organization.delete({ where: { id: orgId } }).catch(() => undefined);
+      const uploadDir = path.resolve(process.cwd(), "apps/web/uploads", orgId);
+      const cwdUploadDir = path.resolve(process.cwd(), "uploads", orgId);
+      fs.rmSync(uploadDir, { recursive: true, force: true });
+      fs.rmSync(cwdUploadDir, { recursive: true, force: true });
     }
   });
 
