@@ -1,5 +1,5 @@
 # Multi-stage production build for NEXUS AI Web App
-FROM node:20-alpine AS base
+FROM node:22-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable
@@ -7,8 +7,8 @@ RUN corepack enable
 FROM base AS builder
 WORKDIR /app
 
-# Install standard Alpine compatibility library
-RUN apk add --no-cache libc6-compat
+# Install runtime compatibility & OpenSSL for Prisma CLI
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
 # Copy workspace configuration and shared tsconfig
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json tsconfig.base.json global.d.ts* ./
