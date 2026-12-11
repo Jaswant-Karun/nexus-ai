@@ -528,7 +528,9 @@ export function evaluateConditionExpression(
 
   function parseAnd(): unknown {
     let left = parseComparison();
-    while (peek()?.type === "op" && peek()?.val === "&&") {
+    while (true) {
+      const tok = peek();
+      if (!tok || tok.type !== "op" || tok.val !== "&&") break;
       consume();
       const right = parseComparison();
       left = Boolean(left) && Boolean(right);
@@ -538,7 +540,9 @@ export function evaluateConditionExpression(
 
   function parseOr(): unknown {
     let left = parseAnd();
-    while (peek()?.type === "op" && peek()?.val === "||") {
+    while (true) {
+      const tok = peek();
+      if (!tok || tok.type !== "op" || tok.val !== "||") break;
       consume();
       const right = parseAnd();
       left = Boolean(left) || Boolean(right);

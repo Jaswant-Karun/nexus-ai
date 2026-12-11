@@ -280,7 +280,6 @@ class ApiConfig {
   static String get exportTrainingDataUrl => '$webApiBaseUrl/api/nexus-agent/export-training-data';
   static String get agentTestUrl => '$webApiBaseUrl/api/nexus-agent/test';
   static String get ollamaChatUrl => '$ollamaBaseUrl/api/chat';
-  static String get workflowsUrl => '$webApiBaseUrl/api/workflows';
   static String get n8nWorkflowsUrl => '$webApiBaseUrl/api/workflows/n8n';
   static String get backendOrchestrationUrl => '$webApiBaseUrl/api/orchestration/execute';
   static String get knowledgeUrl => '$webApiBaseUrl/api/knowledge';

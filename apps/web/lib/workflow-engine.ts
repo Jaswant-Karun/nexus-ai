@@ -165,9 +165,9 @@ async function executeSingleNode(params: {
           query: searchRes.query,
           mode: searchRes.mode,
           providerUsed: searchRes.providerUsed,
-          resultCount: searchRes.resultCount,
+          resultCount: searchRes.results.length,
           results: searchRes.results,
-          evidenceClaims: searchRes.evidenceClaims,
+          evidenceClaims: searchRes.evidence,
         },
       };
     }

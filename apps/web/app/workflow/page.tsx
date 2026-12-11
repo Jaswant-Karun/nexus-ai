@@ -580,7 +580,8 @@ export default function WorkflowOrchestratorPage() {
                   <span className="text-slate-400">Kind</span>
                   <span className="uppercase text-cyan-300">{selectedNode.kind}</span>
                 </div>
-                {execByNode.get(selectedNode.id)?.output && (
+                {execByNode.get(selectedNode.id)?.output !== undefined &&
+                  execByNode.get(selectedNode.id)?.output !== null && (
                   <div className="pt-2">
                     <p className="mb-1 text-slate-400">Latest Server Output:</p>
                     <pre className="max-h-56 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-2.5 font-mono text-[11px] text-emerald-200">
