@@ -7,7 +7,7 @@ import 'package:nexus_mobile/screens/settings/snapdragon_lab_screen.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Never falsely reports Hexagon NPU when QNN libs and compiled artifacts are absent', async () async {
+  test('Never falsely reports Hexagon NPU when QNN libs and compiled artifacts are absent', () async {
     final caps = await SnapdragonAiService.instance.probeCapabilities(forceRefresh: true);
     expect(caps.npuAvailable, isFalse);
     expect(caps.activeBackend, 'cpu_deterministic_fallback');

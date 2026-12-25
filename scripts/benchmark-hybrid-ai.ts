@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import dotenv from "dotenv";
 import { performance } from "node:perf_hooks";
-import { evaluateHybridExecutionTarget, redactPromptPii } from "../apps/web/lib/ai/router";
-import { chunkText } from "../apps/web/lib/document-pipeline";
 
 for (const envPath of [
   path.resolve(__dirname, "../.env"),
   path.resolve(__dirname, "../.env.local"),
+  path.resolve(__dirname, "../apps/web/.env"),
+  path.resolve(__dirname, "../apps/web/.env.local"),
 ]) {
   if (fs.existsSync(envPath)) {
     dotenv.config({ path: envPath, override: false });
@@ -15,6 +15,11 @@ for (const envPath of [
 }
 
 async function run(): Promise<void> {
+  const [{ evaluateHybridExecutionTarget, redactPromptPii }, { chunkText }] = await Promise.all([
+    import("../apps/web/lib/ai/router"),
+    import("../apps/web/lib/document-pipeline"),
+  ]);
+
   const iterations = 100;
   const samplePrompt =
     "Summarize logs for admin@nexus.example with token nx_live_abcd1234567890 and explain vector search";
