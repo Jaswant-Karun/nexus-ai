@@ -107,18 +107,20 @@ export const agentsSubnav = [
 ];
 
 export const adminSubnav = [
-  { label: 'Admin Overview', href: '/admin' },
-  { label: 'Users', href: '/admin/users' },
-  { label: 'Organizations', href: '/admin/organizations' },
-  { label: 'Fleet Agents', href: '/admin/agents' },
-  { label: 'Model Providers', href: '/admin/models' },
+  { label: 'Overview', href: '/admin' },
+  { label: 'Users & RBAC', href: '/admin/users' },
+  { label: 'Orgs & Billing', href: '/admin/organizations' },
+  { label: 'Agents', href: '/admin/agents' },
+  { label: 'AI Models', href: '/admin/models' },
+  { label: 'Prompts', href: '/admin/prompts' },
   { label: 'Workflows', href: '/admin/workflows' },
-  { label: 'Storage & DB', href: '/admin/storage' },
-  { label: 'Cluster Logs', href: '/admin/logs' },
-  { label: 'Security & SSO', href: '/admin/security' },
+  { label: 'Analytics', href: '/admin/analytics' },
+  { label: 'Audit Logs', href: '/admin/logs' },
+  { label: 'Security', href: '/admin/security' },
   { label: 'System Health', href: '/admin/system' },
-  { label: 'Backups', href: '/admin/backups' },
-  { label: 'Admin Settings', href: '/admin/settings' },
+  { label: 'Storage & Backups', href: '/admin/storage' },
+  { label: 'Search Index', href: '/admin/search' },
+  { label: 'Features & Settings', href: '/admin/settings' },
 ];
 
 export function formatDuration(ms?: number | null): string {

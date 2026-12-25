@@ -1,66 +1,110 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
-import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Database, HardDrive, CheckCircle2, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useState } from "react";
+import ModuleLayout from "@/components/layout/ModuleLayout";
+import { ADMIN_SUBNAV } from "@/lib/admin-ui";
+import { Database, Play, RefreshCw } from "lucide-react";
 
-const adminSubnav = [
-  { label: 'Admin Overview', href: '/admin' },
-  { label: 'Users', href: '/admin/users' },
-  { label: 'Organizations', href: '/admin/organizations' },
-  { label: 'Fleet Agents', href: '/admin/agents' },
-  { label: 'Model Providers', href: '/admin/models' },
-  { label: 'Workflows', href: '/admin/workflows' },
-  { label: 'Storage & DB', href: '/admin/storage' },
-  { label: 'Cluster Logs', href: '/admin/logs' },
-  { label: 'Security & SSO', href: '/admin/security' },
-  { label: 'System Health', href: '/admin/system' },
-  { label: 'Backups', href: '/admin/backups' },
-  { label: 'Admin Settings', href: '/admin/settings' },
-];
+interface StoragePayload {
+  storage: { files: number; sizeBytes: number; sizeGb: number };
+  searchIndex: { knowledgeDocs: number; indexedDocs: number; totalChunks: number; qdrantStatus: string };
+  jobs: { completed: number; pending: number; processing: number; failed: number };
+}
 
 export default function AdminStoragePage() {
+  const [data, setData] = useState<StoragePayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/system", { cache: "no-store" });
+      const json = (await res.json()) as { success?: boolean; data?: StoragePayload; error?: string };
+      if (!res.ok || !json.success || !json.data) throw new Error(json.error ?? `HTTP ${res.status}`);
+      setData(json.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load storage metrics");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const processJobs = async () => {
+    setNotice("");
+    setError("");
+    const res = await fetch("/api/admin/system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "process_jobs" }),
+    });
+    const json = (await res.json()) as { success?: boolean; data?: unknown; error?: string };
+    if (res.ok && json.success) {
+      setNotice(`Job worker run complete: ${JSON.stringify(json.data)}`);
+      await load();
+    } else {
+      setError(json.error ?? "Failed to run AI job worker");
+    }
+  };
+
   return (
     <ModuleLayout
-      title="Cluster Storage & Database Shards"
-      subtitle="Super-admin volume management, pgvector table status, and file storage limits"
-      subnav={adminSubnav}
+      title="Cluster Storage & Job Queues"
+      subtitle="Live PostgreSQL storage utilization, RAG chunk index counts & AI processing queue"
+      subnav={ADMIN_SUBNAV}
       actions={
-        <button
-          onClick={() => alert("Vacuum and analyze database.")}
-          className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5"
-        >
-          <RefreshCw className="w-3.5 h-3.5" /> Vacuum pgvector Tables
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => void processJobs()}
+            className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1"
+          >
+            <Play className="w-3.5 h-3.5" /> Run AI Job Queue
+          </button>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        </div>
       }
     >
       <div className="space-y-4">
-        {[
-          { name: 'PostgreSQL 16 Primary DB', type: 'Relational + pgvector', size: '1.2 GB / 10 GB', status: 'Healthy' },
-          { name: 'Workspace File Volume', type: 'Local NVMe Storage', size: '340 MB / 50 GB', status: 'Healthy' },
-          { name: 'Ephemeral Memory Cache', type: 'Redis In-Memory', size: '14.2 MB / 2 GB', status: 'Healthy' },
-        ].map(s => (
-          <div
-            key={s.name}
-            className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-          >
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Database className="w-4 h-4 text-emerald-400" />
-                <h4 className="text-sm font-bold text-white">{s.name}</h4>
-                <span className="text-xs text-slate-400">({s.type})</span>
+        {error && <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-3 text-xs text-rose-200">{error}</div>}
+        {notice && <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-200">{notice}</div>}
+        {data && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
+              <div className="flex items-center gap-2 text-xs text-slate-400">
+                <Database className="w-4 h-4 text-emerald-400" /> Workspace Files
               </div>
-              <div className="text-xs text-slate-500 font-mono">
-                Storage Allocation: {s.size}
+              <div className="text-2xl font-bold text-white font-mono mt-1">{data.storage.files} files</div>
+              <div className="text-xs text-slate-400 mt-1">{data.storage.sizeGb} GB verified</div>
+            </div>
+            <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
+              <div className="text-xs text-slate-400">Vector & Chunk Index</div>
+              <div className="text-2xl font-bold text-white font-mono mt-1">{data.searchIndex.totalChunks} chunks</div>
+              <div className="text-xs text-slate-400 mt-1">
+                {data.searchIndex.indexedDocs}/{data.searchIndex.knowledgeDocs} docs · Qdrant {data.searchIndex.qdrantStatus}
               </div>
             </div>
-
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full self-end sm:self-center">
-              <CheckCircle2 className="w-3 h-3" /> {s.status}
-            </span>
+            <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
+              <div className="text-xs text-slate-400">AI Processing Queue</div>
+              <div className="text-2xl font-bold text-white font-mono mt-1">{data.jobs.completed} done</div>
+              <div className="text-xs text-slate-400 mt-1">
+                {data.jobs.pending} pending · {data.jobs.processing} active · {data.jobs.failed} failed
+              </div>
+            </div>
           </div>
-        ))}
+        )}
       </div>
     </ModuleLayout>
   );

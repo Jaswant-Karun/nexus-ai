@@ -1,58 +1,80 @@
-'use client';
+"use client";
 
-import React from 'react';
-import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Search, Sparkles, CheckCircle2, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useState } from "react";
+import ModuleLayout from "@/components/layout/ModuleLayout";
+import { ADMIN_SUBNAV } from "@/lib/admin-ui";
+import { RefreshCw, Search } from "lucide-react";
 
-const adminSubnav = [
-  { label: 'Admin Overview', href: '/admin' },
-  { label: 'Users', href: '/admin/users' },
-  { label: 'Organizations', href: '/admin/organizations' },
-  { label: 'Fleet Agents', href: '/admin/agents' },
-  { label: 'Model Providers', href: '/admin/models' },
-  { label: 'Workflows', href: '/admin/workflows' },
-  { label: 'Storage & DB', href: '/admin/storage' },
-  { label: 'Cluster Logs', href: '/admin/logs' },
-  { label: 'Security & SSO', href: '/admin/security' },
-  { label: 'System Health', href: '/admin/system' },
-  { label: 'Backups', href: '/admin/backups' },
-  { label: 'Admin Settings', href: '/admin/settings' },
-];
+interface SearchIndexStats {
+  knowledgeDocs: number;
+  indexedDocs: number;
+  totalChunks: number;
+  ragQueryCount: number;
+  qdrantStatus: string;
+  qdrantLatencyMs: number | null;
+}
 
 export default function AdminSearchPage() {
+  const [stats, setStats] = useState<SearchIndexStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/system", { cache: "no-store" });
+      const json = (await res.json()) as { success?: boolean; data?: { searchIndex: SearchIndexStats } };
+      if (json.success && json.data?.searchIndex) setStats(json.data.searchIndex);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   return (
     <ModuleLayout
-      title="Cluster Search Index Administration"
-      subtitle="Monitor lexical inverted indexes, semantic embedding spaces, and re-indexing tasks"
-      subnav={adminSubnav}
+      title="Search & Vector Index Administration"
+      subtitle="Live PostgreSQL KnowledgeChunk & Qdrant collection telemetry"
+      subnav={ADMIN_SUBNAV}
       actions={
         <button
-          onClick={() => alert("Rebuilding global vector search index.")}
-          className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow flex items-center gap-1.5"
+          type="button"
+          onClick={() => void load()}
+          className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5"
         >
-          <RefreshCw className="w-3.5 h-3.5" /> Rebuild Search Index
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh Index Stats
         </button>
       }
     >
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <div className="text-xs text-slate-400 mb-1">Index Health</div>
-            <div className="text-xl font-bold text-emerald-400 flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4" /> Synchronized
-            </div>
-            <div className="text-xs text-slate-500 mt-1">14,820 vectors up-to-date</div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
+          <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            <Search className="w-3.5 h-3.5 text-cyan-400" /> Qdrant Vector Store
           </div>
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <div className="text-xs text-slate-400 mb-1">Mean Vector Recall</div>
-            <div className="text-xl font-bold text-white font-mono">18.4 ms</div>
-            <div className="text-xs text-emerald-400 mt-1">HNSW cosine distance</div>
+          <div className="text-xl font-bold text-white mt-1 uppercase">
+            {stats ? stats.qdrantStatus : "Checking…"}
           </div>
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <div className="text-xs text-slate-400 mb-1">Embedding Engine</div>
-            <div className="text-xl font-bold text-white font-mono">text-embedding-3</div>
-            <div className="text-xs text-indigo-400 mt-1">1536 float dimensions</div>
+          <div className="text-xs text-slate-400 mt-1">
+            Probe latency: {stats?.qdrantLatencyMs == null ? "Unavailable" : `${stats.qdrantLatencyMs}ms`}
           </div>
+        </div>
+        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
+          <div className="text-xs text-slate-400">Indexed Documents & Chunks</div>
+          <div className="text-xl font-bold text-white font-mono mt-1">
+            {stats ? `${stats.indexedDocs} / ${stats.knowledgeDocs} docs` : "—"}
+          </div>
+          <div className="text-xs text-slate-400 mt-1">
+            {stats ? `${stats.totalChunks} chunks in PostgreSQL` : ""}
+          </div>
+        </div>
+        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
+          <div className="text-xs text-slate-400">Total RAG Queries</div>
+          <div className="text-xl font-bold text-white font-mono mt-1">
+            {stats ? stats.ragQueryCount : "—"}
+          </div>
+          <div className="text-xs text-slate-400 mt-1">Persisted in RagQueryLog</div>
         </div>
       </div>
     </ModuleLayout>

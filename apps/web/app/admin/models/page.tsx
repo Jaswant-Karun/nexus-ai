@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import ModuleLayout from "@/components/layout/ModuleLayout";
+import { ADMIN_SUBNAV } from "@/lib/admin-ui";
+import { RefreshCw, Save } from "lucide-react";
 
 type ModelItem = {
   id: string;
@@ -13,8 +15,6 @@ type ModelItem = {
   costPer1kOut: number;
   capabilities: string[];
   tier: string;
-  supportsJson?: boolean;
-  supportsStreaming?: boolean;
 };
 
 type ProviderRow = {
@@ -32,14 +32,14 @@ type ProviderRow = {
   models: ModelItem[];
 };
 
-type UsageRow = {
+type ModelUsageRow = {
   provider: string;
   model: string;
-  calls: number;
+  requests: number;
   totalTokens: number;
-  estimatedCostUsd: number;
-  avgLatencyMs: number;
-  errorCount: number;
+  costUsd: number;
+  avgLatencyMs: number | null;
+  errorRatePct: number | null;
 };
 
 type AdminModelsPayload = {
@@ -47,19 +47,18 @@ type AdminModelsPayload = {
   fallbackProviders: string[];
   priority: string[];
   anyAvailable: boolean;
+  config?: {
+    primaryProvider: string;
+    fallbackProviders: string[];
+    defaultTemperature: number;
+    maxTokensLimit: number;
+    disabledProviders: string[];
+    disabledModels: string[];
+  };
   providers: ProviderRow[];
   usage: {
-    summary: UsageRow[];
-    recent: Array<{
-      provider: string;
-      model: string;
-      totalTokens: number;
-      estimatedCostUsd: number;
-      latencyMs: number;
-      success: boolean;
-      error?: string;
-      timestamp: number;
-    }>;
+    byModel?: ModelUsageRow[];
+    totals?: { requests: number; totalTokens: number; costUsd: number };
   };
 };
 
@@ -90,28 +89,41 @@ export default function AdminModelsPage() {
   const [data, setData] = useState<AdminModelsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const loadModels = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
+  const [primaryProvider, setPrimaryProvider] = useState("gemini");
+  const [defaultTemperature, setDefaultTemperature] = useState(0.3);
+  const [maxTokensLimit, setMaxTokensLimit] = useState(8192);
+  const [disabledProviders, setDisabledProviders] = useState<string[]>([]);
+
+  const loadModels = useCallback(async () => {
+    setLoading(true);
     setError(null);
-
     try {
       const res = await fetch("/api/admin/models", {
         credentials: "include",
         cache: "no-store",
       });
-      const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) {
+      const json = (await res.json().catch(() => null)) as {
+        success?: boolean;
+        data?: AdminModelsPayload;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.success || !json.data) {
         throw new Error(json?.error || `Failed to load provider health (${res.status})`);
       }
-      setData(json.data as AdminModelsPayload);
+      setData(json.data);
+      if (json.data.config) {
+        setPrimaryProvider(json.data.config.primaryProvider);
+        setDefaultTemperature(json.data.config.defaultTemperature);
+        setMaxTokensLimit(json.data.config.maxTokensLimit);
+        setDisabledProviders(json.data.config.disabledProviders ?? []);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch model registry.");
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, []);
 
@@ -119,261 +131,222 @@ export default function AdminModelsPage() {
     void loadModels();
   }, [loadModels]);
 
+  const saveConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/admin/models", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          primaryProvider,
+          defaultTemperature,
+          maxTokensLimit,
+          disabledProviders,
+        }),
+      });
+      const json = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error ?? `HTTP ${res.status}`);
+      }
+      setNotice("AI provider routing configuration saved to PostgreSQL.");
+      await loadModels();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save provider config");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const providers = data?.providers ?? [];
   const allModels = providers.flatMap((p) =>
-    p.models.map((m) => ({ ...m, providerAvailable: p.available, providerStatus: p.status })),
+    p.models.map((m) => ({ ...m, providerAvailable: p.available })),
   );
-  const totalUsageCalls = (data?.usage.summary ?? []).reduce((acc, u) => acc + u.calls, 0);
-  const totalCostUsd = (data?.usage.summary ?? []).reduce((acc, u) => acc + u.estimatedCostUsd, 0);
+  const byModel = data?.usage.byModel ?? [];
 
   return (
-    <div className="min-h-screen bg-[#08080c] px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        {/* Header */}
-        <header className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-cyan-400">
-              <Link href="/dashboard" className="hover:underline">Dashboard</Link>
-              <span className="text-slate-600">/</span>
-              <span>Admin Model Health</span>
-            </div>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              AI Providers &amp; Model Registry
-            </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Live provider readiness, fallback priority chain, and usage metrics. API credentials remain hidden on the server.
-            </p>
+    <ModuleLayout
+      title="AI Providers & Model Registry"
+      subtitle="Configure routing priority & guardrails, inspect provider readiness, and track persisted usage. API keys never leave the server."
+      subnav={ADMIN_SUBNAV}
+      actions={
+        <button
+          type="button"
+          onClick={() => void loadModels()}
+          disabled={loading}
+          className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh Health
+        </button>
+      }
+    >
+      <div className="space-y-6">
+        {error && (
+          <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-xs text-rose-200">
+            {error}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void loadModels(true)}
-              disabled={loading || refreshing}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10 disabled:opacity-50"
-            >
-              {refreshing ? "Probing…" : "Refresh Health"}
-            </button>
+        )}
+        {notice && (
+          <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-4 py-3 text-xs text-emerald-200">
+            {notice}
           </div>
-        </header>
+        )}
 
-        {/* Loading State */}
-        {loading && (
+        {loading && !data ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <div key={idx} className="h-44 animate-pulse rounded-2xl border border-white/10 bg-[#11121a] p-5" />
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-36 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/50" />
             ))}
           </div>
-        )}
-
-        {/* Error State */}
-        {!loading && error && (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5">
-            <h2 className="text-base font-semibold text-rose-200">Unable to load AI provider status</h2>
-            <p className="mt-1 text-sm text-rose-300/90">{error}</p>
-            <button
-              type="button"
-              onClick={() => void loadModels()}
-              className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-rose-500/20 px-4 py-2 text-sm font-medium text-rose-100 hover:bg-rose-500/30"
-            >
-              Retry
-            </button>
-          </div>
-        )}
-
-        {/* Loaded Content */}
-        {!loading && !error && data && (
-          <>
-            {/* Routing Priority & Summary Banner */}
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-white/10 bg-[#11121a] p-4">
-                <p className="text-xs uppercase tracking-wider text-slate-400">Primary Provider</p>
-                <p className="mt-2 text-xl font-bold capitalize text-white">{data.primaryProvider}</p>
-                <p className="mt-1 text-xs text-slate-400">
-                  {data.anyAvailable ? "At least 1 provider active" : "No provider verified"}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-[#11121a] p-4 sm:col-span-2 lg:col-span-1">
-                <p className="text-xs uppercase tracking-wider text-slate-400">Fallback Chain</p>
-                <p className="mt-2 break-words text-sm font-semibold capitalize text-cyan-300">
-                  {data.priority.join(" -> ")}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">Auto-routes on 429 / 5xx / timeout</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-[#11121a] p-4">
-                <p className="text-xs uppercase tracking-wider text-slate-400">Verified Providers</p>
-                <p className="mt-2 text-xl font-bold text-white">
-                  {providers.filter((p) => p.available).length} / {providers.length}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">{allModels.length} registered models</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-[#11121a] p-4">
-                <p className="text-xs uppercase tracking-wider text-slate-400">Session Usage &amp; Cost</p>
-                <p className="mt-2 text-xl font-bold text-white">
-                  ${totalCostUsd.toFixed(4)}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">{totalUsageCalls} recorded calls</p>
-              </div>
-            </section>
-
-            {/* Provider Status Cards */}
-            <section>
-              <h2 className="mb-3 text-lg font-semibold text-white">Configured Providers</h2>
-              {providers.length === 0 ? (
-                <div className="rounded-2xl border border-white/10 bg-[#11121a] p-6 text-sm text-slate-400">
-                  No providers registered.
+        ) : (
+          data && (
+            <>
+              {/* Routing Config Form */}
+              <form
+                onSubmit={saveConfig}
+                className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5 space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-bold text-white">Provider Routing & Policy Overrides</h2>
+                    <p className="text-[11px] text-slate-400">
+                      Persisted platform routing defaults (credentials remain server-side in environment variables).
+                    </p>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <Save className="w-3.5 h-3.5" /> {saving ? "Saving..." : "Save Config"}
+                  </button>
                 </div>
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {providers.map((provider) => (
-                    <article
-                      key={provider.id}
-                      className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#11121a] p-5"
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <label className="space-y-1">
+                    <span className="text-slate-400">Primary Provider</span>
+                    <select
+                      value={primaryProvider}
+                      onChange={(e) => setPrimaryProvider(e.target.value)}
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-white"
                     >
-                      <div>
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <h3 className="text-base font-bold text-white">{provider.name}</h3>
-                            <p className="mt-0.5 text-xs text-slate-400">
-                              Env: <code className="text-slate-300">{provider.envKey}</code>
-                            </p>
-                          </div>
-                          <StatusBadge status={provider.status} />
-                        </div>
-
-                        <p className="mt-3 break-words rounded-xl border border-white/5 bg-black/25 px-3 py-2 text-xs text-slate-300">
-                          {provider.credentialStatus}
-                        </p>
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 text-xs text-slate-400">
-                        <span>{provider.models.length} model(s)</span>
-                        <span>
-                          {provider.latencyMs !== null ? `${provider.latencyMs} ms probe` : provider.requiresApiKey ? "Key check" : "Local"}
-                        </span>
-                      </div>
-                    </article>
-                  ))}
+                      {["gemini", "openai", "anthropic", "deepseek", "grok", "ollama"].map((p) => (
+                        <option key={p} value={p}>
+                          {p.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-slate-400">Default Temperature (0 - 2)</span>
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="0"
+                      max="2"
+                      value={defaultTemperature}
+                      onChange={(e) => setDefaultTemperature(parseFloat(e.target.value) || 0.3)}
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-white font-mono"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-slate-400">Max Tokens Ceiling</span>
+                    <input
+                      type="number"
+                      min="128"
+                      max="128000"
+                      step="256"
+                      value={maxTokensLimit}
+                      onChange={(e) => setMaxTokensLimit(parseInt(e.target.value, 10) || 8192)}
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-white font-mono"
+                    />
+                  </label>
                 </div>
-              )}
-            </section>
 
-            {/* Model Capability Matrix */}
-            <section className="rounded-2xl border border-white/10 bg-[#11121a] p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-white">Model Catalog &amp; Capabilities</h2>
-                <span className="text-xs text-slate-400">{allModels.length} total models</span>
-              </div>
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="text-slate-400">Enabled Providers:</span>
+                  {providers.map((p) => {
+                    const isDisabled = disabledProviders.includes(p.id);
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() =>
+                          setDisabledProviders((prev) =>
+                            isDisabled ? prev.filter((x) => x !== p.id) : [...prev, p.id],
+                          )
+                        }
+                        className={`px-2.5 py-1 rounded-lg border font-mono ${
+                          !isDisabled
+                            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                            : "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                        }`}
+                      >
+                        {p.id}: {!isDisabled ? "ENABLED" : "ADMIN DISABLED"}
+                      </button>
+                    );
+                  })}
+                </div>
+              </form>
 
-              {/* Desktop / Tablet Table */}
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-white/10 text-xs uppercase text-slate-400">
-                      <th className="py-2.5 pr-4">Model</th>
-                      <th className="py-2.5 pr-4">Provider</th>
-                      <th className="py-2.5 pr-4">Tier</th>
-                      <th className="py-2.5 pr-4">Context</th>
-                      <th className="py-2.5 pr-4">Cost ($ / 1k in · out)</th>
-                      <th className="py-2.5 pr-4">Capabilities</th>
-                      <th className="py-2.5">State</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {allModels.map((m) => (
-                      <tr key={m.id} className="hover:bg-white/[0.02]">
-                        <td className="py-3 pr-4">
-                          <div className="font-medium text-white">{m.name}</div>
-                          <div className="text-xs text-slate-400">{m.apiModel}</div>
-                        </td>
-                        <td className="py-3 pr-4 capitalize text-slate-300">{m.provider}</td>
-                        <td className="py-3 pr-4 capitalize text-slate-300">{m.tier}</td>
-                        <td className="py-3 pr-4 text-slate-300">{m.contextWindow.toLocaleString()}</td>
-                        <td className="py-3 pr-4 text-slate-300">
-                          ${m.costPer1kIn.toFixed(5)} · ${m.costPer1kOut.toFixed(5)}
-                        </td>
-                        <td className="py-3 pr-4">
-                          <div className="flex flex-wrap gap-1">
-                            {m.capabilities.map((cap) => (
-                              <span key={cap} className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-slate-300">
-                                {cap}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-                        <td className="py-3">
-                          <span className={m.providerAvailable ? "text-xs font-medium text-emerald-400" : "text-xs text-slate-500"}>
-                            {m.providerAvailable ? "Available" : "Unavailable"}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile Card Stack */}
-              <div className="space-y-3 md:hidden">
-                {allModels.map((m) => (
-                  <div key={m.id} className="rounded-xl border border-white/10 bg-black/25 p-3.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="font-semibold text-white">{m.name}</div>
-                        <div className="text-xs text-slate-400">
-                          {m.provider} · {m.apiModel}
+              {/* Provider Status Cards */}
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {providers.map((provider) => (
+                  <article
+                    key={provider.id}
+                    className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5 flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-bold text-white">{provider.name}</h3>
+                          <p className="text-[11px] text-slate-400">
+                            Env Key: <code>{provider.envKey}</code>
+                          </p>
                         </div>
+                        <StatusBadge status={provider.status} />
                       </div>
-                      <span className={m.providerAvailable ? "text-xs font-medium text-emerald-400" : "text-xs text-slate-500"}>
-                        {m.providerAvailable ? "Available" : "Unavailable"}
+                      <p className="mt-3 rounded-xl border border-white/5 bg-slate-950/60 px-3 py-2 text-xs text-slate-300">
+                        {provider.credentialStatus}
+                      </p>
+                    </div>
+                    <div className="flex justify-between text-[11px] text-slate-400 border-t border-white/5 pt-2.5">
+                      <span>{provider.models.length} model(s)</span>
+                      <span>
+                        {provider.latencyMs !== null ? `${provider.latencyMs}ms probe` : "Server env"}
                       </span>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5 text-xs text-slate-300">
-                      <span>Ctx: {m.contextWindow.toLocaleString()}</span>
-                      <span>·</span>
-                      <span>In ${m.costPer1kIn.toFixed(5)}</span>
-                      <span>·</span>
-                      <span>Out ${m.costPer1kOut.toFixed(5)}</span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {m.capabilities.map((cap) => (
-                        <span key={cap} className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-slate-300">
-                          {cap}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                  </article>
                 ))}
               </div>
-            </section>
 
-            {/* Token & Cost Breakdown */}
-            <section className="rounded-2xl border border-white/10 bg-[#11121a] p-5">
-              <h2 className="mb-3 text-lg font-semibold text-white">Runtime Usage &amp; Cost Tracking</h2>
-              {data.usage.summary.length === 0 ? (
-                <p className="text-sm text-slate-400">
-                  No model completions recorded in this server process yet. Trigger a chat or workflow run to populate usage telemetry.
-                </p>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {data.usage.summary.map((row) => (
-                    <div key={`${row.provider}:${row.model}`} className="rounded-xl border border-white/10 bg-black/25 p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-white">{row.model}</span>
-                        <span className="text-xs capitalize text-cyan-300">{row.provider}</span>
+              {/* Model Usage & Catalog */}
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5 space-y-3">
+                <h2 className="text-sm font-bold text-white">
+                  Registered Models ({allModels.length}) & Persisted Usage ({data.usage.totals?.requests ?? 0} calls)
+                </h2>
+                {byModel.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    {byModel.map((row) => (
+                      <div key={`${row.provider}-${row.model}`} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs">
+                        <div className="flex justify-between font-bold text-white">
+                          <span>{row.model}</span>
+                          <span className="text-emerald-400 font-mono">${row.costUsd.toFixed(4)}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 font-mono mt-1">
+                          {row.provider.toUpperCase()} · {row.requests} req · {row.totalTokens.toLocaleString()} tok
+                        </p>
                       </div>
-                      <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-300">
-                        <div>Calls: {row.calls}</div>
-                        <div>Tokens: {row.totalTokens.toLocaleString()}</div>
-                        <div>Cost: ${row.estimatedCostUsd.toFixed(5)}</div>
-                        <div>Avg: {row.avgLatencyMs} ms</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )
         )}
       </div>
-    </div>
+    </ModuleLayout>
   );
 }

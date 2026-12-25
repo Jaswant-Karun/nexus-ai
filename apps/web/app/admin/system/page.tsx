@@ -1,71 +1,174 @@
-'use client';
+"use client";
 
-import React from 'react';
-import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Activity, Server, Cpu, CheckCircle2, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useState } from "react";
+import ModuleLayout from "@/components/layout/ModuleLayout";
+import { ADMIN_SUBNAV } from "@/lib/admin-ui";
+import { Play, RefreshCw, Server } from "lucide-react";
 
-const adminSubnav = [
-  { label: 'Admin Overview', href: '/admin' },
-  { label: 'Users', href: '/admin/users' },
-  { label: 'Organizations', href: '/admin/organizations' },
-  { label: 'Fleet Agents', href: '/admin/agents' },
-  { label: 'Model Providers', href: '/admin/models' },
-  { label: 'Workflows', href: '/admin/workflows' },
-  { label: 'Storage & DB', href: '/admin/storage' },
-  { label: 'Cluster Logs', href: '/admin/logs' },
-  { label: 'Security & SSO', href: '/admin/security' },
-  { label: 'System Health', href: '/admin/system' },
-  { label: 'Backups', href: '/admin/backups' },
-  { label: 'Admin Settings', href: '/admin/settings' },
-];
-
-const microservices = [
-  { name: 'NEXUS Next.js Web Frontend', port: '3000', status: 'Online', uptime: '99.99%', latency: '12ms' },
-  { name: 'FastAPI Python AI Service', port: '8001', status: 'Online', uptime: '99.98%', latency: '42ms' },
-  { name: 'n8n Workflow Execution Engine', port: '5678', status: 'Online', uptime: '99.95%', latency: '28ms' },
-  { name: 'PostgreSQL Relational + pgvector', port: '5432', status: 'Online', uptime: '100%', latency: '4ms' },
-];
+interface SystemHealthPayload {
+  services: Array<{
+    id: string;
+    name: string;
+    target: string;
+    status: "healthy" | "degraded" | "unavailable";
+    latencyMs: number | null;
+    detail: string;
+  }>;
+  storage: { files: number; sizeBytes: number; sizeGb: number };
+  searchIndex: {
+    knowledgeDocs: number;
+    indexedDocs: number;
+    totalChunks: number;
+    ragQueryCount: number;
+    qdrantStatus: string;
+    qdrantLatencyMs: number | null;
+  };
+  jobs: { completed: number; pending: number; processing: number; failed: number };
+  runtime: { nodeVersion: string; uptimeSec: number; envMode: string };
+}
 
 export default function AdminSystemPage() {
+  const [data, setData] = useState<SystemHealthPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/system", { cache: "no-store" });
+      const json = (await res.json()) as { success?: boolean; data?: SystemHealthPayload; error?: string };
+      if (!res.ok || !json.success || !json.data) throw new Error(json.error ?? `HTTP ${res.status}`);
+      setData(json.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to probe system health");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const runMaintenance = async (action: "process_jobs" | "expire_memories" | "run_due_schedules") => {
+    setBusyAction(action);
+    setNotice("");
+    setError("");
+    try {
+      const res = await fetch("/api/admin/system", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const json = (await res.json()) as { success?: boolean; data?: unknown; error?: string };
+      if (!res.ok || !json.success) throw new Error(json.error ?? `HTTP ${res.status}`);
+      setNotice(`${action} completed: ${JSON.stringify(json.data)}`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Maintenance action failed");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   return (
     <ModuleLayout
-      title="Cluster Node Diagnostics & Microservice Health"
-      subtitle="Super-admin real-time telemetry across background daemon services and ports"
-      subnav={adminSubnav}
+      title="System Health & Background Queues"
+      subtitle="Live service readiness probes across PostgreSQL, FastAPI, Qdrant, Ollama, and n8n"
+      subnav={ADMIN_SUBNAV}
       actions={
         <button
-          onClick={() => window.location.reload()}
-          className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5"
+          type="button"
+          onClick={() => void load()}
+          className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5"
         >
-          <RefreshCw className="w-3.5 h-3.5" /> Ping Daemons
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Probe Services
         </button>
       }
     >
-      <div className="space-y-4">
-        {microservices.map(s => (
-          <div
-            key={s.name}
-            className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-          >
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Server className="w-4 h-4 text-indigo-400" />
-                <h4 className="text-sm font-bold text-white">{s.name}</h4>
-                <span className="font-mono text-xs text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-                  Port :{s.port}
-                </span>
-              </div>
-              <div className="text-xs text-slate-500 font-mono">
-                Uptime SLA: {s.uptime} • Health Probe Ping: {s.latency}
-              </div>
+      <div className="space-y-5">
+        {error && (
+          <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-xs text-rose-200">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-4 py-3 text-xs text-emerald-200">
+            {notice}
+          </div>
+        )}
+
+        {data && (
+          <>
+            <div className="space-y-3">
+              {data.services.map((s) => (
+                <div
+                  key={s.id}
+                  className="p-4 sm:p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Server className="w-4 h-4 text-indigo-400" />
+                      <h4 className="text-sm font-bold text-white">{s.name}</h4>
+                    </div>
+                    <p className="text-xs text-slate-400 font-mono mt-1">
+                      {s.detail} · Latency: {s.latencyMs === null ? "Unavailable" : `${s.latencyMs}ms`}
+                    </p>
+                  </div>
+                  <span
+                    className={`self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full border ${
+                      s.status === "healthy"
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                        : s.status === "degraded"
+                          ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                          : "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                    }`}
+                  >
+                    {s.status.toUpperCase()}
+                  </span>
+                </div>
+              ))}
             </div>
 
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20 self-end sm:self-center">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              {s.status}
-            </span>
-          </div>
-        ))}
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white">Operational Maintenance Actions</h3>
+                <span className="text-xs font-mono text-slate-400">
+                  Node {data.runtime.nodeVersion} · Uptime {data.runtime.uptimeSec}s
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => void runMaintenance("process_jobs")}
+                  className="py-2.5 px-3 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-200 font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Play className="w-3.5 h-3.5" /> Process Pending AI Jobs ({data.jobs.pending})
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => void runMaintenance("expire_memories")}
+                  className="py-2.5 px-3 rounded-xl bg-amber-600/20 border border-amber-500/30 text-amber-200 font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Play className="w-3.5 h-3.5" /> Purge Expired Memories
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => void runMaintenance("run_due_schedules")}
+                  className="py-2.5 px-3 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-200 font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Play className="w-3.5 h-3.5" /> Run Due Workflow Schedules
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </ModuleLayout>
   );
