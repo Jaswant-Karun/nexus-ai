@@ -1,16 +1,39 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import net from "node:net";
 import http from "node:http";
 import { NextRequest, NextResponse } from "next/server";
 import { validateProductionEnvironment, isWeakJwtSecret } from "../../apps/web/lib/env-validation";
-import { buildPgPoolConfig } from "../../apps/web/lib/prisma";
 import { pingRedis, acquireRedisLock } from "../../apps/web/lib/redis";
 import { checkRateLimitAsync, clearRateLimit } from "../../apps/web/lib/rate-limit";
 import { captureServerError } from "../../apps/web/lib/error-monitoring";
 import { applyCorsHeaders, applySecurityHeaders } from "../../apps/web/middleware";
-import { GET as healthGet } from "../../apps/web/app/api/health/route";
-import { GET as metricsGet } from "../../apps/web/app/api/metrics/route";
+
+function loadEnvFallback() {
+  const candidates = [
+    path.resolve(process.cwd(), ".env"),
+    path.resolve(process.cwd(), ".env.local"),
+    path.resolve(process.cwd(), "../../.env"),
+    path.resolve(process.cwd(), "../../.env.local"),
+  ];
+  for (const file of candidates) {
+    if (!fs.existsSync(file)) continue;
+    const raw = fs.readFileSync(file, "utf8");
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eq = trimmed.indexOf("=");
+      if (eq <= 0) continue;
+      const key = trimmed.slice(0, eq).trim();
+      const val = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+      if (!process.env[key]) process.env[key] = val;
+    }
+  }
+}
+
+loadEnvFallback();
 
 test.describe("NEXUS AI Production Deployment Readiness", () => {
   test("validates production secrets, HTTPS, Redis, Qdrant, and externalized workers", () => {
@@ -45,7 +68,8 @@ test.describe("NEXUS AI Production Deployment Readiness", () => {
     assert.equal(goodProd.checks.bgWorkerExternalized, true);
   });
 
-  test("builds PostgreSQL pool config with SSL and pool bounds", () => {
+  test("builds PostgreSQL pool config with SSL and pool bounds", async () => {
+    const { buildPgPoolConfig } = await import("../../apps/web/lib/prisma");
     const sslCfg = buildPgPoolConfig("postgresql://u:p@db.example.com:5432/db?sslmode=require", {
       PG_POOL_MAX: "32",
       PG_POOL_IDLE_TIMEOUT_MS: "15000",
@@ -209,6 +233,11 @@ test.describe("NEXUS AI Production Deployment Readiness", () => {
   });
 
   test("serves live health probes and token-protected Prometheus metrics", async () => {
+    const [{ GET: healthGet }, { GET: metricsGet }] = await Promise.all([
+      import("../../apps/web/app/api/health/route"),
+      import("../../apps/web/app/api/metrics/route"),
+    ]);
+
     const liveReq = new NextRequest("http://localhost:3000/api/health?probe=live");
     const liveRes = await healthGet(liveReq);
     assert.equal(liveRes.status, 200);
