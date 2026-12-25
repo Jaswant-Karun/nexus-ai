@@ -615,7 +615,7 @@ class AuthService extends ChangeNotifier {
           )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode == 401 && await refreshSession()) {
-        return fetchProfile();
+        return await fetchProfile();
       }
       if (res.statusCode == 200) {
         final json = jsonDecode(res.body) as Map<String, dynamic>;
@@ -662,7 +662,7 @@ class AuthService extends ChangeNotifier {
           .timeout(const Duration(seconds: 10));
 
       if (res.statusCode == 401 && await refreshSession()) {
-        return updateProfile(name: name, email: email, avatarUrl: avatarUrl);
+        return await updateProfile(name: name, email: email, avatarUrl: avatarUrl);
       }
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;

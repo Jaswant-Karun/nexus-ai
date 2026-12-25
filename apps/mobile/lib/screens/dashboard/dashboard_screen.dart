@@ -17,9 +17,12 @@ import '../reports/report_list.dart';
 import '../settings/settings_screen.dart';
 import '../tokens/token_screen.dart';
 import '../workflows/workflow_list.dart';
+import '../../providers/notification_provider.dart';
 import '../../services/analytics_service.dart';
 import '../../services/auth_service.dart';
+import '../../services/connectivity_service.dart';
 import '../../services/streak_service.dart';
+import '../../widgets/nexus_state_views.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -41,6 +44,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadDashboardStats();
+    NotificationProvider.instance.refresh();
   }
 
   Future<void> _loadDashboardStats() async {
@@ -50,6 +54,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
     try {
       final data = await AnalyticsService.instance.fetchDashboardOverview(range: '30d');
+      await NotificationProvider.instance.refresh();
       if (!mounted) return;
       setState(() {
         _stats = data;
@@ -140,11 +145,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           sliver: SliverToBoxAdapter(child: _header(context)),
         ),
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+          sliver: SliverToBoxAdapter(child: NexusConnectivityBanner()),
+        ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           sliver: SliverToBoxAdapter(child: _welcomeCard(context)),
         ),
         SliverPadding(
@@ -263,8 +272,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         // Bilingual Guide Button
         IconButton(
+          visualDensity: VisualDensity.compact,
           tooltip: 'How to Use Guide',
-          icon: const Text('📖', style: TextStyle(fontSize: 18)),
+          icon: const Text('📖', style: TextStyle(fontSize: 17)),
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const HowToUseScreen()),
@@ -273,35 +283,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         // Theme toggle button
         IconButton(
+          visualDensity: VisualDensity.compact,
           tooltip: 'Toggle Theme',
-          icon: Icon(_darkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded, size: 21),
+          icon: Icon(_darkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded, size: 20),
           onPressed: _toggleTheme,
         ),
         // Settings
         IconButton(
+          visualDensity: VisualDensity.compact,
           tooltip: 'Settings',
-          icon: const Icon(Icons.settings_outlined, size: 21),
+          icon: const Icon(Icons.settings_outlined, size: 20),
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const SettingsScreen()),
             );
           },
         ),
-        // Notifications
-        IconButton(
-          tooltip: 'Notifications',
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const NotificationListScreen()),
+        // Notifications backed by live NotificationProvider
+        ListenableBuilder(
+          listenable: NotificationProvider.instance,
+          builder: (context, _) {
+            final unread = NotificationProvider.instance.unreadCount;
+            return IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Notifications',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NotificationListScreen()),
+                );
+              },
+              icon: unread > 0
+                  ? Badge(
+                      label: Text('$unread'),
+                      child: const Icon(Icons.notifications_none_rounded, size: 22),
+                    )
+                  : const Icon(Icons.notifications_none_rounded, size: 22),
             );
           },
-          icon: const Badge(label: Text('3'), child: Icon(Icons.notifications_none_rounded, size: 22)),
         ),
       ],
     );
   }
 
   Widget _welcomeCard(BuildContext context) {
+    final orgPlan = (AuthService.instance.currentUser?.orgPlan ?? 'WORKSPACE').toUpperCase();
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -322,8 +347,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
@@ -331,10 +359,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text('ENTERPRISE TIER',
-                    style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                child: Text(orgPlan,
+                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
               ),
-              const Text('🟢 Multi-Model Online', style: TextStyle(color: Color(0xffc7d7fe), fontSize: 11)),
+              ListenableBuilder(
+                listenable: ConnectivityService.instance,
+                builder: (_, __) {
+                  final conn = ConnectivityService.instance;
+                  return Text(
+                    conn.isOnline
+                        ? 'Online${conn.latencyMs != null ? ' · ${conn.latencyMs}ms' : ''}'
+                        : 'Offline · Limited Mode',
+                    style: const TextStyle(color: Color(0xffc7d7fe), fontSize: 11),
+                  );
+                },
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -353,7 +392,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: TextStyle(color: Color(0xffdce8ff), fontSize: 12, height: 1.3),
           ),
           const SizedBox(height: 16),
-          Row(
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
             children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(
@@ -366,7 +407,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 icon: const Icon(Icons.chat_bubble_rounded, size: 16),
                 label: const Text('Start AI Chat', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
               ),
-              const SizedBox(width: 10),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
