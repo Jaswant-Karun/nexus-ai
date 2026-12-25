@@ -1,17 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { AppNavbar } from "@/components/layout/AppNavbar";
 import { AppSidebar } from "@/components/sidebar/AppSidebar";
-import { cn } from "@/lib/utils";
 
-type NKind = "agent" | "workflow" | "system" | "billing";
+type FilterKind = "all" | "unread" | "workflow" | "document" | "agent" | "system";
+
 interface Notif {
-  id: string; kind: NKind; title: string; body: string; read: boolean; createdAt: string;
+  id: string;
+  kind: string;
+  category: string;
+  title: string;
+  body: string;
+  read: boolean;
+  deepLink: string | null;
+  webPath: string | null;
+  channelsDelivered: string[];
+  createdAt: string;
 }
 
-const kindEmoji: Record<NKind, string> = {
-  agent: "🤖", workflow: "⚡", system: "🖥️", billing: "💳",
+interface NotificationPrefs {
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  pushEnabled: boolean;
+  smsEnabled: boolean;
+  workflowCompleted: boolean;
+  workflowFailed: boolean;
+  documentProcessed: boolean;
+  documentFailed: boolean;
+  systemAlerts: boolean;
+  digestFrequency: string;
+  phoneNumber: string | null;
+}
+
+interface Capabilities {
+  emailConfigured: boolean;
+  pushConfigured: boolean;
+  smsConfigured: boolean;
+  emailProvider: string | null;
+  pushProvider: string | null;
+}
+
+const categoryEmoji: Record<string, string> = {
+  workflow: "⚡",
+  document: "📄",
+  agent: "🤖",
+  system: "🖥️",
 };
 
 function relativeTime(iso: string) {
@@ -23,21 +58,71 @@ function relativeTime(iso: string) {
 }
 
 export default function NotificationsPage() {
-  const [notifs,  setNotifs]  = useState<Notif[]>([]);
+  const [notifs, setNotifs] = useState<Notif[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter,  setFilter]  = useState<"all" | "unread">("all");
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<FilterKind>("all");
+  const [showPrefs, setShowPrefs] = useState(false);
+  const [prefs, setPrefs] = useState<NotificationPrefs | null>(null);
+  const [caps, setCaps] = useState<Capabilities | null>(null);
+  const [savingPrefs, setSavingPrefs] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/notifications")
-      .then((r) => r.json())
-      .then((d: { success: boolean; data?: Notif[] }) => {
-        if (d.success && d.data) setNotifs(d.data);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+  const loadNotifications = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/notifications?filter=${filter}`);
+      const d = (await res.json()) as {
+        success: boolean;
+        data?: Notif[];
+        capabilities?: Capabilities;
+        error?: string;
+      };
+      if (!res.ok || !d.success) {
+        throw new Error(d.error || "Failed to load notifications");
+      }
+      setNotifs(d.data ?? []);
+      if (d.capabilities) setCaps(d.capabilities);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load notifications");
+    } finally {
+      setLoading(false);
+    }
+  }, [filter]);
+
+  const loadPreferences = useCallback(async () => {
+    try {
+      const res = await fetch("/api/notifications/preferences");
+      const d = (await res.json()) as {
+        success: boolean;
+        data?: NotificationPrefs;
+        capabilities?: Capabilities;
+      };
+      if (d.success && d.data) setPrefs(d.data);
+      if (d.capabilities) setCaps(d.capabilities);
+    } catch {
+      // keep existing
+    }
   }, []);
 
-  const visible     = filter === "unread" ? notifs.filter((n) => !n.read) : notifs;
+  useEffect(() => {
+    void loadNotifications();
+    void loadPreferences();
+  }, [loadNotifications, loadPreferences]);
+
+  useEffect(() => {
+    const es = new EventSource("/api/notifications/stream");
+    es.addEventListener("notification", (evt) => {
+      try {
+        const item = JSON.parse((evt as MessageEvent).data) as Notif;
+        setNotifs((prev) => [item, ...prev.filter((p) => p.id !== item.id)]);
+      } catch {
+        // ignore malformed frame
+      }
+    });
+    return () => es.close();
+  }, []);
+
   const unreadCount = notifs.filter((n) => !n.read).length;
 
   const markAll = async () => {
@@ -49,86 +134,194 @@ export default function NotificationsPage() {
     }).catch(() => {});
   };
 
-  const markOne = (id: string) =>
+  const markOne = async (id: string) => {
     setNotifs((ns) => ns.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    await fetch("/api/notifications", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "read", id }),
+    }).catch(() => {});
+  };
+
+  const updatePref = async (patch: Partial<NotificationPrefs>) => {
+    if (!prefs) return;
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    setSavingPrefs(true);
+    try {
+      const res = await fetch("/api/notifications/preferences", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      const d = (await res.json()) as { success: boolean; data?: NotificationPrefs };
+      if (d.success && d.data) setPrefs(d.data);
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 flex flex-col">
       <AppNavbar brandName="NEXUS AI" />
-      <div className="flex flex-1">
+      <div className="flex flex-1 min-w-0">
         <AppSidebar />
-        <main className="flex-1 p-8 space-y-6 overflow-y-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between">
+        <main className="flex-1 p-4 sm:p-8 space-y-6 overflow-y-auto min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-3xl font-extrabold text-white tracking-tight">Notifications</h1>
-              <p className="text-gray-400 mt-1">
-                {loading ? "Loading…" : unreadCount > 0
-                  ? `${unreadCount} unread notification${unreadCount > 1 ? "s" : ""}`
-                  : "All caught up!"}
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                Notifications
+              </h1>
+              <p className="text-gray-400 text-sm mt-1">
+                {loading
+                  ? "Loading..."
+                  : unreadCount > 0
+                    ? `${unreadCount} unread persistent alert${unreadCount > 1 ? "s" : ""}`
+                    : "All caught up"}
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="flex rounded-xl bg-gray-900 border border-white/[0.06] p-1 gap-1">
-                {(["all", "unread"] as const).map((f) => (
-                  <button key={f} type="button" onClick={() => setFilter(f)}
-                    className={`px-4 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                      filter === f ? "bg-brand-600 text-white" : "text-gray-400 hover:text-white"
-                    }`}>
-                    {f}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPrefs((v) => !v)}
+                className="px-3 py-1.5 rounded-xl bg-gray-900 border border-white/10 text-xs font-semibold text-gray-200 hover:bg-gray-800"
+              >
+                {showPrefs ? "Hide Preferences" : "Preferences"}
+              </button>
               {unreadCount > 0 && (
-                <button type="button" onClick={markAll}
-                  className="text-xs text-brand-400 hover:text-brand-300 font-medium transition-colors">
+                <button
+                  type="button"
+                  onClick={markAll}
+                  className="px-3 py-1.5 rounded-xl bg-brand-600/20 border border-brand-500/30 text-xs text-brand-300 font-semibold hover:bg-brand-600/30"
+                >
                   Mark all read
                 </button>
               )}
             </div>
           </div>
 
-          {/* Loading skeleton */}
+          <div className="flex flex-wrap gap-1.5 rounded-xl bg-gray-900 border border-white/[0.06] p-1 w-fit">
+            {(["all", "unread", "workflow", "document", "agent", "system"] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
+                  filter === f ? "bg-brand-600 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+
+          {showPrefs && prefs && (
+            <section className="rounded-2xl border border-white/10 bg-gray-900/60 p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-white">Notification Delivery Preferences</h2>
+                  <p className="text-xs text-gray-400">
+                    Channels: In-App (active) · Email ({caps?.emailConfigured ? `active via ${caps.emailProvider}` : "not configured"}) · Push ({caps?.pushConfigured ? `active via ${caps.pushProvider}` : "not configured"}) · SMS ({caps?.smsConfigured ? "active" : "not configured"})
+                  </p>
+                </div>
+                {savingPrefs && <span className="text-xs text-brand-400">Saving…</span>}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                {[
+                  { key: "inAppEnabled", label: "In-App Inbox" },
+                  { key: "emailEnabled", label: "Email Alerts" },
+                  { key: "pushEnabled", label: "Mobile Push Alerts" },
+                  { key: "workflowCompleted", label: "Workflow Completed" },
+                  { key: "workflowFailed", label: "Workflow Failed" },
+                  { key: "documentProcessed", label: "Document Indexed" },
+                  { key: "documentFailed", label: "Document Failed" },
+                  { key: "systemAlerts", label: "System & Security" },
+                ].map((item) => {
+                  const k = item.key as keyof NotificationPrefs;
+                  const checked = Boolean(prefs[k]);
+                  return (
+                    <label
+                      key={item.key}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-gray-950/60 px-3 py-2 cursor-pointer"
+                    >
+                      <span className="font-medium text-gray-200">{item.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => void updatePref({ [k]: e.target.checked })}
+                        className="accent-brand-500 h-4 w-4"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {error && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300 flex items-center justify-between">
+              <span>{error}</span>
+              <button type="button" onClick={loadNotifications} className="underline text-xs font-semibold">
+                Retry
+              </button>
+            </div>
+          )}
+
           {loading ? (
             <div className="space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="rounded-2xl border border-white/[0.04] bg-gray-900/30 px-5 py-4 animate-pulse h-20" />
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-white/[0.04] bg-gray-900/30 px-5 py-4 animate-pulse h-20"
+                />
               ))}
             </div>
-          ) : visible.length === 0 ? (
+          ) : notifs.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-gray-900/40 py-16 text-center">
               <p className="text-4xl mb-4">🔔</p>
-              <p className="text-white font-semibold">No {filter === "unread" ? "unread " : ""}notifications</p>
-              <p className="text-gray-400 text-sm mt-1">You&apos;re all up to date.</p>
+              <p className="text-white font-semibold">
+                No {filter === "unread" ? "unread " : ""}notifications
+              </p>
+              <p className="text-gray-400 text-sm mt-1">
+                Workflow completions, failures, and document indexing updates appear here.
+              </p>
             </div>
           ) : (
             <div className="space-y-3">
-              {visible.map((n) => (
-                <div key={n.id} onClick={() => markOne(n.id)}
-                  className={`flex items-start gap-4 rounded-2xl border p-5 cursor-pointer transition-all ${
+              {notifs.map((n) => (
+                <div
+                  key={n.id}
+                  onClick={() => void markOne(n.id)}
+                  className={`flex items-start gap-4 rounded-2xl border p-4 sm:p-5 cursor-pointer transition-all ${
                     n.read
                       ? "border-white/[0.04] bg-gray-900/30 hover:bg-gray-900/50"
-                      : "border-brand-500/20 bg-brand-500/5 hover:bg-brand-500/10"
-                  }`}>
+                      : "border-brand-500/30 bg-brand-500/10 hover:bg-brand-500/15"
+                  }`}
+                >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-900 text-xl">
-                    {kindEmoji[n.kind] ?? "🔔"}
+                    {categoryEmoji[n.category] ?? "🔔"}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-white">{n.title}</p>
                       {!n.read && <span className="h-2 w-2 rounded-full bg-brand-500 shrink-0" />}
                     </div>
-                    <p className="mt-0.5 text-xs text-gray-400 leading-relaxed">{n.body}</p>
-                    <p className="mt-1.5 text-[10px] text-gray-500">{relativeTime(n.createdAt)}</p>
+                    <p className="mt-0.5 text-xs text-gray-300 leading-relaxed">{n.body}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-gray-400">
+                      <span>{relativeTime(n.createdAt)}</span>
+                      <span>Channels: {n.channelsDelivered.join(", ")}</span>
+                      {n.webPath && (
+                        <Link
+                          href={n.webPath}
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-brand-400 hover:underline font-medium"
+                        >
+                          Open →
+                        </Link>
+                      )}
+                    </div>
                   </div>
-                  <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold capitalize ${
-                    n.kind === "agent"    ? "bg-brand-500/10 text-brand-400 border-brand-500/20" :
-                    n.kind === "workflow" ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
-                    n.kind === "billing"  ? "bg-purple-500/10 text-purple-400 border-purple-500/20" :
-                    "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                  }`}>
-                    {n.kind}
-                  </span>
                 </div>
               ))}
             </div>

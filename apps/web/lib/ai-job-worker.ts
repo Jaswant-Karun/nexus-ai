@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { prisma } from "@/lib/prisma";
 import { anyProvidersConfigured, chat as nexusComplete } from "@/lib/ai/nexus";
+import { notifyDocumentOutcome } from "@/lib/notification-service";
 import {
   deterministicVectorId,
   indexChunksInQdrant,
@@ -68,6 +69,21 @@ async function handleJobFailure(params: {
       },
     });
   }
+
+  const file = await prisma.storageFile.findUnique({
+    where: { id: params.fileId },
+    select: { organizationId: true, uploadedById: true, name: true },
+  });
+  if (file) {
+    await notifyDocumentOutcome({
+      fileId: params.fileId,
+      organizationId: file.organizationId,
+      userId: file.uploadedById,
+      title: file.name,
+      status: "FAILED",
+      error: `${params.jobType} failed after ${params.attempts} attempt(s): ${params.message}`,
+    }).catch(() => {});
+  }
   return "failed";
 }
 
@@ -108,6 +124,14 @@ async function runVirusScanJob(jobId: string, fileId: string): Promise<"complete
         where: { storageFileId: fileId },
         data: { status: "FAILED", errorMessage: reason },
       });
+      await notifyDocumentOutcome({
+        fileId,
+        organizationId: job.file.organizationId,
+        userId: job.file.uploadedById,
+        title: job.file.name,
+        status: "FAILED",
+        error: reason,
+      }).catch(() => {});
       return "failed";
     }
 
@@ -285,6 +309,15 @@ async function runEmbedJob(jobId: string, fileId: string): Promise<"completed" |
         result: qRes as object,
       },
     });
+    await notifyDocumentOutcome({
+      fileId,
+      documentId: doc.id,
+      organizationId: job.file.organizationId,
+      userId: job.file.uploadedById,
+      title: doc.title,
+      status: "INDEXED",
+      chunkCount: doc.chunks.length,
+    }).catch(() => {});
     return "completed";
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

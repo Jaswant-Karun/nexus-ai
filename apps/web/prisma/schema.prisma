@@ -138,6 +138,10 @@ model Organization {
   aiUsageEvents      AiUsageEvent[]
   agentExecutions    AgentExecution[]
   ragQueryLogs       RagQueryLog[]
+  notifications      Notification[]
+  notificationPrefs  NotificationPreference[]
+  pushDeviceTokens   PushDeviceToken[]
+  backgroundJobs     BackgroundJob[]
 }
 
 model User {
@@ -188,6 +192,10 @@ model User {
   aiUsageEvents      AiUsageEvent[]
   agentExecutions    AgentExecution[]
   ragQueryLogs       RagQueryLog[]
+  notifications      Notification[]
+  notificationPref   NotificationPreference?
+  pushDeviceTokens   PushDeviceToken[]
+  backgroundJobs     BackgroundJob[]
 }
 
 model Agent {
@@ -555,24 +563,26 @@ model FileShare {
 }
 
 model AiProcessingJob {
-  id            String      @id @default(cuid())
-  fileId        String
-  file          StorageFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  jobType       AiJobType
-  status        AiJobStatus @default(PENDING)
-  progress      Int         @default(0)
-  attempts      Int         @default(0)
-  maxAttempts   Int         @default(3)
-  nextRetryAt   DateTime?
-  result        Json?
-  errorMessage  String?     @db.Text
-  startedAt     DateTime?
-  completedAt   DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @default(now()) @updatedAt
+  id             String      @id @default(cuid())
+  fileId         String
+  file           StorageFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  jobType        AiJobType
+  status         AiJobStatus @default(PENDING)
+  progress       Int         @default(0)
+  attempts       Int         @default(0)
+  maxAttempts    Int         @default(3)
+  nextRetryAt    DateTime?
+  idempotencyKey String?
+  result         Json?
+  errorMessage   String?     @db.Text
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @default(now()) @updatedAt
 
   @@index([status, nextRetryAt, createdAt])
   @@index([fileId, jobType])
+  @@index([idempotencyKey])
 }
 
 model AccessLog {
@@ -1108,5 +1118,102 @@ model AdminPlatformSetting {
   updatedById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ─── Persistent Notifications, Preferences, Push Tokens & Background Queue ────
+
+model Notification {
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind              String       @default("system") // workflow_completed | workflow_failed | document_processed | document_failed | agent | system | security
+  category          String       @default("system") // workflow | document | agent | system
+  title             String
+  body              String       @db.Text
+  read              Boolean      @default(false)
+  readAt            DateTime?
+  entityType        String?
+  entityId          String?
+  deepLink          String?
+  webPath           String?
+  idempotencyKey    String?      @unique
+  channelsDelivered String[]     @default(["in_app"])
+  deliveryMeta      Json?
+  createdAt         DateTime     @default(now())
+
+  @@index([userId, read, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([category, createdAt])
+}
+
+model NotificationPreference {
+  id                String       @id @default(cuid())
+  userId            String       @unique
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inAppEnabled      Boolean      @default(true)
+  emailEnabled      Boolean      @default(true)
+  pushEnabled       Boolean      @default(true)
+  smsEnabled        Boolean      @default(false)
+  workflowCompleted Boolean      @default(true)
+  workflowFailed    Boolean      @default(true)
+  documentProcessed Boolean      @default(true)
+  documentFailed    Boolean      @default(true)
+  systemAlerts      Boolean      @default(true)
+  digestFrequency   String       @default("instant") // instant | hourly | daily
+  phoneNumber       String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model PushDeviceToken {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  platform       String       @default("android") // android | ios | web
+  provider       String       @default("fcm") // fcm | expo | webhook
+  token          String       @unique
+  deviceLabel    String?
+  active         Boolean      @default(true)
+  lastSeenAt     DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([userId, active])
+  @@index([organizationId])
+}
+
+model BackgroundJob {
+  id             String        @id @default(cuid())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  jobType        String        // document_pipeline | workflow_execute | workflow_schedule_sweep | notification_email | notification_push | memory_expire_sweep
+  status         AiJobStatus   @default(PENDING)
+  priority       Int           @default(5)
+  attempts       Int           @default(0)
+  maxAttempts    Int           @default(3)
+  runAt          DateTime      @default(now())
+  nextRetryAt    DateTime?
+  idempotencyKey String?       @unique
+  payload        Json
+  result         Json?
+  errorMessage   String?       @db.Text
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, runAt, nextRetryAt])
+  @@index([organizationId, status, createdAt])
+  @@index([jobType, status])
 }
 

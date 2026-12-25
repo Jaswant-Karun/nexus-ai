@@ -94,7 +94,11 @@ export const ModelName = {
   RagQueryLog: 'RagQueryLog',
   AdminPrompt: 'AdminPrompt',
   FeatureFlag: 'FeatureFlag',
-  AdminPlatformSetting: 'AdminPlatformSetting'
+  AdminPlatformSetting: 'AdminPlatformSetting',
+  Notification: 'Notification',
+  NotificationPreference: 'NotificationPreference',
+  PushDeviceToken: 'PushDeviceToken',
+  BackgroundJob: 'BackgroundJob'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -458,6 +462,7 @@ export const AiProcessingJobScalarFieldEnum = {
   attempts: 'attempts',
   maxAttempts: 'maxAttempts',
   nextRetryAt: 'nextRetryAt',
+  idempotencyKey: 'idempotencyKey',
   result: 'result',
   errorMessage: 'errorMessage',
   startedAt: 'startedAt',
@@ -936,6 +941,92 @@ export const AdminPlatformSettingScalarFieldEnum = {
 } as const
 
 export type AdminPlatformSettingScalarFieldEnum = (typeof AdminPlatformSettingScalarFieldEnum)[keyof typeof AdminPlatformSettingScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  kind: 'kind',
+  category: 'category',
+  title: 'title',
+  body: 'body',
+  read: 'read',
+  readAt: 'readAt',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  deepLink: 'deepLink',
+  webPath: 'webPath',
+  idempotencyKey: 'idempotencyKey',
+  channelsDelivered: 'channelsDelivered',
+  deliveryMeta: 'deliveryMeta',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NotificationPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  inAppEnabled: 'inAppEnabled',
+  emailEnabled: 'emailEnabled',
+  pushEnabled: 'pushEnabled',
+  smsEnabled: 'smsEnabled',
+  workflowCompleted: 'workflowCompleted',
+  workflowFailed: 'workflowFailed',
+  documentProcessed: 'documentProcessed',
+  documentFailed: 'documentFailed',
+  systemAlerts: 'systemAlerts',
+  digestFrequency: 'digestFrequency',
+  phoneNumber: 'phoneNumber',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
+
+
+export const PushDeviceTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  platform: 'platform',
+  provider: 'provider',
+  token: 'token',
+  deviceLabel: 'deviceLabel',
+  active: 'active',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushDeviceTokenScalarFieldEnum = (typeof PushDeviceTokenScalarFieldEnum)[keyof typeof PushDeviceTokenScalarFieldEnum]
+
+
+export const BackgroundJobScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  jobType: 'jobType',
+  status: 'status',
+  priority: 'priority',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  runAt: 'runAt',
+  nextRetryAt: 'nextRetryAt',
+  idempotencyKey: 'idempotencyKey',
+  payload: 'payload',
+  result: 'result',
+  errorMessage: 'errorMessage',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BackgroundJobScalarFieldEnum = (typeof BackgroundJobScalarFieldEnum)[keyof typeof BackgroundJobScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -237,3 +237,23 @@ export type FeatureFlag = Prisma.FeatureFlagModel
  * 
  */
 export type AdminPlatformSetting = Prisma.AdminPlatformSettingModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
+ * Model NotificationPreference
+ * 
+ */
+export type NotificationPreference = Prisma.NotificationPreferenceModel
+/**
+ * Model PushDeviceToken
+ * 
+ */
+export type PushDeviceToken = Prisma.PushDeviceTokenModel
+/**
+ * Model BackgroundJob
+ * 
+ */
+export type BackgroundJob = Prisma.BackgroundJobModel

@@ -117,7 +117,12 @@ export async function POST(req: NextRequest) {
       jobs.push({ fileId: record.id, jobType: "TRANSCRIBE" });
     }
 
-    await prisma.aiProcessingJob.createMany({ data: jobs });
+    await prisma.aiProcessingJob.createMany({
+      data: jobs.map((j) => ({
+        ...j,
+        idempotencyKey: `${j.fileId}:${j.jobType}`,
+      })),
+    });
 
     let knowledgeDoc = null;
     if (isKnowledgeDoc || category === "image") {

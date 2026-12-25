@@ -3,6 +3,7 @@ import { getModel } from "@/lib/ai/config";
 import { chat as completeWithFallback } from "@/lib/ai/nexus";
 import { answerKnowledgeQuestion, searchKnowledgeDocuments } from "@/lib/document-pipeline";
 import { executeN8nAgent } from "@/lib/n8n";
+import { notifyWorkflowOutcome } from "@/lib/notification-service";
 import { executeUnifiedSearch, validateExternalUrl } from "@/lib/search-engine";
 import {
   evaluateConditionExpression,
@@ -934,6 +935,18 @@ async function runExecutionWaves(executionId: string) {
         },
       });
       await appendLog(executionId, "ERROR", "execution.failed", fatalError);
+      await notifyWorkflowOutcome({
+        executionId,
+        workflowId: exec.workflowId,
+        workflowName: exec.workflow.name,
+        organizationId: exec.organizationId,
+        userId: exec.triggeredById,
+        status: "FAILED",
+        durationMs,
+        completedNodes,
+        totalNodes: nodes.length,
+        error: fatalError,
+      }).catch(() => {});
       return;
     }
 
@@ -968,6 +981,18 @@ async function runExecutionWaves(executionId: string) {
           },
         });
         await appendLog(executionId, "ERROR", "execution.schema_failed", msg);
+        await notifyWorkflowOutcome({
+          executionId,
+          workflowId: exec.workflowId,
+          workflowName: exec.workflow.name,
+          organizationId: exec.organizationId,
+          userId: exec.triggeredById,
+          status: "FAILED",
+          durationMs,
+          completedNodes,
+          totalNodes: nodes.length,
+          error: msg,
+        }).catch(() => {});
         return;
       }
     }
@@ -992,6 +1017,17 @@ async function runExecutionWaves(executionId: string) {
       "execution.completed",
       `Workflow completed (${completedNodes}/${nodes.length} nodes completed, ${skippedNodes} skipped) in ${durationMs}ms.`,
     );
+    await notifyWorkflowOutcome({
+      executionId,
+      workflowId: exec.workflowId,
+      workflowName: exec.workflow.name,
+      organizationId: exec.organizationId,
+      userId: exec.triggeredById,
+      status: "COMPLETED",
+      durationMs,
+      completedNodes,
+      totalNodes: nodes.length,
+    }).catch(() => {});
   } finally {
     activeControllers.delete(executionId);
   }

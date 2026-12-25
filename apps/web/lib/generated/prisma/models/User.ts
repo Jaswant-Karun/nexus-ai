@@ -320,6 +320,10 @@ export type UserWhereInput = {
   aiUsageEvents?: Prisma.AiUsageEventListRelationFilter
   agentExecutions?: Prisma.AgentExecutionListRelationFilter
   ragQueryLogs?: Prisma.RagQueryLogListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
+  notificationPref?: Prisma.XOR<Prisma.NotificationPreferenceNullableScalarRelationFilter, Prisma.NotificationPreferenceWhereInput> | null
+  pushDeviceTokens?: Prisma.PushDeviceTokenListRelationFilter
+  backgroundJobs?: Prisma.BackgroundJobListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -369,6 +373,10 @@ export type UserOrderByWithRelationInput = {
   aiUsageEvents?: Prisma.AiUsageEventOrderByRelationAggregateInput
   agentExecutions?: Prisma.AgentExecutionOrderByRelationAggregateInput
   ragQueryLogs?: Prisma.RagQueryLogOrderByRelationAggregateInput
+  notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  notificationPref?: Prisma.NotificationPreferenceOrderByWithRelationInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenOrderByRelationAggregateInput
+  backgroundJobs?: Prisma.BackgroundJobOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -421,6 +429,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   aiUsageEvents?: Prisma.AiUsageEventListRelationFilter
   agentExecutions?: Prisma.AgentExecutionListRelationFilter
   ragQueryLogs?: Prisma.RagQueryLogListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
+  notificationPref?: Prisma.XOR<Prisma.NotificationPreferenceNullableScalarRelationFilter, Prisma.NotificationPreferenceWhereInput> | null
+  pushDeviceTokens?: Prisma.PushDeviceTokenListRelationFilter
+  backgroundJobs?: Prisma.BackgroundJobListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -511,6 +523,10 @@ export type UserCreateInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -559,6 +575,10 @@ export type UserUncheckedCreateInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -607,6 +627,10 @@ export type UserUpdateInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -655,6 +679,10 @@ export type UserUncheckedUpdateInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1304,6 +1332,64 @@ export type UserUpdateOneWithoutRagQueryLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRagQueryLogsInput, Prisma.UserUpdateWithoutRagQueryLogsInput>, Prisma.UserUncheckedUpdateWithoutRagQueryLogsInput>
 }
 
+export type UserCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.UserUpsertWithoutNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type UserCreateNestedOneWithoutNotificationPrefInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationPrefInput, Prisma.UserUncheckedCreateWithoutNotificationPrefInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationPrefInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationPrefNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationPrefInput, Prisma.UserUncheckedCreateWithoutNotificationPrefInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationPrefInput
+  upsert?: Prisma.UserUpsertWithoutNotificationPrefInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationPrefInput, Prisma.UserUpdateWithoutNotificationPrefInput>, Prisma.UserUncheckedUpdateWithoutNotificationPrefInput>
+}
+
+export type UserCreateNestedOneWithoutPushDeviceTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPushDeviceTokensInput, Prisma.UserUncheckedCreateWithoutPushDeviceTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPushDeviceTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPushDeviceTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPushDeviceTokensInput, Prisma.UserUncheckedCreateWithoutPushDeviceTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPushDeviceTokensInput
+  upsert?: Prisma.UserUpsertWithoutPushDeviceTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPushDeviceTokensInput, Prisma.UserUpdateWithoutPushDeviceTokensInput>, Prisma.UserUncheckedUpdateWithoutPushDeviceTokensInput>
+}
+
+export type UserCreateNestedOneWithoutBackgroundJobsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBackgroundJobsInput, Prisma.UserUncheckedCreateWithoutBackgroundJobsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBackgroundJobsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutBackgroundJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBackgroundJobsInput, Prisma.UserUncheckedCreateWithoutBackgroundJobsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBackgroundJobsInput
+  upsert?: Prisma.UserUpsertWithoutBackgroundJobsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBackgroundJobsInput, Prisma.UserUpdateWithoutBackgroundJobsInput>, Prisma.UserUncheckedUpdateWithoutBackgroundJobsInput>
+}
+
 export type UserCreateWithoutOrganizationInput = {
   id?: string
   email: string
@@ -1349,6 +1435,10 @@ export type UserCreateWithoutOrganizationInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -1396,6 +1486,10 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -1489,6 +1583,10 @@ export type UserCreateWithoutAgentsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAgentsInput = {
@@ -1536,6 +1634,10 @@ export type UserUncheckedCreateWithoutAgentsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAgentsInput = {
@@ -1599,6 +1701,10 @@ export type UserUpdateWithoutAgentsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgentsInput = {
@@ -1646,6 +1752,10 @@ export type UserUncheckedUpdateWithoutAgentsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationsInput = {
@@ -1693,6 +1803,10 @@ export type UserCreateWithoutConversationsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInput = {
@@ -1740,6 +1854,10 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInput = {
@@ -1803,6 +1921,10 @@ export type UserUpdateWithoutConversationsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -1850,6 +1972,10 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOwnedProjectsInput = {
@@ -1897,6 +2023,10 @@ export type UserCreateWithoutOwnedProjectsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedProjectsInput = {
@@ -1944,6 +2074,10 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedProjectsInput = {
@@ -2007,6 +2141,10 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
@@ -2054,6 +2192,10 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProjectMembershipsInput = {
@@ -2101,6 +2243,10 @@ export type UserCreateWithoutProjectMembershipsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectMembershipsInput = {
@@ -2148,6 +2294,10 @@ export type UserUncheckedCreateWithoutProjectMembershipsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectMembershipsInput = {
@@ -2211,6 +2361,10 @@ export type UserUpdateWithoutProjectMembershipsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
@@ -2258,6 +2412,10 @@ export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMemoriesInput = {
@@ -2305,6 +2463,10 @@ export type UserCreateWithoutMemoriesInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoriesInput = {
@@ -2352,6 +2514,10 @@ export type UserUncheckedCreateWithoutMemoriesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoriesInput = {
@@ -2415,6 +2581,10 @@ export type UserUpdateWithoutMemoriesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoriesInput = {
@@ -2462,6 +2632,10 @@ export type UserUncheckedUpdateWithoutMemoriesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMemoryPolicyInput = {
@@ -2509,6 +2683,10 @@ export type UserCreateWithoutMemoryPolicyInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoryPolicyInput = {
@@ -2556,6 +2734,10 @@ export type UserUncheckedCreateWithoutMemoryPolicyInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoryPolicyInput = {
@@ -2619,6 +2801,10 @@ export type UserUpdateWithoutMemoryPolicyInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoryPolicyInput = {
@@ -2666,6 +2852,10 @@ export type UserUncheckedUpdateWithoutMemoryPolicyInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowsInput = {
@@ -2713,6 +2903,10 @@ export type UserCreateWithoutWorkflowsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowsInput = {
@@ -2760,6 +2954,10 @@ export type UserUncheckedCreateWithoutWorkflowsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowsInput = {
@@ -2823,6 +3021,10 @@ export type UserUpdateWithoutWorkflowsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowsInput = {
@@ -2870,6 +3072,10 @@ export type UserUncheckedUpdateWithoutWorkflowsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedFilesInput = {
@@ -2917,6 +3123,10 @@ export type UserCreateWithoutUploadedFilesInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedFilesInput = {
@@ -2964,6 +3174,10 @@ export type UserUncheckedCreateWithoutUploadedFilesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedFilesInput = {
@@ -3027,6 +3241,10 @@ export type UserUpdateWithoutUploadedFilesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedFilesInput = {
@@ -3074,6 +3292,10 @@ export type UserUncheckedUpdateWithoutUploadedFilesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFileVersionsInput = {
@@ -3121,6 +3343,10 @@ export type UserCreateWithoutFileVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFileVersionsInput = {
@@ -3168,6 +3394,10 @@ export type UserUncheckedCreateWithoutFileVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFileVersionsInput = {
@@ -3231,6 +3461,10 @@ export type UserUpdateWithoutFileVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFileVersionsInput = {
@@ -3278,6 +3512,10 @@ export type UserUncheckedUpdateWithoutFileVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFileSharesInput = {
@@ -3325,6 +3563,10 @@ export type UserCreateWithoutFileSharesInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFileSharesInput = {
@@ -3372,6 +3614,10 @@ export type UserUncheckedCreateWithoutFileSharesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFileSharesInput = {
@@ -3435,6 +3681,10 @@ export type UserUpdateWithoutFileSharesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFileSharesInput = {
@@ -3482,6 +3732,10 @@ export type UserUncheckedUpdateWithoutFileSharesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccessLogsInput = {
@@ -3529,6 +3783,10 @@ export type UserCreateWithoutAccessLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccessLogsInput = {
@@ -3576,6 +3834,10 @@ export type UserUncheckedCreateWithoutAccessLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccessLogsInput = {
@@ -3639,6 +3901,10 @@ export type UserUpdateWithoutAccessLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccessLogsInput = {
@@ -3686,6 +3952,10 @@ export type UserUncheckedUpdateWithoutAccessLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -3733,6 +4003,10 @@ export type UserCreateWithoutSessionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -3780,6 +4054,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -3843,6 +4121,10 @@ export type UserUpdateWithoutSessionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -3890,6 +4172,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerificationTokensInput = {
@@ -3937,6 +4223,10 @@ export type UserCreateWithoutVerificationTokensInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerificationTokensInput = {
@@ -3984,6 +4274,10 @@ export type UserUncheckedCreateWithoutVerificationTokensInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerificationTokensInput = {
@@ -4047,6 +4341,10 @@ export type UserUpdateWithoutVerificationTokensInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerificationTokensInput = {
@@ -4094,6 +4392,10 @@ export type UserUncheckedUpdateWithoutVerificationTokensInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentInvitationsInput = {
@@ -4141,6 +4443,10 @@ export type UserCreateWithoutSentInvitationsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -4188,6 +4494,10 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -4251,6 +4561,10 @@ export type UserUpdateWithoutSentInvitationsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -4298,6 +4612,10 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApiTokensInput = {
@@ -4345,6 +4663,10 @@ export type UserCreateWithoutApiTokensInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApiTokensInput = {
@@ -4392,6 +4714,10 @@ export type UserUncheckedCreateWithoutApiTokensInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApiTokensInput = {
@@ -4455,6 +4781,10 @@ export type UserUpdateWithoutApiTokensInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApiTokensInput = {
@@ -4502,6 +4832,10 @@ export type UserUncheckedUpdateWithoutApiTokensInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSecurityLogsInput = {
@@ -4549,6 +4883,10 @@ export type UserCreateWithoutSecurityLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSecurityLogsInput = {
@@ -4596,6 +4934,10 @@ export type UserUncheckedCreateWithoutSecurityLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSecurityLogsInput = {
@@ -4659,6 +5001,10 @@ export type UserUpdateWithoutSecurityLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityLogsInput = {
@@ -4706,6 +5052,10 @@ export type UserUncheckedUpdateWithoutSecurityLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSearchLogsInput = {
@@ -4753,6 +5103,10 @@ export type UserCreateWithoutSearchLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSearchLogsInput = {
@@ -4800,6 +5154,10 @@ export type UserUncheckedCreateWithoutSearchLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSearchLogsInput = {
@@ -4863,6 +5221,10 @@ export type UserUpdateWithoutSearchLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSearchLogsInput = {
@@ -4910,6 +5272,10 @@ export type UserUncheckedUpdateWithoutSearchLogsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSavedSearchesInput = {
@@ -4957,6 +5323,10 @@ export type UserCreateWithoutSavedSearchesInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSavedSearchesInput = {
@@ -5004,6 +5374,10 @@ export type UserUncheckedCreateWithoutSavedSearchesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSavedSearchesInput = {
@@ -5067,6 +5441,10 @@ export type UserUpdateWithoutSavedSearchesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedSearchesInput = {
@@ -5114,6 +5492,10 @@ export type UserUncheckedUpdateWithoutSavedSearchesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowVersionsInput = {
@@ -5161,6 +5543,10 @@ export type UserCreateWithoutWorkflowVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowVersionsInput = {
@@ -5208,6 +5594,10 @@ export type UserUncheckedCreateWithoutWorkflowVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowVersionsInput = {
@@ -5271,6 +5661,10 @@ export type UserUpdateWithoutWorkflowVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowVersionsInput = {
@@ -5318,6 +5712,10 @@ export type UserUncheckedUpdateWithoutWorkflowVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowExecutionsInput = {
@@ -5365,6 +5763,10 @@ export type UserCreateWithoutWorkflowExecutionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowExecutionsInput = {
@@ -5412,6 +5814,10 @@ export type UserUncheckedCreateWithoutWorkflowExecutionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowExecutionsInput = {
@@ -5475,6 +5881,10 @@ export type UserUpdateWithoutWorkflowExecutionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowExecutionsInput = {
@@ -5522,6 +5932,10 @@ export type UserUncheckedUpdateWithoutWorkflowExecutionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWorkflowSchedulesInput = {
@@ -5569,6 +5983,10 @@ export type UserCreateWithoutWorkflowSchedulesInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkflowSchedulesInput = {
@@ -5616,6 +6034,10 @@ export type UserUncheckedCreateWithoutWorkflowSchedulesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkflowSchedulesInput = {
@@ -5679,6 +6101,10 @@ export type UserUpdateWithoutWorkflowSchedulesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkflowSchedulesInput = {
@@ -5726,6 +6152,10 @@ export type UserUncheckedUpdateWithoutWorkflowSchedulesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedTasksInput = {
@@ -5773,6 +6203,10 @@ export type UserCreateWithoutAssignedTasksInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -5820,6 +6254,10 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -5872,6 +6310,10 @@ export type UserCreateWithoutProjectTasksInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectTasksInput = {
@@ -5919,6 +6361,10 @@ export type UserUncheckedCreateWithoutProjectTasksInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectTasksInput = {
@@ -5982,6 +6428,10 @@ export type UserUpdateWithoutAssignedTasksInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -6029,6 +6479,10 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutProjectTasksInput = {
@@ -6087,6 +6541,10 @@ export type UserUpdateWithoutProjectTasksInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectTasksInput = {
@@ -6134,6 +6592,10 @@ export type UserUncheckedUpdateWithoutProjectTasksInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProjectActivitiesInput = {
@@ -6181,6 +6643,10 @@ export type UserCreateWithoutProjectActivitiesInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectActivitiesInput = {
@@ -6228,6 +6694,10 @@ export type UserUncheckedCreateWithoutProjectActivitiesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectActivitiesInput = {
@@ -6291,6 +6761,10 @@ export type UserUpdateWithoutProjectActivitiesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectActivitiesInput = {
@@ -6338,6 +6812,10 @@ export type UserUncheckedUpdateWithoutProjectActivitiesInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuthoredReportsInput = {
@@ -6385,6 +6863,10 @@ export type UserCreateWithoutAuthoredReportsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuthoredReportsInput = {
@@ -6432,6 +6914,10 @@ export type UserUncheckedCreateWithoutAuthoredReportsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuthoredReportsInput = {
@@ -6495,6 +6981,10 @@ export type UserUpdateWithoutAuthoredReportsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuthoredReportsInput = {
@@ -6542,6 +7032,10 @@ export type UserUncheckedUpdateWithoutAuthoredReportsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReportVersionsInput = {
@@ -6589,6 +7083,10 @@ export type UserCreateWithoutReportVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportVersionsInput = {
@@ -6636,6 +7134,10 @@ export type UserUncheckedCreateWithoutReportVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportVersionsInput = {
@@ -6699,6 +7201,10 @@ export type UserUpdateWithoutReportVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportVersionsInput = {
@@ -6746,6 +7252,10 @@ export type UserUncheckedUpdateWithoutReportVersionsInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReportSharesSentInput = {
@@ -6793,6 +7303,10 @@ export type UserCreateWithoutReportSharesSentInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportSharesSentInput = {
@@ -6840,6 +7354,10 @@ export type UserUncheckedCreateWithoutReportSharesSentInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportSharesSentInput = {
@@ -6892,6 +7410,10 @@ export type UserCreateWithoutReportSharesRecvInput = {
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportSharesRecvInput = {
@@ -6939,6 +7461,10 @@ export type UserUncheckedCreateWithoutReportSharesRecvInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportSharesRecvInput = {
@@ -7002,6 +7528,10 @@ export type UserUpdateWithoutReportSharesSentInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportSharesSentInput = {
@@ -7049,6 +7579,10 @@ export type UserUncheckedUpdateWithoutReportSharesSentInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReportSharesRecvInput = {
@@ -7107,6 +7641,10 @@ export type UserUpdateWithoutReportSharesRecvInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportSharesRecvInput = {
@@ -7154,6 +7692,10 @@ export type UserUncheckedUpdateWithoutReportSharesRecvInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiUsageEventsInput = {
@@ -7201,6 +7743,10 @@ export type UserCreateWithoutAiUsageEventsInput = {
   reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiUsageEventsInput = {
@@ -7248,6 +7794,10 @@ export type UserUncheckedCreateWithoutAiUsageEventsInput = {
   reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiUsageEventsInput = {
@@ -7311,6 +7861,10 @@ export type UserUpdateWithoutAiUsageEventsInput = {
   reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiUsageEventsInput = {
@@ -7358,6 +7912,10 @@ export type UserUncheckedUpdateWithoutAiUsageEventsInput = {
   reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAgentExecutionsInput = {
@@ -7405,6 +7963,10 @@ export type UserCreateWithoutAgentExecutionsInput = {
   reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAgentExecutionsInput = {
@@ -7452,6 +8014,10 @@ export type UserUncheckedCreateWithoutAgentExecutionsInput = {
   reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAgentExecutionsInput = {
@@ -7515,6 +8081,10 @@ export type UserUpdateWithoutAgentExecutionsInput = {
   reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgentExecutionsInput = {
@@ -7562,6 +8132,10 @@ export type UserUncheckedUpdateWithoutAgentExecutionsInput = {
   reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRagQueryLogsInput = {
@@ -7609,6 +8183,10 @@ export type UserCreateWithoutRagQueryLogsInput = {
   reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
   aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRagQueryLogsInput = {
@@ -7656,6 +8234,10 @@ export type UserUncheckedCreateWithoutRagQueryLogsInput = {
   reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
   aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
   agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRagQueryLogsInput = {
@@ -7719,6 +8301,10 @@ export type UserUpdateWithoutRagQueryLogsInput = {
   reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRagQueryLogsInput = {
@@ -7766,6 +8352,890 @@ export type UserUncheckedUpdateWithoutRagQueryLogsInput = {
   reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutNotificationsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+  aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
+  agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
+  ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutNotificationsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+  aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
+  agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
+  ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+}
+
+export type UserUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsInput, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsInput, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type UserUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+  aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
+  agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
+  ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+  aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
+  agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
+  ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutNotificationPrefInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+  aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
+  agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
+  ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutNotificationPrefInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+  aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
+  agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
+  ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutNotificationPrefInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationPrefInput, Prisma.UserUncheckedCreateWithoutNotificationPrefInput>
+}
+
+export type UserUpsertWithoutNotificationPrefInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationPrefInput, Prisma.UserUncheckedUpdateWithoutNotificationPrefInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationPrefInput, Prisma.UserUncheckedCreateWithoutNotificationPrefInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationPrefInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationPrefInput, Prisma.UserUncheckedUpdateWithoutNotificationPrefInput>
+}
+
+export type UserUpdateWithoutNotificationPrefInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+  aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
+  agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
+  ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationPrefInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+  aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
+  agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
+  ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPushDeviceTokensInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+  aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
+  agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
+  ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPushDeviceTokensInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+  aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
+  agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
+  ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPushDeviceTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPushDeviceTokensInput, Prisma.UserUncheckedCreateWithoutPushDeviceTokensInput>
+}
+
+export type UserUpsertWithoutPushDeviceTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPushDeviceTokensInput, Prisma.UserUncheckedUpdateWithoutPushDeviceTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPushDeviceTokensInput, Prisma.UserUncheckedCreateWithoutPushDeviceTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPushDeviceTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPushDeviceTokensInput, Prisma.UserUncheckedUpdateWithoutPushDeviceTokensInput>
+}
+
+export type UserUpdateWithoutPushDeviceTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+  aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
+  agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
+  ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPushDeviceTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+  aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
+  agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
+  ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutBackgroundJobsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareCreateNestedManyWithoutSharedWithUserInput
+  aiUsageEvents?: Prisma.AiUsageEventCreateNestedManyWithoutUserInput
+  agentExecutions?: Prisma.AgentExecutionCreateNestedManyWithoutUserInput
+  ragQueryLogs?: Prisma.RagQueryLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutBackgroundJobsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  twoFactorEnabled?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organizationId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserInput
+  workflows?: Prisma.WorkflowUncheckedCreateNestedManyWithoutCreatedByInput
+  agents?: Prisma.AgentUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedFiles?: Prisma.StorageFileUncheckedCreateNestedManyWithoutUploadedByInput
+  fileVersions?: Prisma.FileVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  fileShares?: Prisma.FileShareUncheckedCreateNestedManyWithoutCreatedByInput
+  accessLogs?: Prisma.AccessLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.ConversationMemoryUncheckedCreateNestedManyWithoutUserInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedCreateNestedOneWithoutUserInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  searchLogs?: Prisma.SearchLogUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedCreateNestedManyWithoutTriggeredByInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedCreateNestedManyWithoutCreatedByInput
+  projectTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  projectActivities?: Prisma.ProjectActivityUncheckedCreateNestedManyWithoutActorInput
+  authoredReports?: Prisma.ReportUncheckedCreateNestedManyWithoutAuthorInput
+  reportVersions?: Prisma.ReportVersionUncheckedCreateNestedManyWithoutCreatedByInput
+  reportSharesSent?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedByInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedCreateNestedManyWithoutSharedWithUserInput
+  aiUsageEvents?: Prisma.AiUsageEventUncheckedCreateNestedManyWithoutUserInput
+  agentExecutions?: Prisma.AgentExecutionUncheckedCreateNestedManyWithoutUserInput
+  ragQueryLogs?: Prisma.RagQueryLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBackgroundJobsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBackgroundJobsInput, Prisma.UserUncheckedCreateWithoutBackgroundJobsInput>
+}
+
+export type UserUpsertWithoutBackgroundJobsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBackgroundJobsInput, Prisma.UserUncheckedUpdateWithoutBackgroundJobsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBackgroundJobsInput, Prisma.UserUncheckedCreateWithoutBackgroundJobsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBackgroundJobsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBackgroundJobsInput, Prisma.UserUncheckedUpdateWithoutBackgroundJobsInput>
+}
+
+export type UserUpdateWithoutBackgroundJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUpdateManyWithoutSharedWithUserNestedInput
+  aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
+  agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
+  ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBackgroundJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutUserNestedInput
+  workflows?: Prisma.WorkflowUncheckedUpdateManyWithoutCreatedByNestedInput
+  agents?: Prisma.AgentUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedFiles?: Prisma.StorageFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  fileVersions?: Prisma.FileVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  fileShares?: Prisma.FileShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessLogs?: Prisma.AccessLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  securityLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.ConversationMemoryUncheckedUpdateManyWithoutUserNestedInput
+  memoryPolicy?: Prisma.MemoryPolicyUncheckedUpdateOneWithoutUserNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  searchLogs?: Prisma.SearchLogUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  workflowVersions?: Prisma.WorkflowVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  workflowExecutions?: Prisma.WorkflowExecutionUncheckedUpdateManyWithoutTriggeredByNestedInput
+  workflowSchedules?: Prisma.WorkflowScheduleUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.ProjectTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  projectActivities?: Prisma.ProjectActivityUncheckedUpdateManyWithoutActorNestedInput
+  authoredReports?: Prisma.ReportUncheckedUpdateManyWithoutAuthorNestedInput
+  reportVersions?: Prisma.ReportVersionUncheckedUpdateManyWithoutCreatedByNestedInput
+  reportSharesSent?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedByNestedInput
+  reportSharesRecv?: Prisma.ReportShareUncheckedUpdateManyWithoutSharedWithUserNestedInput
+  aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
+  agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
+  ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -7829,6 +9299,10 @@ export type UserUpdateWithoutOrganizationInput = {
   aiUsageEvents?: Prisma.AiUsageEventUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -7876,6 +9350,10 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   aiUsageEvents?: Prisma.AiUsageEventUncheckedUpdateManyWithoutUserNestedInput
   agentExecutions?: Prisma.AgentExecutionUncheckedUpdateManyWithoutUserNestedInput
   ragQueryLogs?: Prisma.RagQueryLogUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPref?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  pushDeviceTokens?: Prisma.PushDeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+  backgroundJobs?: Prisma.BackgroundJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -7930,6 +9408,9 @@ export type UserCountOutputType = {
   aiUsageEvents: number
   agentExecutions: number
   ragQueryLogs: number
+  notifications: number
+  pushDeviceTokens: number
+  backgroundJobs: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7963,6 +9444,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   aiUsageEvents?: boolean | UserCountOutputTypeCountAiUsageEventsArgs
   agentExecutions?: boolean | UserCountOutputTypeCountAgentExecutionsArgs
   ragQueryLogs?: boolean | UserCountOutputTypeCountRagQueryLogsArgs
+  notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  pushDeviceTokens?: boolean | UserCountOutputTypeCountPushDeviceTokensArgs
+  backgroundJobs?: boolean | UserCountOutputTypeCountBackgroundJobsArgs
 }
 
 /**
@@ -8185,6 +9669,27 @@ export type UserCountOutputTypeCountRagQueryLogsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.RagQueryLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPushDeviceTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PushDeviceTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBackgroundJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BackgroundJobWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -8233,6 +9738,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   aiUsageEvents?: boolean | Prisma.User$aiUsageEventsArgs<ExtArgs>
   agentExecutions?: boolean | Prisma.User$agentExecutionsArgs<ExtArgs>
   ragQueryLogs?: boolean | Prisma.User$ragQueryLogsArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  notificationPref?: boolean | Prisma.User$notificationPrefArgs<ExtArgs>
+  pushDeviceTokens?: boolean | Prisma.User$pushDeviceTokensArgs<ExtArgs>
+  backgroundJobs?: boolean | Prisma.User$backgroundJobsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -8323,6 +9832,10 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   aiUsageEvents?: boolean | Prisma.User$aiUsageEventsArgs<ExtArgs>
   agentExecutions?: boolean | Prisma.User$agentExecutionsArgs<ExtArgs>
   ragQueryLogs?: boolean | Prisma.User$ragQueryLogsArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  notificationPref?: boolean | Prisma.User$notificationPrefArgs<ExtArgs>
+  pushDeviceTokens?: boolean | Prisma.User$pushDeviceTokensArgs<ExtArgs>
+  backgroundJobs?: boolean | Prisma.User$backgroundJobsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8367,6 +9880,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     aiUsageEvents: Prisma.$AiUsageEventPayload<ExtArgs>[]
     agentExecutions: Prisma.$AgentExecutionPayload<ExtArgs>[]
     ragQueryLogs: Prisma.$RagQueryLogPayload<ExtArgs>[]
+    notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    notificationPref: Prisma.$NotificationPreferencePayload<ExtArgs> | null
+    pushDeviceTokens: Prisma.$PushDeviceTokenPayload<ExtArgs>[]
+    backgroundJobs: Prisma.$BackgroundJobPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -8809,6 +10326,10 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   aiUsageEvents<T extends Prisma.User$aiUsageEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiUsageEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiUsageEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   agentExecutions<T extends Prisma.User$agentExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$agentExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ragQueryLogs<T extends Prisma.User$ragQueryLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ragQueryLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RagQueryLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notificationPref<T extends Prisma.User$notificationPrefArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationPrefArgs<ExtArgs>>): Prisma.Prisma__NotificationPreferenceClient<runtime.Types.Result.GetResult<Prisma.$NotificationPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  pushDeviceTokens<T extends Prisma.User$pushDeviceTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushDeviceTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushDeviceTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  backgroundJobs<T extends Prisma.User$backgroundJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$backgroundJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BackgroundJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -9989,6 +11510,97 @@ export type User$ragQueryLogsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.RagQueryLogScalarFieldEnum | Prisma.RagQueryLogScalarFieldEnum[]
+}
+
+/**
+ * User.notifications
+ */
+export type User$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * User.notificationPref
+ */
+export type User$notificationPrefArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NotificationPreference
+   */
+  select?: Prisma.NotificationPreferenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NotificationPreference
+   */
+  omit?: Prisma.NotificationPreferenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationPreferenceInclude<ExtArgs> | null
+  where?: Prisma.NotificationPreferenceWhereInput
+}
+
+/**
+ * User.pushDeviceTokens
+ */
+export type User$pushDeviceTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushDeviceToken
+   */
+  select?: Prisma.PushDeviceTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PushDeviceToken
+   */
+  omit?: Prisma.PushDeviceTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PushDeviceTokenInclude<ExtArgs> | null
+  where?: Prisma.PushDeviceTokenWhereInput
+  orderBy?: Prisma.PushDeviceTokenOrderByWithRelationInput | Prisma.PushDeviceTokenOrderByWithRelationInput[]
+  cursor?: Prisma.PushDeviceTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PushDeviceTokenScalarFieldEnum | Prisma.PushDeviceTokenScalarFieldEnum[]
+}
+
+/**
+ * User.backgroundJobs
+ */
+export type User$backgroundJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BackgroundJob
+   */
+  select?: Prisma.BackgroundJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BackgroundJob
+   */
+  omit?: Prisma.BackgroundJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BackgroundJobInclude<ExtArgs> | null
+  where?: Prisma.BackgroundJobWhereInput
+  orderBy?: Prisma.BackgroundJobOrderByWithRelationInput | Prisma.BackgroundJobOrderByWithRelationInput[]
+  cursor?: Prisma.BackgroundJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BackgroundJobScalarFieldEnum | Prisma.BackgroundJobScalarFieldEnum[]
 }
 
 /**

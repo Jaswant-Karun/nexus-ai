@@ -47,6 +47,7 @@ export type AiProcessingJobMinAggregateOutputType = {
   attempts: number | null
   maxAttempts: number | null
   nextRetryAt: Date | null
+  idempotencyKey: string | null
   errorMessage: string | null
   startedAt: Date | null
   completedAt: Date | null
@@ -63,6 +64,7 @@ export type AiProcessingJobMaxAggregateOutputType = {
   attempts: number | null
   maxAttempts: number | null
   nextRetryAt: Date | null
+  idempotencyKey: string | null
   errorMessage: string | null
   startedAt: Date | null
   completedAt: Date | null
@@ -79,6 +81,7 @@ export type AiProcessingJobCountAggregateOutputType = {
   attempts: number
   maxAttempts: number
   nextRetryAt: number
+  idempotencyKey: number
   result: number
   errorMessage: number
   startedAt: number
@@ -110,6 +113,7 @@ export type AiProcessingJobMinAggregateInputType = {
   attempts?: true
   maxAttempts?: true
   nextRetryAt?: true
+  idempotencyKey?: true
   errorMessage?: true
   startedAt?: true
   completedAt?: true
@@ -126,6 +130,7 @@ export type AiProcessingJobMaxAggregateInputType = {
   attempts?: true
   maxAttempts?: true
   nextRetryAt?: true
+  idempotencyKey?: true
   errorMessage?: true
   startedAt?: true
   completedAt?: true
@@ -142,6 +147,7 @@ export type AiProcessingJobCountAggregateInputType = {
   attempts?: true
   maxAttempts?: true
   nextRetryAt?: true
+  idempotencyKey?: true
   result?: true
   errorMessage?: true
   startedAt?: true
@@ -246,6 +252,7 @@ export type AiProcessingJobGroupByOutputType = {
   attempts: number
   maxAttempts: number
   nextRetryAt: Date | null
+  idempotencyKey: string | null
   result: runtime.JsonValue | null
   errorMessage: string | null
   startedAt: Date | null
@@ -286,6 +293,7 @@ export type AiProcessingJobWhereInput = {
   attempts?: Prisma.IntFilter<"AiProcessingJob"> | number
   maxAttempts?: Prisma.IntFilter<"AiProcessingJob"> | number
   nextRetryAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
+  idempotencyKey?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   result?: Prisma.JsonNullableFilter<"AiProcessingJob">
   errorMessage?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
@@ -304,6 +312,7 @@ export type AiProcessingJobOrderByWithRelationInput = {
   attempts?: Prisma.SortOrder
   maxAttempts?: Prisma.SortOrder
   nextRetryAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -325,6 +334,7 @@ export type AiProcessingJobWhereUniqueInput = Prisma.AtLeast<{
   attempts?: Prisma.IntFilter<"AiProcessingJob"> | number
   maxAttempts?: Prisma.IntFilter<"AiProcessingJob"> | number
   nextRetryAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
+  idempotencyKey?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   result?: Prisma.JsonNullableFilter<"AiProcessingJob">
   errorMessage?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
@@ -343,6 +353,7 @@ export type AiProcessingJobOrderByWithAggregationInput = {
   attempts?: Prisma.SortOrder
   maxAttempts?: Prisma.SortOrder
   nextRetryAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -368,6 +379,7 @@ export type AiProcessingJobScalarWhereWithAggregatesInput = {
   attempts?: Prisma.IntWithAggregatesFilter<"AiProcessingJob"> | number
   maxAttempts?: Prisma.IntWithAggregatesFilter<"AiProcessingJob"> | number
   nextRetryAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiProcessingJob"> | Date | string | null
+  idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"AiProcessingJob"> | string | null
   result?: Prisma.JsonNullableWithAggregatesFilter<"AiProcessingJob">
   errorMessage?: Prisma.StringNullableWithAggregatesFilter<"AiProcessingJob"> | string | null
   startedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiProcessingJob"> | Date | string | null
@@ -384,6 +396,7 @@ export type AiProcessingJobCreateInput = {
   attempts?: number
   maxAttempts?: number
   nextRetryAt?: Date | string | null
+  idempotencyKey?: string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
@@ -402,6 +415,7 @@ export type AiProcessingJobUncheckedCreateInput = {
   attempts?: number
   maxAttempts?: number
   nextRetryAt?: Date | string | null
+  idempotencyKey?: string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
@@ -418,6 +432,7 @@ export type AiProcessingJobUpdateInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -436,6 +451,7 @@ export type AiProcessingJobUncheckedUpdateInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -453,6 +469,7 @@ export type AiProcessingJobCreateManyInput = {
   attempts?: number
   maxAttempts?: number
   nextRetryAt?: Date | string | null
+  idempotencyKey?: string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
@@ -469,6 +486,7 @@ export type AiProcessingJobUpdateManyMutationInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -486,6 +504,7 @@ export type AiProcessingJobUncheckedUpdateManyInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -513,6 +532,7 @@ export type AiProcessingJobCountOrderByAggregateInput = {
   attempts?: Prisma.SortOrder
   maxAttempts?: Prisma.SortOrder
   nextRetryAt?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   result?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
@@ -536,6 +556,7 @@ export type AiProcessingJobMaxOrderByAggregateInput = {
   attempts?: Prisma.SortOrder
   maxAttempts?: Prisma.SortOrder
   nextRetryAt?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -552,6 +573,7 @@ export type AiProcessingJobMinOrderByAggregateInput = {
   attempts?: Prisma.SortOrder
   maxAttempts?: Prisma.SortOrder
   nextRetryAt?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -623,6 +645,7 @@ export type AiProcessingJobCreateWithoutFileInput = {
   attempts?: number
   maxAttempts?: number
   nextRetryAt?: Date | string | null
+  idempotencyKey?: string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
@@ -639,6 +662,7 @@ export type AiProcessingJobUncheckedCreateWithoutFileInput = {
   attempts?: number
   maxAttempts?: number
   nextRetryAt?: Date | string | null
+  idempotencyKey?: string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
@@ -685,6 +709,7 @@ export type AiProcessingJobScalarWhereInput = {
   attempts?: Prisma.IntFilter<"AiProcessingJob"> | number
   maxAttempts?: Prisma.IntFilter<"AiProcessingJob"> | number
   nextRetryAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
+  idempotencyKey?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   result?: Prisma.JsonNullableFilter<"AiProcessingJob">
   errorMessage?: Prisma.StringNullableFilter<"AiProcessingJob"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"AiProcessingJob"> | Date | string | null
@@ -701,6 +726,7 @@ export type AiProcessingJobCreateManyFileInput = {
   attempts?: number
   maxAttempts?: number
   nextRetryAt?: Date | string | null
+  idempotencyKey?: string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   startedAt?: Date | string | null
@@ -717,6 +743,7 @@ export type AiProcessingJobUpdateWithoutFileInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -733,6 +760,7 @@ export type AiProcessingJobUncheckedUpdateWithoutFileInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -749,6 +777,7 @@ export type AiProcessingJobUncheckedUpdateManyWithoutFileInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   maxAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   nextRetryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -768,6 +797,7 @@ export type AiProcessingJobSelect<ExtArgs extends runtime.Types.Extensions.Inter
   attempts?: boolean
   maxAttempts?: boolean
   nextRetryAt?: boolean
+  idempotencyKey?: boolean
   result?: boolean
   errorMessage?: boolean
   startedAt?: boolean
@@ -786,6 +816,7 @@ export type AiProcessingJobSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   attempts?: boolean
   maxAttempts?: boolean
   nextRetryAt?: boolean
+  idempotencyKey?: boolean
   result?: boolean
   errorMessage?: boolean
   startedAt?: boolean
@@ -804,6 +835,7 @@ export type AiProcessingJobSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   attempts?: boolean
   maxAttempts?: boolean
   nextRetryAt?: boolean
+  idempotencyKey?: boolean
   result?: boolean
   errorMessage?: boolean
   startedAt?: boolean
@@ -822,6 +854,7 @@ export type AiProcessingJobSelectScalar = {
   attempts?: boolean
   maxAttempts?: boolean
   nextRetryAt?: boolean
+  idempotencyKey?: boolean
   result?: boolean
   errorMessage?: boolean
   startedAt?: boolean
@@ -830,7 +863,7 @@ export type AiProcessingJobSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AiProcessingJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fileId" | "jobType" | "status" | "progress" | "attempts" | "maxAttempts" | "nextRetryAt" | "result" | "errorMessage" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["aiProcessingJob"]>
+export type AiProcessingJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fileId" | "jobType" | "status" | "progress" | "attempts" | "maxAttempts" | "nextRetryAt" | "idempotencyKey" | "result" | "errorMessage" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["aiProcessingJob"]>
 export type AiProcessingJobInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   file?: boolean | Prisma.StorageFileDefaultArgs<ExtArgs>
 }
@@ -855,6 +888,7 @@ export type $AiProcessingJobPayload<ExtArgs extends runtime.Types.Extensions.Int
     attempts: number
     maxAttempts: number
     nextRetryAt: Date | null
+    idempotencyKey: string | null
     result: runtime.JsonValue | null
     errorMessage: string | null
     startedAt: Date | null
@@ -1293,6 +1327,7 @@ export interface AiProcessingJobFieldRefs {
   readonly attempts: Prisma.FieldRef<"AiProcessingJob", 'Int'>
   readonly maxAttempts: Prisma.FieldRef<"AiProcessingJob", 'Int'>
   readonly nextRetryAt: Prisma.FieldRef<"AiProcessingJob", 'DateTime'>
+  readonly idempotencyKey: Prisma.FieldRef<"AiProcessingJob", 'String'>
   readonly result: Prisma.FieldRef<"AiProcessingJob", 'Json'>
   readonly errorMessage: Prisma.FieldRef<"AiProcessingJob", 'String'>
   readonly startedAt: Prisma.FieldRef<"AiProcessingJob", 'DateTime'>

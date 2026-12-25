@@ -1,105 +1,53 @@
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";
-
-interface DbNotif {
-  id: string;
-  kind: string;
-  title: string;
-  body: string;
-  read: boolean;
-  createdAt: Date;
-}
-
-/** Notifications live in a JSON column on the User record for now.
- *  We generate them from real DB activity (agents, workflows, storage files, access logs). */
-async function getNotificationsFromActivity(orgId: string, userId: string): Promise<DbNotif[]> {
-  const notifs: DbNotif[] = [];
-
-  const [agents, workflows, files, logs] = await Promise.all([
-    prisma.agent.findMany({
-      where:   { organizationId: orgId },
-      orderBy: { updatedAt: "desc" },
-      take:    3,
-      select:  { id: true, name: true, status: true, updatedAt: true },
-    }),
-    prisma.workflow.findMany({
-      where:   { organizationId: orgId },
-      orderBy: { updatedAt: "desc" },
-      take:    3,
-      select:  { id: true, name: true, status: true, updatedAt: true },
-    }),
-    prisma.storageFile.findMany({
-      where:   { organizationId: orgId, isTrashed: false },
-      orderBy: { createdAt: "desc" },
-      take:    3,
-      select:  { id: true, name: true, virusScanStatus: true, sizeBytes: true, createdAt: true },
-    }),
-    prisma.accessLog.findMany({
-      where:   { file: { organizationId: orgId } },
-      orderBy: { createdAt: "desc" },
-      take:    3,
-      include: { file: { select: { name: true } } },
-    }),
-  ]);
-
-  agents.forEach((a) => {
-    notifs.push({
-      id:        `agent-${a.id}`,
-      kind:      "agent",
-      title:     a.status === "ACTIVE" ? "Agent active" : "Agent paused",
-      body:      `${a.name} is currently ${a.status.toLowerCase()}.`,
-      read:      true,
-      createdAt: a.updatedAt,
-    });
-  });
-
-  workflows.forEach((w) => {
-    notifs.push({
-      id:        `wf-${w.id}`,
-      kind:      "workflow",
-      title:     `Workflow: ${w.name}`,
-      body:      `Status: ${w.status.toLowerCase()}.`,
-      read:      true,
-      createdAt: w.updatedAt,
-    });
-  });
-
-  files.forEach((f) => {
-    const clean = f.virusScanStatus === "CLEAN";
-    notifs.push({
-      id:        `file-${f.id}`,
-      kind:      "system",
-      title:     clean ? "File uploaded & scanned" : "File scan pending",
-      body:      `${f.name} (${(Number(f.sizeBytes) / 1e6).toFixed(1)} MB) — ${clean ? "clean" : f.virusScanStatus.toLowerCase()}.`,
-      read:      true,
-      createdAt: f.createdAt,
-    });
-  });
-
-  logs.forEach((l) => {
-    notifs.push({
-      id:        `log-${l.id}`,
-      kind:      "system",
-      title:     `File ${l.action}`,
-      body:      `"${l.file.name}" was ${l.action}d.`,
-      read:      false,
-      createdAt: l.createdAt,
-    });
-  });
-
-  // Sort newest first
-  notifs.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  return notifs.slice(0, 20);
-}
+import {
+  deleteNotification,
+  listUserNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "@/lib/notification-service";
 
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireAuth(req);
     if (!auth.ok) return auth.response;
     const { user } = auth;
-    const notifs = await getNotificationsFromActivity(user.orgId, user.sub);
-    return NextResponse.json({ success: true, data: notifs });
+
+    const filter = req.nextUrl.searchParams.get("filter") ?? "all";
+    const limitParam = Number.parseInt(req.nextUrl.searchParams.get("limit") ?? "50", 10);
+    const limit = Number.isFinite(limitParam) ? limitParam : 50;
+
+    const result = await listUserNotifications({
+      userId: user.sub,
+      organizationId: user.orgId,
+      filter,
+      limit,
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: result.items.map((n) => ({
+        id: n.id,
+        kind: n.kind,
+        category: n.category,
+        title: n.title,
+        body: n.body,
+        read: n.read,
+        readAt: n.readAt?.toISOString() ?? null,
+        entityType: n.entityType,
+        entityId: n.entityId,
+        deepLink: n.deepLink,
+        webPath: n.webPath,
+        channelsDelivered: n.channelsDelivered,
+        deliveryMeta: n.deliveryMeta,
+        createdAt: n.createdAt.toISOString(),
+      })),
+      unreadCount: result.unreadCount,
+      capabilities: result.capabilities,
+    });
   } catch (err) {
     console.error("[notifications GET]", err);
     return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
@@ -110,9 +58,25 @@ export async function PATCH(req: NextRequest) {
   try {
     const auth = await requireAuth(req);
     if (!auth.ok) return auth.response;
-    const { action } = await req.json() as { action: "read-all" };
-    // In a real system this would update a notifications table
-    return NextResponse.json({ success: true, action });
+    const { user } = auth;
+
+    const body = (await req.json().catch(() => ({}))) as {
+      action?: "read-all" | "read" | "delete";
+      id?: string;
+    };
+
+    if (body.action === "read" && body.id) {
+      await markNotificationRead(user.sub, user.orgId, body.id);
+      return NextResponse.json({ success: true, action: "read", id: body.id });
+    }
+
+    if (body.action === "delete" && body.id) {
+      await deleteNotification(user.sub, user.orgId, body.id);
+      return NextResponse.json({ success: true, action: "delete", id: body.id });
+    }
+
+    await markAllNotificationsRead(user.sub, user.orgId);
+    return NextResponse.json({ success: true, action: "read-all" });
   } catch (err) {
     console.error("[notifications PATCH]", err);
     return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });

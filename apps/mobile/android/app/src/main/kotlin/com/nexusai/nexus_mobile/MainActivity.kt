@@ -1,9 +1,13 @@
 package com.nexusai.nexus_mobile
 
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -13,6 +17,10 @@ import android.provider.OpenableColumns
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -31,8 +39,11 @@ class MainActivity : FlutterFragmentActivity() {
         private const val PICKER_CHANNEL = "com.nexus.ai/document_picker"
         private const val FILE_TRANSFER_CHANNEL = "com.nexus.ai/file_transfer"
         private const val DEEP_LINK_CHANNEL = "com.nexus.ai/deep_links"
+        private const val PUSH_CHANNEL = "com.nexus.ai/push_notifications"
+        private const val NOTIF_CHANNEL_ID = "nexus_ai_alerts"
         private const val REQ_PICK_DOCUMENT = 9101
         private const val REQ_CAPTURE_PHOTO = 9102
+        private const val REQ_NOTIF_PERMISSION = 9103
         private const val PREFS_NAME = "nexus_secure_storage_prefs"
         private const val KEY_ALIAS = "nexus_ai_aes_key"
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
@@ -71,6 +82,37 @@ class MainActivity : FlutterFragmentActivity() {
                     "getInitialLink" -> result.success(initialDeepLink)
                     else -> result.notImplemented()
                 }
+            }
+        }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PUSH_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "requestPermission" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val granted = ContextCompat.checkSelfPermission(
+                            this,
+                            android.Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (!granted) {
+                            ActivityCompat.requestPermissions(
+                                this,
+                                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                                REQ_NOTIF_PERMISSION
+                            )
+                        }
+                        result.success(granted)
+                    } else {
+                        result.success(true)
+                    }
+                }
+                "showLocalNotification" -> {
+                    val title = call.argument<String>("title") ?: "NEXUS AI"
+                    val body = call.argument<String>("body") ?: ""
+                    val deepLink = call.argument<String>("deepLink")
+                    showOsNotification(title, body, deepLink)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
             }
         }
 
@@ -233,6 +275,47 @@ class MainActivity : FlutterFragmentActivity() {
             out.flush()
         }
         return Pair(Uri.fromFile(target), target.absolutePath)
+    }
+
+    private fun showOsNotification(title: String, body: String, deepLink: String?) {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                NOTIF_CHANNEL_ID,
+                "NEXUS AI Alerts",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Workflow completions, failures, and document processing alerts"
+            }
+            manager.createNotificationChannel(channel)
+        }
+
+        val intent = if (!deepLink.isNullOrBlank()) {
+            Intent(Intent.ACTION_VIEW, Uri.parse(deepLink), this, MainActivity::class.java)
+        } else {
+            Intent(this, MainActivity::class.java)
+        }.apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+
+        val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val pendingIntent = PendingIntent.getActivity(this, System.currentTimeMillis().toInt(), intent, pendingFlags)
+
+        val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        ) {
+            NotificationManagerCompat.from(this).notify((System.currentTimeMillis() % 100000).toInt(), notification)
+        }
     }
 
     @Deprecated("Deprecated in Java")
