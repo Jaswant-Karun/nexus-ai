@@ -58,6 +58,37 @@ export function getTrustedOrigins(env: NodeJS.ProcessEnv = process.env): string[
   return items;
 }
 
+const LOOPBACK_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/i;
+
+export function isTrustedOrigin(
+  origin: string | null | undefined,
+  env: NodeJS.ProcessEnv = process.env
+): boolean {
+  const normalized = (origin ?? "").trim().replace(/\/+$/, "");
+  if (!normalized) return false;
+
+  const trusted = getTrustedOrigins(env);
+  if (trusted.includes(normalized)) {
+    return true;
+  }
+
+  // Allow ephemeral local dev ports (e.g. Flutter Web `flutter run -d chrome`)
+  // when localhost CORS is permitted in non-prod or local Docker stacks.
+  if (env.CORS_ALLOW_LOCALHOST === "false") {
+    return false;
+  }
+
+  const localhostExplicitlyConfigured =
+    env.CORS_ALLOW_LOCALHOST === "true" ||
+    trusted.some((item) => LOOPBACK_ORIGIN_RE.test(item));
+
+  if ((env.NODE_ENV !== "production" || localhostExplicitlyConfigured) && LOOPBACK_ORIGIN_RE.test(normalized)) {
+    return true;
+  }
+
+  return false;
+}
+
 export function validateProductionEnvironment(
   env: NodeJS.ProcessEnv = process.env,
 ): EnvValidationResult {

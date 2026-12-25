@@ -388,11 +388,11 @@ class AuthService extends ChangeNotifier {
         success: false,
         message: (data['error'] ?? 'Registration failed.').toString(),
       );
-    } catch (_) {
-      ConnectivityService.instance.markOffline('Network error during registration');
-      return const AuthResult(
+    } catch (e) {
+      ConnectivityService.instance.markOffline('Network error during registration: $e');
+      return AuthResult(
         success: false,
-        message: 'Network error while creating account.',
+        message: 'Network error reaching ${ApiConfig.registerUrl} while creating account.',
       );
     }
   }

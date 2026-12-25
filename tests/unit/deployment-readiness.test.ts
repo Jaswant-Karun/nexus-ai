@@ -5,7 +5,11 @@ import path from "node:path";
 import net from "node:net";
 import http from "node:http";
 import { NextRequest, NextResponse } from "next/server";
-import { validateProductionEnvironment, isWeakJwtSecret } from "../../apps/web/lib/env-validation";
+import {
+  validateProductionEnvironment,
+  isWeakJwtSecret,
+  isTrustedOrigin,
+} from "../../apps/web/lib/env-validation";
 import { pingRedis, acquireRedisLock } from "../../apps/web/lib/redis";
 import { checkRateLimitAsync, clearRateLimit } from "../../apps/web/lib/rate-limit";
 import { captureServerError } from "../../apps/web/lib/error-monitoring";
@@ -195,6 +199,24 @@ test.describe("NEXUS AI Production Deployment Readiness", () => {
       });
       const resBlocked = applyCorsHeaders(NextResponse.next(), reqBlocked);
       assert.equal(resBlocked.headers.get("Access-Control-Allow-Origin"), null);
+
+      // Dynamic Flutter Web / local loopback ports:
+      // 1) Allowed in local Docker prod when CORS_ALLOWED_ORIGINS includes localhost
+      assert.equal(
+        isTrustedOrigin("http://localhost:54321", {
+          NODE_ENV: "production",
+          CORS_ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:3001",
+        } as unknown as NodeJS.ProcessEnv),
+        true,
+      );
+      // 2) Rejected in strict cloud prod without localhost configured
+      assert.equal(
+        isTrustedOrigin("http://localhost:54321", {
+          NODE_ENV: "production",
+          CORS_ALLOWED_ORIGINS: "https://app.nexus.example",
+        } as unknown as NodeJS.ProcessEnv),
+        false,
+      );
     } finally {
       if (prevCors === undefined) delete process.env.CORS_ALLOWED_ORIGINS;
       else process.env.CORS_ALLOWED_ORIGINS = prevCors;

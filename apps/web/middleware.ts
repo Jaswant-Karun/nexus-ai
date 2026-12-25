@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose/jwt/verify";
 import { isProtectedRoutePath } from "@/lib/protected-routes";
-import { getTrustedOrigins } from "@/lib/env-validation";
+import { isTrustedOrigin } from "@/lib/env-validation";
 
 const COOKIE_NAME = "nexus_token";
 
@@ -45,8 +45,7 @@ export function applyCorsHeaders(response: NextResponse, request: NextRequest): 
   const origin = request.headers.get("origin")?.trim().replace(/\/+$/, "");
   if (!origin) return response;
 
-  const trusted = getTrustedOrigins();
-  if (trusted.includes(origin)) {
+  if (isTrustedOrigin(origin)) {
     response.headers.set("Access-Control-Allow-Origin", origin);
     response.headers.set("Access-Control-Allow-Credentials", "true");
     response.headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
@@ -62,8 +61,7 @@ export async function middleware(request: NextRequest) {
   // Handle CORS preflight cleanly for API routes
   if (pathname.startsWith("/api/") && request.method === "OPTIONS") {
     const origin = request.headers.get("origin")?.trim().replace(/\/+$/, "");
-    const trusted = getTrustedOrigins();
-    if (origin && !trusted.includes(origin)) {
+    if (origin && !isTrustedOrigin(origin)) {
       return applySecurityHeaders(new NextResponse(null, { status: 403 }), request);
     }
     const preflight = new NextResponse(null, { status: 204 });
