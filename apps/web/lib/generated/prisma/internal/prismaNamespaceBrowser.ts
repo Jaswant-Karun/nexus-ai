@@ -91,7 +91,10 @@ export const ModelName = {
   ReportShare: 'ReportShare',
   AiUsageEvent: 'AiUsageEvent',
   AgentExecution: 'AgentExecution',
-  RagQueryLog: 'RagQueryLog'
+  RagQueryLog: 'RagQueryLog',
+  AdminPrompt: 'AdminPrompt',
+  FeatureFlag: 'FeatureFlag',
+  AdminPlatformSetting: 'AdminPlatformSetting'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -884,6 +887,55 @@ export const RagQueryLogScalarFieldEnum = {
 } as const
 
 export type RagQueryLogScalarFieldEnum = (typeof RagQueryLogScalarFieldEnum)[keyof typeof RagQueryLogScalarFieldEnum]
+
+
+export const AdminPromptScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  slug: 'slug',
+  scope: 'scope',
+  category: 'category',
+  enforcement: 'enforcement',
+  content: 'content',
+  enabled: 'enabled',
+  version: 'version',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminPromptScalarFieldEnum = (typeof AdminPromptScalarFieldEnum)[keyof typeof AdminPromptScalarFieldEnum]
+
+
+export const FeatureFlagScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  enabled: 'enabled',
+  rolloutPct: 'rolloutPct',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FeatureFlagScalarFieldEnum = (typeof FeatureFlagScalarFieldEnum)[keyof typeof FeatureFlagScalarFieldEnum]
+
+
+export const AdminPlatformSettingScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  category: 'category',
+  value: 'value',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminPlatformSettingScalarFieldEnum = (typeof AdminPlatformSettingScalarFieldEnum)[keyof typeof AdminPlatformSettingScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -246,3 +246,18 @@ export type AgentExecution = Prisma.AgentExecutionModel
  * 
  */
 export type RagQueryLog = Prisma.RagQueryLogModel
+/**
+ * Model AdminPrompt
+ * 
+ */
+export type AdminPrompt = Prisma.AdminPromptModel
+/**
+ * Model FeatureFlag
+ * 
+ */
+export type FeatureFlag = Prisma.FeatureFlagModel
+/**
+ * Model AdminPlatformSetting
+ * 
+ */
+export type AdminPlatformSetting = Prisma.AdminPlatformSettingModel

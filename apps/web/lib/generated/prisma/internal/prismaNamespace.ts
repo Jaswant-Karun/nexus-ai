@@ -437,7 +437,10 @@ export const ModelName = {
   ReportShare: 'ReportShare',
   AiUsageEvent: 'AiUsageEvent',
   AgentExecution: 'AgentExecution',
-  RagQueryLog: 'RagQueryLog'
+  RagQueryLog: 'RagQueryLog',
+  AdminPrompt: 'AdminPrompt',
+  FeatureFlag: 'FeatureFlag',
+  AdminPlatformSetting: 'AdminPlatformSetting'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -453,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "agent" | "conversation" | "message" | "project" | "projectMember" | "conversationMemory" | "memoryPolicy" | "knowledgeEntity" | "knowledgeRelationship" | "workflow" | "knowledgeDocument" | "knowledgeChunk" | "storageFolder" | "storageFile" | "fileVersion" | "fileShare" | "aiProcessingJob" | "accessLog" | "chatTrainingSample" | "userSession" | "verificationToken" | "organizationInvitation" | "apiToken" | "securityAuditLog" | "searchLog" | "savedSearch" | "workflowVersion" | "workflowExecution" | "workflowNodeExecution" | "workflowExecutionLog" | "workflowSchedule" | "projectTask" | "projectActivity" | "report" | "reportVersion" | "reportShare" | "aiUsageEvent" | "agentExecution" | "ragQueryLog"
+    modelProps: "organization" | "user" | "agent" | "conversation" | "message" | "project" | "projectMember" | "conversationMemory" | "memoryPolicy" | "knowledgeEntity" | "knowledgeRelationship" | "workflow" | "knowledgeDocument" | "knowledgeChunk" | "storageFolder" | "storageFile" | "fileVersion" | "fileShare" | "aiProcessingJob" | "accessLog" | "chatTrainingSample" | "userSession" | "verificationToken" | "organizationInvitation" | "apiToken" | "securityAuditLog" | "searchLog" | "savedSearch" | "workflowVersion" | "workflowExecution" | "workflowNodeExecution" | "workflowExecutionLog" | "workflowSchedule" | "projectTask" | "projectActivity" | "report" | "reportVersion" | "reportShare" | "aiUsageEvent" | "agentExecution" | "ragQueryLog" | "adminPrompt" | "featureFlag" | "adminPlatformSetting"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3491,6 +3494,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdminPrompt: {
+      payload: Prisma.$AdminPromptPayload<ExtArgs>
+      fields: Prisma.AdminPromptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminPromptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminPromptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminPromptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminPromptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>
+        }
+        findMany: {
+          args: Prisma.AdminPromptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>[]
+        }
+        create: {
+          args: Prisma.AdminPromptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>
+        }
+        createMany: {
+          args: Prisma.AdminPromptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminPromptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminPromptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>
+        }
+        update: {
+          args: Prisma.AdminPromptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminPromptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminPromptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminPromptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminPromptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPromptPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminPromptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminPrompt>
+        }
+        groupBy: {
+          args: Prisma.AdminPromptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminPromptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminPromptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminPromptCountAggregateOutputType> | number
+        }
+      }
+    }
+    FeatureFlag: {
+      payload: Prisma.$FeatureFlagPayload<ExtArgs>
+      fields: Prisma.FeatureFlagFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FeatureFlagFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FeatureFlagFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>
+        }
+        findFirst: {
+          args: Prisma.FeatureFlagFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FeatureFlagFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>
+        }
+        findMany: {
+          args: Prisma.FeatureFlagFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>[]
+        }
+        create: {
+          args: Prisma.FeatureFlagCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>
+        }
+        createMany: {
+          args: Prisma.FeatureFlagCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FeatureFlagCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>[]
+        }
+        delete: {
+          args: Prisma.FeatureFlagDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>
+        }
+        update: {
+          args: Prisma.FeatureFlagUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>
+        }
+        deleteMany: {
+          args: Prisma.FeatureFlagDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FeatureFlagUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FeatureFlagUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>[]
+        }
+        upsert: {
+          args: Prisma.FeatureFlagUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FeatureFlagPayload>
+        }
+        aggregate: {
+          args: Prisma.FeatureFlagAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFeatureFlag>
+        }
+        groupBy: {
+          args: Prisma.FeatureFlagGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FeatureFlagGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FeatureFlagCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FeatureFlagCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminPlatformSetting: {
+      payload: Prisma.$AdminPlatformSettingPayload<ExtArgs>
+      fields: Prisma.AdminPlatformSettingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminPlatformSettingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminPlatformSettingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminPlatformSettingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminPlatformSettingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>
+        }
+        findMany: {
+          args: Prisma.AdminPlatformSettingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>[]
+        }
+        create: {
+          args: Prisma.AdminPlatformSettingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>
+        }
+        createMany: {
+          args: Prisma.AdminPlatformSettingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminPlatformSettingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminPlatformSettingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>
+        }
+        update: {
+          args: Prisma.AdminPlatformSettingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminPlatformSettingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminPlatformSettingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminPlatformSettingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminPlatformSettingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminPlatformSettingPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminPlatformSettingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminPlatformSetting>
+        }
+        groupBy: {
+          args: Prisma.AdminPlatformSettingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminPlatformSettingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminPlatformSettingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminPlatformSettingCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4306,6 +4531,55 @@ export const RagQueryLogScalarFieldEnum = {
 export type RagQueryLogScalarFieldEnum = (typeof RagQueryLogScalarFieldEnum)[keyof typeof RagQueryLogScalarFieldEnum]
 
 
+export const AdminPromptScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  slug: 'slug',
+  scope: 'scope',
+  category: 'category',
+  enforcement: 'enforcement',
+  content: 'content',
+  enabled: 'enabled',
+  version: 'version',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminPromptScalarFieldEnum = (typeof AdminPromptScalarFieldEnum)[keyof typeof AdminPromptScalarFieldEnum]
+
+
+export const FeatureFlagScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  enabled: 'enabled',
+  rolloutPct: 'rolloutPct',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FeatureFlagScalarFieldEnum = (typeof FeatureFlagScalarFieldEnum)[keyof typeof FeatureFlagScalarFieldEnum]
+
+
+export const AdminPlatformSettingScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  category: 'category',
+  value: 'value',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminPlatformSettingScalarFieldEnum = (typeof AdminPlatformSettingScalarFieldEnum)[keyof typeof AdminPlatformSettingScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4824,6 +5098,9 @@ export type GlobalOmitConfig = {
   aiUsageEvent?: Prisma.AiUsageEventOmit
   agentExecution?: Prisma.AgentExecutionOmit
   ragQueryLog?: Prisma.RagQueryLogOmit
+  adminPrompt?: Prisma.AdminPromptOmit
+  featureFlag?: Prisma.FeatureFlagOmit
+  adminPlatformSetting?: Prisma.AdminPlatformSettingOmit
 }
 
 /* Types for Logging */

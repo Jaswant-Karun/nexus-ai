@@ -1062,3 +1062,51 @@ model RagQueryLog {
   @@index([operation, createdAt])
 }
 
+// ─── Administration: Prompts, Feature Controls & Platform Settings ───────────
+
+model AdminPrompt {
+  id             String   @id @default(cuid())
+  organizationId String?
+  name           String
+  slug           String
+  scope          String   @default("GLOBAL") // GLOBAL | AGENT | WORKFLOW | RAG
+  category       String   @default("SYSTEM") // SAFETY | SYSTEM | GUARDRAIL | DOMAIN
+  enforcement    String   @default("ADVISORY") // ADVISORY | STRICT
+  content        String   @db.Text
+  enabled        Boolean  @default(true)
+  version        Int      @default(1)
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, enabled])
+}
+
+model FeatureFlag {
+  id             String   @id @default(cuid())
+  organizationId String?
+  key            String
+  name           String
+  description    String   @default("") @db.Text
+  category       String   @default("ai") // ai | security | workflow | storage | platform
+  enabled        Boolean  @default(true)
+  rolloutPct     Int      @default(100)
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, key])
+  @@index([organizationId, category])
+}
+
+model AdminPlatformSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  category    String   @default("general") // general | security | ai | billing | rbac
+  value       Json
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
