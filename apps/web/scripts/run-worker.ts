@@ -1,5 +1,18 @@
-import "dotenv/config";
+import fs from "node:fs";
+import path from "node:path";
+import dotenv from "dotenv";
 import crypto from "node:crypto";
+
+for (const envPath of [
+  path.resolve(__dirname, "../../../.env"),
+  path.resolve(__dirname, "../../../.env.local"),
+  path.resolve(__dirname, "../.env"),
+  path.resolve(__dirname, "../.env.local"),
+]) {
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath, override: false });
+  }
+}
 import { processPendingAiJobs } from "../lib/ai-job-worker";
 import { claimAndRunBackgroundJobs } from "../lib/background-worker";
 import { captureServerError } from "../lib/error-monitoring";
