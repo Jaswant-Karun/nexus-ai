@@ -45,6 +45,9 @@ async function startLocalSmtpCatcher(): Promise<{
 }> {
   const received: string[] = [];
   const server = net.createServer((socket) => {
+    socket.on("error", () => {
+      // Ignore client ECONNRESET after QUIT teardown on Windows
+    });
     let dataMode = false;
     let bodyBuf = "";
     socket.write("220 localhost ESMTP NexusCatcher\r\n");
@@ -366,7 +369,8 @@ describe("NEXUS AI Notifications & Background Processing Infrastructure", () => 
             kind: "validation",
             label: "Strict Check",
             config: {
-              requiredKeys: ["mustExistKey"],
+              requiredFields: ["mustExistKey"],
+              failOnInvalid: true,
               onError: "fail",
               maxRetries: 0,
             },
