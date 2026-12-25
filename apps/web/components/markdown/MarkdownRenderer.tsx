@@ -262,8 +262,20 @@ function inline(text: string): React.ReactNode {
       return <strong key={i} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
     if (part.startsWith("*") && part.endsWith("*"))
       return <em key={i} className="italic text-dark-200">{part.slice(1, -1)}</em>;
-    if (part.startsWith("`") && part.endsWith("`"))
-      return <code key={i} className="rounded bg-brand-500/15 border border-brand-500/20 px-1.5 py-0.5 font-mono text-[11px] text-brand-300 break-all">{part.slice(1, -1)}</code>;
+    if (part.startsWith("`") && part.endsWith("`")) {
+      const token = part.slice(1, -1);
+      return (
+        <code
+          key={i}
+          className={cn(
+            "rounded bg-brand-500/15 border border-brand-500/20 px-1.5 py-0.5 font-mono text-[11px] text-brand-300",
+            token.length <= 24 ? "whitespace-nowrap" : "break-words",
+          )}
+        >
+          {token}
+        </code>
+      );
+    }
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch)
       return <a key={i} href={linkMatch[2]} className="text-brand-400 underline underline-offset-2 break-all hover:text-brand-300 transition-colors" target="_blank" rel="noopener noreferrer">{linkMatch[1]}</a>;

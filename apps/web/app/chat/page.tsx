@@ -1125,7 +1125,7 @@ export default function ChatWorkspacePage() {
                 placeholder={
                   showAgents && currentAgent
                     ? `Task for ${currentAgent.name}…`
-                    : "Message NEXUS AI… (Enter to send, Shift+Enter for new line)"
+                    : "Message NEXUS AI…"
                 }
                 rows={1}
                 disabled={streaming}
