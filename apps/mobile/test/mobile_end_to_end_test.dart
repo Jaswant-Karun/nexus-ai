@@ -14,6 +14,7 @@ import 'package:nexus_mobile/models/notification.dart';
 import 'package:nexus_mobile/screens/authentication/login_screen.dart';
 import 'package:nexus_mobile/screens/authentication/verify_email_screen.dart';
 import 'package:nexus_mobile/screens/notifications/notification_list.dart';
+import 'package:nexus_mobile/screens/notifications/notification_settings.dart';
 import 'package:nexus_mobile/screens/onboarding/onboarding_screen.dart';
 import 'package:nexus_mobile/services/api_service.dart';
 import 'package:nexus_mobile/services/auth_service.dart';
@@ -154,15 +155,33 @@ void main() {
     test('NotificationModel parses backend payload cleanly', () {
       final item = NotificationModel.fromJson({
         'id': 'wf-12',
-        'kind': 'workflow',
-        'title': 'Workflow: Daily Audit',
+        'kind': 'workflow_completed',
+        'category': 'workflow',
+        'title': 'Workflow Completed: Daily Audit',
         'body': 'Status: active.',
         'read': false,
+        'deepLink': 'nexusai://workflows/exec_12',
+        'channelsDelivered': ['in_app', 'email'],
         'createdAt': '2026-12-25T10:00:00.000Z',
       });
       expect(item.id, 'wf-12');
-      expect(item.kind, 'workflow');
+      expect(item.kind, 'workflow_completed');
+      expect(item.category, 'workflow');
+      expect(item.deepLink, 'nexusai://workflows/exec_12');
+      expect(item.channelsDelivered, containsAll(['in_app', 'email']));
       expect(item.read, isFalse);
+
+      final prefs = NotificationPreferencesModel.fromJson({
+        'inAppEnabled': true,
+        'emailEnabled': false,
+        'pushEnabled': true,
+        'workflowCompleted': true,
+        'workflowFailed': true,
+        'documentProcessed': false,
+      });
+      expect(prefs.emailEnabled, isFalse);
+      expect(prefs.documentProcessed, isFalse);
+      expect(prefs.workflowCompleted, isTrue);
     });
 
     test('PreferencesService persists onboarding completion and model choices', () async {
@@ -265,6 +284,13 @@ void main() {
       await pumpNarrow(tester, const NotificationListScreen());
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('Notifications'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('NotificationSettingsScreen renders cleanly on 320x568 phone', (tester) async {
+      await pumpNarrow(tester, const NotificationSettingsScreen());
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Notification Preferences'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
