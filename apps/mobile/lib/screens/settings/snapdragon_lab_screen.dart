@@ -103,9 +103,11 @@ class _SnapdragonLabScreenState extends State<SnapdragonLabScreen> {
             : Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 680),
-                  child: ListView(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.all(14),
-                    children: [
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                       _buildCard(
                         cardBg: cardBg,
                         border: border,
@@ -253,14 +255,14 @@ class _SnapdragonLabScreenState extends State<SnapdragonLabScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    'Measured Local Benchmark (Honest Baseline)',
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: textPrimary),
-                                  ),
+                                Text(
+                                  'Measured Local Benchmark (Honest Baseline)',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: textPrimary),
                                 ),
                                 FilledButton.icon(
                                   onPressed: _runBenchmark,
@@ -311,13 +313,14 @@ class _SnapdragonLabScreenState extends State<SnapdragonLabScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 4,
+                                      crossAxisAlignment: WrapCrossAlignment.center,
                                       children: [
-                                        Expanded(
-                                          child: Text(
-                                            m.name,
-                                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: textPrimary),
-                                          ),
+                                        Text(
+                                          m.name,
+                                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: textPrimary),
                                         ),
                                         Text(
                                           '${m.quantization} · ~${m.estimatedRamMb} MB',

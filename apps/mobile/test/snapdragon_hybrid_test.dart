@@ -117,8 +117,11 @@ void main() {
 
     expect(find.textContaining('Hardware Verification'), findsOneWidget);
     expect(find.textContaining('Hybrid Edge vs. Cloud Router Tester'), findsOneWidget);
+    await tester.ensureVisible(find.text('Run CPU Bench'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Run CPU Bench'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.textContaining('Hexagon NPU Latency'));
     expect(find.textContaining('Hexagon NPU Latency'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
