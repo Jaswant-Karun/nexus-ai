@@ -344,6 +344,7 @@ class _SnapdragonLabScreenState extends State<SnapdragonLabScreen> {
                     ],
                   ),
                 ),
+                ),
               ),
       ),
     );
