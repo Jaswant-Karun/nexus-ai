@@ -499,7 +499,7 @@ describe("NEXUS AI Notifications & Background Processing Infrastructure", () => 
       },
     });
 
-    const docRun = await processPendingAiJobs(10, true);
+    const docRun = await processPendingAiJobs(10, true, orgId);
     assert.equal(docRun.failed, 1);
     const docFailNotif = await prisma.notification.findFirst({
       where: { userId: userAId, kind: "document_failed", entityId: missingFile.id },

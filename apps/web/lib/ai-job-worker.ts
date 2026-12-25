@@ -407,12 +407,17 @@ async function runSummarizeJob(jobId: string, fileId: string): Promise<"complete
   }
 }
 
-export async function processPendingAiJobs(limit = 25, includeRetryWait = false): Promise<JobRunSummary> {
+export async function processPendingAiJobs(
+  limit = 25,
+  includeRetryWait = false,
+  organizationId?: string,
+): Promise<JobRunSummary> {
   const now = new Date();
   const pendingJobs = await prisma.aiProcessingJob.findMany({
     where: {
       status: "PENDING",
       jobType: { in: ["VIRUS_SCAN", "EXTRACT", "OCR", "EMBED", "SUMMARIZE"] },
+      ...(organizationId ? { file: { organizationId } } : {}),
       ...(includeRetryWait ? {} : { OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }] }),
     },
     orderBy: [{ createdAt: "asc" }],
@@ -477,7 +482,7 @@ export async function retryDocumentJobs(documentId: string, organizationId: stri
   let totalRetried = 0;
   let totalFailed = 0;
   for (let pass = 0; pass < 3; pass++) {
-    const s = await processPendingAiJobs(10, true);
+    const s = await processPendingAiJobs(10, true, organizationId);
     totalProcessed += s.processed;
     totalCompleted += s.completed;
     totalRetried += s.retried;
