@@ -3,6 +3,8 @@ export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";
+import { checkRateLimit, getClientContext } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/audit";
 import { getMimeCategory } from "@/lib/storage";
 import {
   normalizeMimeType,
@@ -15,11 +17,23 @@ import path from "node:path";
 import { writeFile, mkdir } from "node:fs/promises";
 
 const MAX_SIZE = parseInt(process.env.MAX_UPLOAD_SIZE_BYTES ?? String(500 * 1024 * 1024), 10);
+const BLOCKED_UPLOAD_EXTENSIONS = new Set([
+  ".exe", ".dll", ".bat", ".cmd", ".ps1", ".sh", ".msi", ".com", ".scr",
+  ".html", ".htm", ".svg", ".js", ".mjs", ".vbs", ".jar",
+]);
 
 export async function POST(req: NextRequest) {
   const auth = await requireAuth(req, { roles: ["ADMIN", "MEMBER", "SYSTEM"] });
   if (!auth.ok) return auth.response;
   const user = auth.user;
+
+  const rate = checkRateLimit(`storage-upload:${user.sub}`, 30, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: `Upload rate limit exceeded. Retry in ${rate.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
 
   try {
     const formData = await req.formData();
@@ -27,6 +41,17 @@ export async function POST(req: NextRequest) {
     const folderId = formData.get("folderId") as string | null;
 
     if (!file) return NextResponse.json({ success: false, error: "No file provided" }, { status: 400 });
+    const safeName = path.basename(file.name || "").trim();
+    if (!safeName || safeName === "." || safeName === "..") {
+      return NextResponse.json({ success: false, error: "Invalid filename" }, { status: 400 });
+    }
+    const ext = path.extname(safeName).toLowerCase();
+    if (BLOCKED_UPLOAD_EXTENSIONS.has(ext)) {
+      return NextResponse.json(
+        { success: false, error: `File extension '${ext}' is blocked by security policy.` },
+        { status: 400 },
+      );
+    }
     if (file.size === 0) return NextResponse.json({ success: false, error: "Uploaded file is empty" }, { status: 400 });
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
@@ -37,11 +62,21 @@ export async function POST(req: NextRequest) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const mimeType = normalizeMimeType(file.name, file.type);
+    const mimeType = normalizeMimeType(safeName, file.type);
 
     // Run pre-storage threat/signature scan cleanly
-    const scan = scanUploadedBuffer(buffer, file.name, mimeType);
+    const scan = scanUploadedBuffer(buffer, safeName, mimeType);
     if (scan.status === "INFECTED") {
+      const { ipAddress, userAgent } = getClientContext(req);
+      await logSecurityEvent({
+        userId: user.sub,
+        organizationId: user.orgId,
+        email: user.email,
+        event: "UPLOAD_BLOCKED_INFECTED",
+        ipAddress,
+        userAgent,
+        metadata: { filename: safeName, findings: scan.findings },
+      });
       return NextResponse.json(
         { success: false, error: `Security scan blocked upload: ${scan.findings.join("; ")}` },
         { status: 400 },
@@ -49,7 +84,6 @@ export async function POST(req: NextRequest) {
     }
 
     const checksum = crypto.createHash("sha256").update(buffer).digest("hex");
-    const ext = path.extname(file.name);
     const storedName = `${checksum}${ext}`;
     const orgDir = path.join(UPLOAD_DIR, user.orgId);
 
@@ -69,8 +103,8 @@ export async function POST(req: NextRequest) {
 
     const record = await prisma.storageFile.create({
       data: {
-        name: file.name,
-        originalName: file.name,
+        name: safeName,
+        originalName: safeName,
         mimeType,
         category,
         sizeBytes: BigInt(file.size),

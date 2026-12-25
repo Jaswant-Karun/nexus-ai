@@ -18,6 +18,7 @@ import type { ChatRequest as NexusChatRequest } from "@/lib/ai/types";
 import { ProviderError } from "@/lib/ai/errors";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { resolveAttachmentContext } from "@/lib/chat-attachments";
 import { recallMemories, recordTurnMemories } from "@/lib/chat-memory";
 import { gatherSourceCitations } from "@/lib/chat-retrieval";
@@ -37,6 +38,14 @@ export async function POST(req: NextRequest) {
   if (!auth.ok) return auth.response;
   const user = auth.user;
 
+  const rate = checkRateLimit(`chat:${user.sub}`, 60, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Chat rate limit exceeded. Retry in ${rate.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   let body: NexusChatRequest;
   try {
     body = (await req.json()) as NexusChatRequest;
@@ -44,9 +53,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (!body.messages?.length) {
+  if (!Array.isArray(body.messages) || !body.messages.length) {
     return NextResponse.json(
       { error: "messages array is required and must not be empty" },
+      { status: 400 },
+    );
+  }
+  if (body.messages.length > 100) {
+    return NextResponse.json(
+      { error: "messages history cannot exceed 100 entries per turn" },
       { status: 400 },
     );
   }
@@ -75,6 +90,12 @@ export async function POST(req: NextRequest) {
     .find((message) => message.role === "user");
   if (!latestUserMessage?.content?.trim()) {
     return NextResponse.json({ error: "A user message is required" }, { status: 400 });
+  }
+  if (latestUserMessage.content.length > 50_000) {
+    return NextResponse.json(
+      { error: "Message exceeds maximum allowed length of 50,000 characters" },
+      { status: 413 },
+    );
   }
 
   if (!anyProvidersConfigured()) {

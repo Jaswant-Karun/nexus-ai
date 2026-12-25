@@ -1,3 +1,4 @@
+import { isPublicExternalUrl } from "@/lib/url-security";
 import { prisma } from "@/lib/prisma";
 import { logSecurityEvent } from "@/lib/audit";
 import { chat as nexusComplete } from "@/lib/ai/nexus";
@@ -165,28 +166,11 @@ export function normalizeDomain(raw: string): string {
 export function validateExternalUrl(
   rawUrl: unknown,
 ): { url: string; canonicalUrl: string; domain: string } | null {
-  if (typeof rawUrl !== "string") return null;
-  const candidate = rawUrl.trim();
-  if (!candidate || /^(#|javascript:|data:|vbscript:|mailto:)/i.test(candidate)) {
-    return null;
-  }
+  const parsed = isPublicExternalUrl(rawUrl);
+  if (!parsed) return null;
 
-  let parsed: URL;
-  try {
-    parsed = new URL(candidate);
-  } catch {
-    return null;
-  }
-
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    return null;
-  }
-
+  const candidate = String(rawUrl).trim();
   const host = parsed.hostname.toLowerCase();
-  if (!host || (!host.includes(".") && host !== "localhost")) {
-    return null;
-  }
-
   const domain = host.replace(/^www\./, "");
   const cleanSearch = new URLSearchParams();
   parsed.searchParams.forEach((value, key) => {

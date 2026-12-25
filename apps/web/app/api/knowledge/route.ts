@@ -4,6 +4,7 @@ export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";
+import { checkRateLimit } from "@/lib/rate-limit";
 import {
   ingestDocumentToPostgresAndQdrant,
   normalizeMimeType,
@@ -20,6 +21,8 @@ export async function GET(req: NextRequest) {
   try {
     const search = req.nextUrl.searchParams.get("q")?.trim();
     const status = req.nextUrl.searchParams.get("status")?.trim();
+    const limitParam = Number.parseInt(req.nextUrl.searchParams.get("limit") ?? "100", 10);
+    const take = Number.isFinite(limitParam) ? Math.min(200, Math.max(1, limitParam)) : 100;
 
     const docs = await prisma.knowledgeDocument.findMany({
       where: {
@@ -52,6 +55,7 @@ export async function GET(req: NextRequest) {
         _count: { select: { chunks: true } },
       },
       orderBy: { createdAt: "desc" },
+      take,
     });
 
     const formatted = docs.map((d) => ({
@@ -87,6 +91,14 @@ export async function POST(req: NextRequest) {
   const auth = await requireAuth(req, { roles: ["ADMIN", "MEMBER", "SYSTEM"] });
   if (!auth.ok) return auth.response;
   const user = auth.user;
+
+  const rate = checkRateLimit(`knowledge-upload:${user.sub}`, 30, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: `Document upload rate limit exceeded. Retry in ${rate.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
 
   try {
     const contentType = req.headers.get("content-type") ?? "";

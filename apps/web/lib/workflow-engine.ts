@@ -5,6 +5,7 @@ import { answerKnowledgeQuestion, searchKnowledgeDocuments } from "@/lib/documen
 import { executeN8nAgent } from "@/lib/n8n";
 import { notifyWorkflowOutcome } from "@/lib/notification-service";
 import { executeUnifiedSearch, validateExternalUrl } from "@/lib/search-engine";
+import { assertSafeOutboundUrl } from "@/lib/url-security";
 import {
   evaluateConditionExpression,
   lookupContextPath,
@@ -470,14 +471,19 @@ async function executeSingleNode(params: {
         if (!safeUrl) {
           throw new Error(`Rejected unsafe or invalid webhook URL on "${node.label}".`);
         }
+        await assertSafeOutboundUrl(safeUrl.url);
         const method = String(resolvedConfig.method ?? "POST").toUpperCase();
+        if (!["GET", "POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+          throw new Error(`Unsupported HTTP method "${method}" on "${node.label}".`);
+        }
         const res = await fetch(safeUrl.url, {
           method,
           headers: { "Content-Type": "application/json" },
+          redirect: "error",
           ...(method !== "GET"
             ? { body: JSON.stringify(resolvedConfig.inputMapping ?? evalCtx) }
             : {}),
-          signal,
+          signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
         });
         const text = await res.text();
         if (!res.ok) {
