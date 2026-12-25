@@ -3,12 +3,13 @@ import sys
 import unittest
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
+AGENTS_DIR = ROOT_DIR / "agents"
 AI_SERVICE_DIR = ROOT_DIR / "backend" / "ai-service"
-for p in (str(ROOT_DIR), str(AI_SERVICE_DIR)):
+for p in (str(AGENTS_DIR), str(AI_SERVICE_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from agents.shared.search_engine import validate_and_canonicalize_url  # noqa: E402
+from shared.search_engine import validate_and_canonicalize_url  # noqa: E402
 from tools.tool_registry import calculate  # noqa: E402
 
 
