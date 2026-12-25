@@ -1,44 +1,51 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Download, FileSpreadsheet, CheckCircle2, ArrowLeft } from 'lucide-react';
-
-const analyticsSubnav = [
-  { label: 'Cluster Overview', href: '/analytics' },
-  { label: 'AI & Models', href: '/analytics/ai' },
-  { label: 'Workflows', href: '/analytics/workflows' },
-  { label: 'Projects', href: '/analytics/projects' },
-  { label: 'User Activity', href: '/analytics/users' },
-  { label: 'Storage & Vectors', href: '/analytics/storage' },
-  { label: 'Search Queries', href: '/analytics/search' },
-  { label: 'Export Telemetry', href: '/analytics/export' },
-];
+import { useState } from "react";
+import Link from "next/link";
+import ModuleLayout from "@/components/layout/ModuleLayout";
+import { Download, FileSpreadsheet, FileJson, ArrowLeft } from "lucide-react";
+import { ANALYTICS_SUBNAV } from "@/components/analytics/analytics-types";
+import { RANGE_OPTIONS } from "@/components/analytics/AnalyticsCharts";
 
 export default function AnalyticsExportPage() {
-  const [downloading, setDownloading] = useState(false);
+  const [range, setRange] = useState("30d");
+  const [downloading, setDownloading] = useState<"csv" | "json" | null>(null);
+  const [error, setError] = useState("");
 
-  const handleExport = () => {
-    setDownloading(true);
-    setTimeout(() => {
-      const csv = `Timestamp,Model,Tokens,LatencyMs,Cost,Status\n2026-09-06T12:00:00Z,gpt-4o,842,284,0.012,200\n2026-09-06T12:05:00Z,claude-3-5,910,312,0.015,200`;
-      const blob = new Blob([csv], { type: 'text/csv' });
+  const handleDownload = async (format: "csv" | "json") => {
+    setDownloading(format);
+    setError("");
+    try {
+      const res = await fetch(
+        `/api/analytics?range=${encodeURIComponent(range)}&format=${format}`,
+        { cache: "no-store" },
+      );
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `Export failed (HTTP ${res.status})`);
+      }
+      const text = await res.text();
+      const blob = new Blob([text], {
+        type: format === "csv" ? "text/csv;charset=utf-8" : "application/json",
+      });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = `nexus_analytics_telemetry.csv`;
+      a.download = `nexus-analytics-${range}.${format}`;
       a.click();
       URL.revokeObjectURL(url);
-      setDownloading(false);
-    }, 700);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Export failed");
+    } finally {
+      setDownloading(null);
+    }
   };
 
   return (
     <ModuleLayout
       title="Export Analytics Telemetry Data"
-      subtitle="Export raw token usage records, agent execution logs, and latency time-series into CSV"
-      subnav={analyticsSubnav}
+      subtitle="Export real PostgreSQL usage metrics, time-series buckets, workflow & agent statistics, and latency data"
+      subnav={ANALYTICS_SUBNAV}
       actions={
         <Link
           href="/analytics"
@@ -48,20 +55,61 @@ export default function AnalyticsExportPage() {
         </Link>
       }
     >
-      <div className="max-w-2xl mx-auto space-y-6">
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
-          <FileSpreadsheet className="w-6 h-6 text-emerald-400" />
-          <h3 className="text-base font-bold text-white">Download Incurred Usage & Latency Telemetry</h3>
+      <div className="max-w-2xl mx-auto space-y-5">
+        <div className="p-5 sm:p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-base font-bold text-white">Select Time Window & Format</h3>
+            <div className="flex flex-wrap gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1">
+              {RANGE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setRange(opt.id)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                    range === opt.id
+                      ? "bg-brand-600 text-white"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <p className="text-xs text-slate-400 leading-relaxed">
-            Generate a full CSV export containing time-series data for model inference tokens, TTFT latency, workflow execution durations, and cost breakdowns.
+            Exports verified PostgreSQL telemetry including users, projects, conversations, AI requests, token consumption, estimated cost, latency percentiles, error rates, workflow runs, agent runs, RAG queries, and document-processing jobs.
           </p>
-          <button
-            onClick={handleExport}
-            disabled={downloading}
-            className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-xs transition-all shadow flex items-center justify-center gap-2"
-          >
-            <Download className="w-4 h-4" /> {downloading ? 'Preparing CSV Dataset...' : 'Download Telemetry CSV'}
-          </button>
+
+          {error && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
+              {error}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => void handleDownload("csv")}
+              disabled={downloading !== null}
+              className="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-xs transition-all shadow flex items-center justify-center gap-2"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <Download className="w-3.5 h-3.5" />
+              {downloading === "csv" ? "Generating CSV..." : "Download CSV"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleDownload("json")}
+              disabled={downloading !== null}
+              className="py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white font-semibold text-xs transition-all shadow flex items-center justify-center gap-2"
+            >
+              <FileJson className="w-4 h-4" />
+              <Download className="w-3.5 h-3.5" />
+              {downloading === "json" ? "Generating JSON..." : "Download Full JSON"}
+            </button>
+          </div>
         </div>
       </div>
     </ModuleLayout>

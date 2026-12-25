@@ -305,6 +305,12 @@ class ApiConfig {
   static String get knowledgeQaUrl => '$webApiBaseUrl/api/knowledge/qa';
   static String get knowledgeJobsUrl => '$webApiBaseUrl/api/knowledge/jobs';
   static String get profileUrl => '$webApiBaseUrl/api/profile';
+  static String dashboardStatsUrl({String range = '30d'}) =>
+      '$webApiBaseUrl/api/dashboard/stats?range=$range';
+  static String analyticsUrl({String range = '30d'}) =>
+      '$webApiBaseUrl/api/analytics?range=$range';
+  static String aiUsageUrl({String range = '30d'}) =>
+      '$webApiBaseUrl/api/ai/usage?range=$range';
 
   /// Probe connectivity against Web API Gateway, FastAPI Gateway, and Core Backend.
   static Future<Map<String, dynamic>> testConnection([String? candidateHost]) async {

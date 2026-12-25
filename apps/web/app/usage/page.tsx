@@ -1,52 +1,64 @@
 "use client";
 
-/**
- * NEXUS AI — AI Usage Dashboard
- *
- * Shows per-provider usage statistics:
- *   AI Usage → Cost → Provider → Model → Tokens → Requests
- *
- * Auto-refreshes every 10s while visible.
- */
-
 import { useState, useEffect, useCallback } from "react";
-import { Sidebar } from "@nexus/ui";
 import { AppNavbar } from "@/components/layout/AppNavbar";
 import { AppSidebar } from "@/components/sidebar/AppSidebar";
-import { cn } from "@/lib/utils";
-
-interface ModelStat {
-  model: string;
-  requests: number;
-  totalTokens: number;
-}
-
-interface UsageSummary {
-  provider: string;
-  requests: number;
-  promptTokens: number;
-  completionTokens: number;
-  totalTokens: number;
-  costUsd: number;
-  successCount: number;
-  failureCount: number;
-  models: ModelStat[];
-}
-
-interface UsageRecord {
-  timestamp: string;
-  provider: string;
-  model: string;
-  totalTokens: number;
-  costUsd: number;
-  success: boolean;
-  latencyMs: number;
-  category?: string;
-}
+import {
+  DateRangeToolbar,
+  PricingAssumptionsCard,
+  ProviderMixPanel,
+} from "@/components/analytics/AnalyticsCharts";
+import {
+  formatCompact,
+  formatLatency,
+  formatPct,
+  formatUsd,
+  type PricingAssumption,
+} from "@/components/analytics/analytics-types";
 
 interface UsageData {
-  summary: UsageSummary[];
-  recent: UsageRecord[];
+  summary: Array<{
+    provider: string;
+    requests: number;
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+    costUsd: number;
+    successCount: number;
+    failureCount: number;
+    errorRatePct: number | null;
+    avgLatencyMs: number | null;
+  }>;
+  byModel: Array<{
+    provider: string;
+    model: string;
+    requests: number;
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+    costUsd: number;
+    avgLatencyMs: number | null;
+    p95LatencyMs: number | null;
+    errorRatePct: number | null;
+  }>;
+  bySource: Array<{
+    source: string;
+    requests: number;
+    totalTokens: number;
+    costUsd: number;
+    avgLatencyMs: number | null;
+  }>;
+  recent: Array<{
+    id: string;
+    timestamp: string;
+    provider: string;
+    model: string;
+    source?: string;
+    totalTokens: number;
+    costUsd: number;
+    success: boolean;
+    latencyMs: number;
+  }>;
   totals: {
     requests: number;
     promptTokens: number;
@@ -55,201 +67,175 @@ interface UsageData {
     costUsd: number;
     successCount: number;
     failureCount: number;
+    avgLatencyMs: number | null;
+    p50LatencyMs: number | null;
+    p95LatencyMs: number | null;
+    errorRatePct: number | null;
   };
-}
-
-const PROVIDER_ICONS: Record<string, string> = {
-  gemini: "✦",
-  openai: "◎",
-  anthropic: "✶",
-  grok: "✕",
-  deepseek: "◆",
-};
-
-function formatTokens(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-  return String(n);
-}
-
-function formatCost(n: number): string {
-  if (n < 0.01) return `$${n.toFixed(4)}`;
-  return `$${n.toFixed(2)}`;
+  pricingAssumptions: PricingAssumption[];
 }
 
 export default function UsagePage() {
   const [data, setData] = useState<UsageData | null>(null);
+  const [range, setRange] = useState("30d");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const fetchUsage = useCallback(() => {
-    fetch("/api/ai/usage")
-      .then((r) => r.json())
-      .then((d: UsageData) => {
-        setData(d);
+  const fetchUsage = useCallback(
+    async (nextRange = range) => {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await fetch(`/api/ai/usage?range=${encodeURIComponent(nextRange)}`, {
+          cache: "no-store",
+        });
+        const json = (await res.json()) as UsageData & { error?: string };
+        if (!res.ok) throw new Error(json.error ?? `HTTP ${res.status}`);
+        setData(json);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load AI usage");
+      } finally {
         setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, []);
+      }
+    },
+    [range],
+  );
 
   useEffect(() => {
-    fetchUsage();
-    const interval = setInterval(fetchUsage, 10_000);
-    return () => clearInterval(interval);
-  }, [fetchUsage]);
+    void fetchUsage(range);
+  }, [fetchUsage, range]);
 
   const totals = data?.totals;
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-dark-950 dark:text-gray-100 flex flex-col">
       <AppNavbar brandName="NEXUS AI" />
       <div className="flex flex-1 overflow-hidden">
-        <AppSidebar />
+        <AppSidebar className="hidden xl:flex" />
 
         <main className="flex-1 overflow-y-auto">
-          <div className="px-6 py-6 max-w-6xl mx-auto">
-            {/* Header */}
-            <div className="mb-6 flex items-center justify-between">
+          <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h1 className="text-xl font-extrabold text-white tracking-tight">
-                  AI Usage Dashboard
+                <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  AI Inference & Token Usage
                 </h1>
-                <p className="text-xs text-dark-400 mt-0.5">
-                  Provider · Model · Tokens · Requests · Cost
+                <p className="text-xs text-slate-500 dark:text-dark-400 mt-1">
+                  Persisted in PostgreSQL across chat, agents, workflows, RAG QA, and jobs.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={fetchUsage}
-                className="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 px-3 py-2 text-xs font-medium text-dark-300 hover:text-white transition-colors"
-              >
-                ↻ Refresh
-              </button>
+              <DateRangeToolbar
+                range={range}
+                from=""
+                to=""
+                loading={loading}
+                onRangeChange={(p) => setRange(p)}
+                onRefresh={() => void fetchUsage(range)}
+                exportUrl={`/api/analytics?range=${encodeURIComponent(range)}&format=csv`}
+              />
             </div>
 
-            {loading ? (
-              <div className="flex items-center justify-center py-20">
-                <span className="h-6 w-6 animate-spin rounded-full border-2 border-brand-400 border-t-transparent" />
+            {error && (
+              <div className="rounded-2xl border border-red-300 bg-red-50 px-5 py-3 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
+                {error}
               </div>
-            ) : !data || (!totals?.requests) ? (
-              <div className="rounded-2xl border border-white/[0.06] bg-dark-800/40 px-6 py-16 text-center">
-                <p className="text-2xl mb-2">📊</p>
-                <p className="text-sm text-dark-300">No usage data yet</p>
-                <p className="text-xs text-dark-500 mt-1">
-                  Send a message in AI Chat to start tracking usage
-                </p>
+            )}
+
+            {loading && !data ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-24 rounded-2xl border border-slate-200 bg-white animate-pulse dark:border-white/10 dark:bg-dark-900/60" />
+                ))}
               </div>
             ) : (
-              <>
-                {/* Totals */}
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-4 mb-6">
-                  {[
-                    { label: "Total Requests", value: String(totals!.requests), icon: "📨" },
-                    { label: "Total Tokens",   value: formatTokens(totals!.totalTokens), icon: "🎯" },
-                    { label: "Est. Cost",      value: formatCost(totals!.costUsd), icon: "💰" },
-                    {
-                      label: "Success Rate",
-                      value: `${totals!.requests ? ((totals!.successCount / totals!.requests) * 100).toFixed(1) : 0}%`,
-                      icon: "✅",
-                    },
-                  ].map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="rounded-2xl border border-white/[0.06] bg-dark-800/40 px-4 py-4"
-                    >
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-dark-500">
-                        {stat.icon} {stat.label}
+              data && (
+                <>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-dark-900/60">
+                      <p className="text-[11px] uppercase text-slate-500 dark:text-dark-400">Requests</p>
+                      <p className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">
+                        {formatCompact(totals?.requests ?? 0)}
                       </p>
-                      <p className="mt-1 text-xl font-extrabold text-white">
-                        {stat.value}
+                      <p className="text-[11px] text-slate-500 dark:text-dark-400 mt-0.5">
+                        {totals?.successCount ?? 0} ok · {totals?.failureCount ?? 0} err
                       </p>
                     </div>
-                  ))}
-                </div>
-
-                {/* Per-provider table */}
-                <div className="rounded-2xl border border-white/[0.06] bg-dark-800/40 overflow-hidden mb-6">
-                  <div className="px-4 py-3 border-b border-white/[0.06]">
-                    <h2 className="text-sm font-bold text-white">By Provider</h2>
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-dark-900/60">
+                      <p className="text-[11px] uppercase text-slate-500 dark:text-dark-400">Total Tokens</p>
+                      <p className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">
+                        {formatCompact(totals?.totalTokens ?? 0)}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-dark-400 mt-0.5">
+                        {formatCompact(totals?.promptTokens ?? 0)} in / {formatCompact(totals?.completionTokens ?? 0)} out
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-dark-900/60">
+                      <p className="text-[11px] uppercase text-slate-500 dark:text-dark-400">Estimated Cost</p>
+                      <p className="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                        {formatUsd(totals?.costUsd ?? 0)}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-dark-400 mt-0.5">
+                        Catalog pricing estimate
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-dark-900/60">
+                      <p className="text-[11px] uppercase text-slate-500 dark:text-dark-400">Latency & Error Rate</p>
+                      <p className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
+                        {formatLatency(totals?.avgLatencyMs ?? null)}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-dark-400 mt-0.5">
+                        P95: {formatLatency(totals?.p95LatencyMs ?? null)} · Err: {formatPct(totals?.errorRatePct ?? null)}
+                      </p>
+                    </div>
                   </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                      <thead>
-                        <tr className="text-dark-500 border-b border-white/[0.06]">
-                          <th className="px-4 py-2.5 text-left font-semibold">Provider</th>
-                          <th className="px-4 py-2.5 text-right font-semibold">Requests</th>
-                          <th className="px-4 py-2.5 text-right font-semibold">Prompt Tok</th>
-                          <th className="px-4 py-2.5 text-right font-semibold">Completion Tok</th>
-                          <th className="px-4 py-2.5 text-right font-semibold">Total Tok</th>
-                          <th className="px-4 py-2.5 text-right font-semibold">Cost</th>
-                          <th className="px-4 py-2.5 text-right font-semibold">Success / Fail</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data!.summary.map((s) => (
-                          <tr
-                            key={s.provider}
-                            className="border-b border-white/[0.04] hover:bg-white/[0.02]"
+
+                  <ProviderMixPanel providers={data.summary} />
+
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-white/[0.08] dark:bg-dark-900/60">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
+                      Recent Inference Events
+                    </h2>
+                    {data.recent.length === 0 ? (
+                      <p className="text-xs text-slate-500 dark:text-dark-400">
+                        No AI requests recorded in this range.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        {data.recent.slice(0, 20).map((ev) => (
+                          <div
+                            key={ev.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs dark:border-white/[0.05] dark:bg-dark-800/40"
                           >
-                            <td className="px-4 py-3 text-white font-medium">
-                              <span className="mr-1.5">
-                                {PROVIDER_ICONS[s.provider] ?? "●"}
+                            <div>
+                              <span className="font-bold text-slate-900 dark:text-white">
+                                {ev.provider}/{ev.model}
                               </span>
-                              {s.provider}
-                            </td>
-                            <td className="px-4 py-3 text-right text-dark-200">{s.requests}</td>
-                            <td className="px-4 py-3 text-right text-dark-300">{formatTokens(s.promptTokens)}</td>
-                            <td className="px-4 py-3 text-right text-dark-300">{formatTokens(s.completionTokens)}</td>
-                            <td className="px-4 py-3 text-right text-white font-medium">{formatTokens(s.totalTokens)}</td>
-                            <td className="px-4 py-3 text-right text-emerald-400">{formatCost(s.costUsd)}</td>
-                            <td className="px-4 py-3 text-right">
-                              <span className="text-emerald-400">{s.successCount}</span>
-                              <span className="text-dark-600"> / </span>
-                              <span className={cn(s.failureCount > 0 && "text-red-400")}>{s.failureCount}</span>
-                            </td>
-                          </tr>
+                              <span className="ml-2 text-[11px] text-slate-500 dark:text-dark-400">
+                                {ev.source ?? "chat"} · {new Date(ev.timestamp).toLocaleString()}
+                              </span>
+                            </div>
+                            <div className="font-mono text-[11px] flex items-center gap-2.5">
+                              <span>{formatCompact(ev.totalTokens)} tok</span>
+                              <span>{ev.latencyMs}ms</span>
+                              <span className="text-emerald-600 dark:text-emerald-400">
+                                {formatUsd(ev.costUsd)}
+                              </span>
+                              <span className={ev.success ? "text-emerald-500" : "text-rose-500"}>
+                                {ev.success ? "OK" : "ERR"}
+                              </span>
+                            </div>
+                          </div>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* Recent activity */}
-                <div className="rounded-2xl border border-white/[0.06] bg-dark-800/40 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-white/[0.06]">
-                    <h2 className="text-sm font-bold text-white">Recent Requests</h2>
-                  </div>
-                  <div className="divide-y divide-white/[0.04]">
-                    {data!.recent.slice(0, 20).map((r, i) => (
-                      <div key={i} className="flex items-center gap-3 px-4 py-2.5 text-xs">
-                        <span
-                          className={cn(
-                            "h-1.5 w-1.5 rounded-full shrink-0",
-                            r.success ? "bg-emerald-400" : "bg-red-400",
-                          )}
-                        />
-                        <span className="text-dark-500 w-20 shrink-0">
-                          {new Date(r.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        </span>
-                        <span className="text-white font-medium w-20 shrink-0">
-                          {PROVIDER_ICONS[r.provider] ?? "●"} {r.provider}
-                        </span>
-                        <span className="text-dark-300 flex-1 truncate">{r.model}</span>
-                        {r.category && (
-                          <span className="text-brand-400/70 text-[10px] px-2 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20 shrink-0">
-                            {r.category}
-                          </span>
-                        )}
-                        <span className="text-dark-400 w-16 text-right shrink-0">
-                          {formatTokens(r.totalTokens)} tok
-                        </span>
-                        <span className="text-dark-500 w-14 text-right shrink-0">
-                          {r.latencyMs}ms
-                        </span>
                       </div>
-                    ))}
+                    )}
                   </div>
-                </div>
-              </>
+
+                  <PricingAssumptionsCard
+                    methodology="Catalog rates are multiplied by recorded prompt & completion tokens. Local Ollama / ML-Core fallbacks are estimated at $0.00."
+                    models={data.pricingAssumptions}
+                  />
+                </>
+              )
             )}
           </div>
         </main>

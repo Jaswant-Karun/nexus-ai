@@ -16,6 +16,8 @@ import '../reports/report_list.dart';
 import '../settings/settings_screen.dart';
 import '../tokens/token_screen.dart';
 import '../workflows/workflow_list.dart';
+import '../../services/analytics_service.dart';
+import '../../services/auth_service.dart';
 import '../../services/streak_service.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -27,9 +29,39 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
+  PlatformAnalyticsData? _stats;
+  bool _loadingStats = true;
+  String? _statsError;
 
   static const _blue = Color(0xff4f52ea);
   static const _muted = Color(0xff6c7890);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDashboardStats();
+  }
+
+  Future<void> _loadDashboardStats() async {
+    setState(() {
+      _loadingStats = true;
+      _statsError = null;
+    });
+    try {
+      final data = await AnalyticsService.instance.fetchDashboardOverview(range: '30d');
+      if (!mounted) return;
+      setState(() {
+        _stats = data;
+        _loadingStats = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _statsError = e.toString();
+        _loadingStats = false;
+      });
+    }
+  }
 
   bool get _darkMode => Theme.of(context).brightness == Brightness.dark;
 
@@ -140,6 +172,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _header(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final user = AuthService.instance.currentUser;
+    final displayName = (user?.name.isNotEmpty ?? false) ? user!.name : 'Workspace Member';
+    final displayOrg = (user?.orgName.isNotEmpty ?? false) ? user!.orgName : 'NEXUS AI';
 
     return Row(
       children: [
@@ -169,7 +204,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Nexus AI Enterprise',
+              Text(displayOrg,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark ? const Color(0xff94a3b8) : _muted,
@@ -177,12 +214,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   )),
               Row(
                 children: [
-                  Text(
-                    'Jaswant Karun',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : const Color(0xff0f172a),
+                  Flexible(
+                    child: Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.white : const Color(0xff0f172a),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -438,13 +479,60 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _metrics(BuildContext context) {
-    return Row(
+    if (_loadingStats && _stats == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
+    if (_statsError != null && _stats == null) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xffef4444).withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xffef4444).withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Live telemetry unavailable: $_statsError',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
+            TextButton(onPressed: _loadDashboardStats, child: const Text('Retry')),
+          ],
+        ),
+      );
+    }
+
+    final d = _stats!;
+    final tokens = d.totalTokens.current.toDouble();
+    final tokensText = tokens >= 1000000
+        ? '${(tokens / 1000000).toStringAsFixed(1)}M'
+        : tokens >= 1000
+            ? '${(tokens / 1000).toStringAsFixed(1)}K'
+            : '${tokens.toInt()}';
+    final latencyText = d.avgLatencyMs.value == null ? 'N/A' : '${d.avgLatencyMs.value!.round()}ms';
+
+    return Column(
       children: [
-        _metricCard(context, '14.8M', 'Vector Tokens', Icons.psychology_rounded, const Color(0xff4f52ea)),
-        const SizedBox(width: 10),
-        _metricCard(context, '6 Swarms', 'Active Agents', Icons.smart_toy_rounded, const Color(0xff10b981)),
-        const SizedBox(width: 10),
-        _metricCard(context, '99.99%', 'System Uptime', Icons.bolt_rounded, const Color(0xff06b6d4)),
+        Row(
+          children: [
+            _metricCard(context, '${d.aiRequests.current.toInt()}', 'AI Requests ($tokensText tok)', Icons.psychology_rounded, const Color(0xff4f52ea)),
+            const SizedBox(width: 10),
+            _metricCard(context, '${d.workflowCompleted} / ${d.workflowFailed}', 'Workflows Ok/Fail', Icons.bolt_rounded, const Color(0xff10b981)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _metricCard(context, '${d.activeAgents}/${d.deployedAgents}', 'Active Agents (${d.agentExecutions.current.toInt()} runs)', Icons.smart_toy_rounded, const Color(0xff8b5cf6)),
+            const SizedBox(width: 10),
+            _metricCard(context, latencyText, 'Latency · ${d.ragQueries.current.toInt()} RAG', Icons.speed_rounded, const Color(0xff06b6d4)),
+          ],
+        ),
       ],
     );
   }
@@ -655,6 +743,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final cardBg = isDark ? const Color(0xff0e1626) : Colors.white;
     final cardBorder = isDark ? const Color(0xff1e293b) : const Color(0xffe2e8f0);
     final textPrimary = isDark ? Colors.white : const Color(0xff0f172a);
+    final textMuted = isDark ? const Color(0xff94a3b8) : const Color(0xff64748b);
+    final items = _stats?.recentActivity ?? [];
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -681,31 +771,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Recent Telemetry Log', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary)),
-          const SizedBox(height: 12),
-          _activityTile(
-            context,
-            Icons.check_circle_rounded,
-            const Color(0xff10b981),
-            'Lead Pipeline Executed',
-            'Webhook dispatched 42 events · 4 min ago',
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Recent Persisted Activity', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary)),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AnalyticsDashboardScreen()),
+                  );
+                },
+                child: const Text('All Metrics', style: TextStyle(fontSize: 12)),
+              ),
+            ],
           ),
-          Divider(height: 16, color: cardBorder),
-          _activityTile(
-            context,
-            Icons.auto_awesome,
-            _blue,
-            'GPT-4o Vector Query Completed',
-            'Grounded in 14.8M token RAG index · 18 min ago',
-          ),
-          Divider(height: 16, color: cardBorder),
-          _activityTile(
-            context,
-            Icons.security_rounded,
-            const Color(0xff9333ea),
-            'SOC 2 Compliance Scan Passed',
-            'Zero PII leaks detected · 1 hour ago',
-          ),
+          const SizedBox(height: 8),
+          if (items.isEmpty)
+            Text(
+              _loadingStats ? 'Loading telemetry...' : 'No recent persisted events yet.',
+              style: TextStyle(fontSize: 12, color: textMuted),
+            )
+          else
+            ...items.take(4).toList().asMap().entries.map((entry) {
+              final idx = entry.key;
+              final item = entry.value;
+              final icon = item.kind == 'workflow'
+                  ? Icons.account_tree_rounded
+                  : item.kind == 'agent'
+                      ? Icons.smart_toy_rounded
+                      : item.kind == 'rag'
+                          ? Icons.search_rounded
+                          : Icons.auto_awesome;
+              final color = item.status.contains('FAIL')
+                  ? const Color(0xffef4444)
+                  : const Color(0xff10b981);
+              return Column(
+                children: [
+                  if (idx > 0) Divider(height: 16, color: cardBorder),
+                  _activityTile(context, icon, color, item.title, item.subtitle),
+                ],
+              );
+            }),
         ],
       ),
     );

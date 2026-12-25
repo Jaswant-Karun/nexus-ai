@@ -11,6 +11,19 @@ type ApiHealth  = {
 
 const API_URL    = process.env.NEXT_PUBLIC_API_URL    ?? "http://127.0.0.1:8000";
 const AI_SVC_URL = process.env.NEXT_PUBLIC_AI_SVC_URL ?? "http://127.0.0.1:8001";
+const WEB_URL    = process.env.NEXT_PUBLIC_WEB_URL    ?? "http://127.0.0.1:3000";
+
+interface LiveSummary {
+  totalUsers: number;
+  activeUsers: number;
+  aiRequests: number;
+  workflowExecutions: number;
+  workflowSuccessRatePct: number | null;
+  agentExecutions: number;
+  estimatedCostUsd: number;
+  avgLatencyMs: number | null;
+  errorRatePct: number | null;
+}
 
 const SERVICE_LABELS: Record<string, string> = {
   postgres:       "Core API / Database",
@@ -20,15 +33,10 @@ const SERVICE_LABELS: Record<string, string> = {
 };
 
 export default function AdminDashboardPage() {
-  const metrics = [
-    ["Active users",      "1,248",  "+8.4%"],
-    ["AI requests",       "24,891", "+12.1%"],
-    ["Workflow success",  "97.8%",  "+2.6%"],
-    ["Open incidents",    "3",      "Needs review"],
-  ];
-
   const [apiHealth, setApiHealth] = useState<ApiHealth | null>(null);
   const [aiHealth,  setAiHealth]  = useState<ApiHealth | null>(null);
+  const [summary,   setSummary]   = useState<LiveSummary | null>(null);
+  const [summaryErr, setSummaryErr] = useState<string>("");
   const [loading,   setLoading]   = useState(true);
 
   useEffect(() => {
@@ -45,10 +53,48 @@ export default function AdminDashboardPage() {
         if (r.ok) setAiHealth(await r.json() as ApiHealth);
       } catch { /* service offline */ }
 
+      // 3 — Real PostgreSQL summary via primary web admin API
+      try {
+        const r = await fetch(`${WEB_URL}/api/admin/summary?range=30d`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+        const j = (await r.json().catch(() => null)) as { success?: boolean; data?: LiveSummary; error?: string } | null;
+        if (r.ok && j?.success && j.data) {
+          setSummary(j.data);
+        } else {
+          setSummaryErr(j?.error ?? `HTTP ${r.status}`);
+        }
+      } catch {
+        setSummaryErr("Admin API unreachable");
+      }
+
       setLoading(false);
     };
     void loadHealth();
   }, []);
+
+  const metrics: Array<[string, string, string]> = summary
+    ? [
+        ["Active / Total users", `${summary.activeUsers} / ${summary.totalUsers}`, "30d window"],
+        ["AI requests", String(summary.aiRequests), `Est. cost $${summary.estimatedCostUsd.toFixed(4)}`],
+        [
+          "Workflow success",
+          summary.workflowSuccessRatePct === null ? "Unavailable" : `${summary.workflowSuccessRatePct}%`,
+          `${summary.workflowExecutions} runs`,
+        ],
+        [
+          "Mean AI latency",
+          summary.avgLatencyMs === null ? "Unavailable" : `${summary.avgLatencyMs} ms`,
+          summary.errorRatePct === null ? "Error rate N/A" : `Err ${summary.errorRatePct}%`,
+        ],
+      ]
+    : [
+        ["Active / Total users", loading ? "Loading…" : "Unavailable", summaryErr || "Sign in required"],
+        ["AI requests", loading ? "Loading…" : "Unavailable", summaryErr || "Sign in required"],
+        ["Workflow success", loading ? "Loading…" : "Unavailable", summaryErr || "Sign in required"],
+        ["Mean AI latency", loading ? "Loading…" : "Unavailable", summaryErr || "Sign in required"],
+      ];
 
   // Merge providers from both services — either source saying "true" wins
   const mergedProviders: Record<string, boolean> = {
