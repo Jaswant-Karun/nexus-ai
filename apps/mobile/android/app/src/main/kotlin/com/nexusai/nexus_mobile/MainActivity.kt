@@ -1,11 +1,13 @@
 package com.nexusai.nexus_mobile
 
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.security.keystore.KeyGenParameterSpec
@@ -27,6 +29,8 @@ class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val CHANNEL = "com.nexus.ai/secure_storage"
         private const val PICKER_CHANNEL = "com.nexus.ai/document_picker"
+        private const val FILE_TRANSFER_CHANNEL = "com.nexus.ai/file_transfer"
+        private const val DEEP_LINK_CHANNEL = "com.nexus.ai/deep_links"
         private const val REQ_PICK_DOCUMENT = 9101
         private const val REQ_CAPTURE_PHOTO = 9102
         private const val PREFS_NAME = "nexus_secure_storage_prefs"
@@ -37,9 +41,71 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private var pendingPickerResult: MethodChannel.Result? = null
+    private var deepLinkChannel: MethodChannel? = null
+    private var initialDeepLink: String? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val link = extractDeepLink(intent)
+        if (link != null) {
+            deepLinkChannel?.invokeMethod("onDeepLink", link)
+        }
+    }
+
+    private fun extractDeepLink(intent: Intent?): String? {
+        val data = intent?.data ?: return null
+        if (data.scheme == "nexusai") {
+            return data.toString()
+        }
+        return null
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        initialDeepLink = extractDeepLink(intent)
+
+        deepLinkChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEEP_LINK_CHANNEL).apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getInitialLink" -> result.success(initialDeepLink)
+                    else -> result.notImplemented()
+                }
+            }
+        }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FILE_TRANSFER_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "saveFile" -> {
+                    val filename = call.argument<String>("filename") ?: "export.dat"
+                    val mimeType = call.argument<String>("mimeType") ?: "application/octet-stream"
+                    val bytes = call.argument<ByteArray>("bytes")
+                    val share = call.argument<Boolean>("share") ?: false
+                    if (bytes == null) {
+                        result.error("INVALID_ARGS", "bytes are required", null)
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val savedUriOrPath = saveFileToDevice(filename, mimeType, bytes)
+                        if (share && savedUriOrPath.first != null) {
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = mimeType
+                                putExtra(Intent.EXTRA_STREAM, savedUriOrPath.first)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(Intent.createChooser(shareIntent, "Share $filename"))
+                        }
+                        result.success(mapOf(
+                            "saved" to true,
+                            "location" to savedUriOrPath.second
+                        ))
+                    } catch (e: Exception) {
+                        result.error("SAVE_FAILED", e.message ?: "Unable to save file", null)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -137,6 +203,36 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun saveFileToDevice(filename: String, mimeType: String, bytes: ByteArray): Pair<Uri?, String> {
+        val safeName = filename.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("MediaStore rejected download creation.")
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(bytes)
+                out.flush()
+            }
+            values.clear()
+            values.put(MediaStore.Downloads.IS_PENDING, 0)
+            contentResolver.update(uri, values, null, null)
+            return Pair(uri, "Downloads/$safeName")
+        }
+        val baseDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+        if (!baseDir.exists()) baseDir.mkdirs()
+        val target = File(baseDir, safeName)
+        FileOutputStream(target).use { out ->
+            out.write(bytes)
+            out.flush()
+        }
+        return Pair(Uri.fromFile(target), target.absolutePath)
     }
 
     @Deprecated("Deprecated in Java")
