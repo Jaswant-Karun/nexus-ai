@@ -187,7 +187,11 @@ export async function POST(req: NextRequest) {
     });
     result = { deletedExpiredMemories: res.count };
   } else if (body.action === "run_due_schedules") {
-    result = (await runDueWorkflowSchedules(10)) as unknown as Record<string, unknown>;
+    result = (await runDueWorkflowSchedules({
+      organizationId: auth.user.orgId,
+      userId: auth.user.sub,
+      wait: false,
+    })) as unknown as Record<string, unknown>;
   } else {
     return NextResponse.json({ success: false, error: "Unsupported system action" }, { status: 400 });
   }

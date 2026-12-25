@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (body.action === "retry" && body.executionId) {
-    const detail = await retryWorkflowExecution(body.executionId, auth.user.orgId, auth.user.sub);
+    const detail = await retryWorkflowExecution(body.executionId, auth.user.orgId, false);
     if (!detail) {
       return NextResponse.json({ success: false, error: "Execution not found" }, { status: 404 });
     }
