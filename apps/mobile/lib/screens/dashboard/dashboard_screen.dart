@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../admin/admin_console_screen.dart';
 import '../agents/agent_list.dart';
 import '../analytics/analytics_dashboard.dart';
 import '../chatbot/chat_screen_page.dart';
@@ -678,6 +679,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
             }),
           ],
         ),
+        if ((AuthService.instance.currentUser?.role ?? '').toUpperCase() == 'ADMIN' ||
+            (AuthService.instance.currentUser?.role ?? '').toUpperCase() == 'SYSTEM') ...[
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _actionBtn(context, Icons.admin_panel_settings_rounded, 'Admin Console', const Color(0xffef4444), () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AdminConsoleScreen()),
+                );
+              }),
+              const SizedBox(width: 10),
+              _actionBtn(context, Icons.analytics_rounded, 'Cluster Analytics', const Color(0xff4f52ea), () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AnalyticsDashboardScreen()),
+                );
+              }),
+            ],
+          ),
+        ],
       ],
     );
   }
