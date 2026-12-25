@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../config/routes.dart';
+import '../../services/preferences_service.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -16,23 +17,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<_OnboardingPageData> _pages = const [
     _OnboardingPageData(
       icon: Icons.auto_awesome,
-      title: 'Turn goals into action',
+      title: 'Adaptive Multi-Agent Orchestration',
       description:
-          'Plan campaigns, automate research, and move work forward with AI guidance built into every step.',
+          'Submit complex engineering or business problems and track real DAG execution across 14 specialized AI agents.',
       color: Color(0xff2d6cdf),
     ),
     _OnboardingPageData(
-      icon: Icons.groups_2_outlined,
-      title: 'Keep the team aligned',
+      icon: Icons.chat_bubble_outline_rounded,
+      title: 'Multi-Model Workspace & RAG',
       description:
-          'Track projects, assign work, and keep everyone focused on the next highest-value task.',
+          'Stream answers from configured Gemini, OpenAI, Claude, or Ollama providers backed by your hybrid vector documents and persistent memory.',
       color: Color(0xff6f52c9),
     ),
     _OnboardingPageData(
-      icon: Icons.insights_rounded,
-      title: 'See the signal faster',
+      icon: Icons.security_rounded,
+      title: 'Encrypted & Synchronized',
       description:
-          'Spot opportunities, understand performance, and act on the insights that matter most in real time.',
+          'Android Keystore credential storage, biometric session unlock, live project reports, and clear offline diagnostics.',
       color: Color(0xff16866b),
     ),
   ];
@@ -46,104 +47,123 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final isLastPage = _currentPage == _pages.length - 1;
+    final muted = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xff94a3b8)
+        : const Color(0xff64748b);
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => _goToLogin(),
-                  child: const Text('Skip'),
-                ),
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _pages.length,
-                  onPageChanged: (index) => setState(() => _currentPage = index),
-                  itemBuilder: (_, index) => _buildPage(_pages[index]),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  _pages.length,
-                  (index) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: _currentPage == index ? 28 : 8,
-                    height: 8,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: _currentPage == index
-                          ? const Color(0xff2d6cdf)
-                          : const Color(0xffdfe7ff),
-                      borderRadius: BorderRadius.circular(99),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: _goToLogin,
+                      child: const Text('Skip'),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: isLastPage ? _goToLogin : _nextPage,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: _pages.length,
+                      onPageChanged: (index) => setState(() => _currentPage = index),
+                      itemBuilder: (_, index) => _buildPage(_pages[index], muted),
                     ),
                   ),
-                  child: Text(isLastPage ? 'Get started' : 'Next'),
-                ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      _pages.length,
+                      (index) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: _currentPage == index ? 28 : 8,
+                        height: 8,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: _currentPage == index
+                              ? const Color(0xff2d6cdf)
+                              : const Color(0xffdfe7ff),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: isLastPage ? _goToLogin : _nextPage,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      child: Text(isLastPage ? 'Get started' : 'Next'),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildPage(_OnboardingPageData page) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 150,
-            height: 150,
-            decoration: BoxDecoration(
-              color: page.color.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
+  Widget _buildPage(_OnboardingPageData page, Color muted) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 340;
+        final badgeSize = compact ? 92.0 : 136.0;
+        final iconSize = compact ? 44.0 : 62.0;
+
+        return Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: badgeSize,
+                  height: badgeSize,
+                  decoration: BoxDecoration(
+                    color: page.color.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(page.icon, size: iconSize, color: page.color),
+                ),
+                SizedBox(height: compact ? 16 : 24),
+                Text(
+                  page.title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: compact ? 21 : 25,
+                    fontWeight: FontWeight.w800,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  page.description,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: muted,
+                    fontSize: 14.5,
+                    height: 1.5,
+                  ),
+                ),
+              ],
             ),
-            child: Icon(page.icon, size: 68, color: page.color),
           ),
-          const SizedBox(height: 28),
-          Text(
-            page.title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            page.description,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xff6c7890),
-              fontSize: 15,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -154,7 +174,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  void _goToLogin() {
+  Future<void> _goToLogin() async {
+    await PreferencesService.instance.setOnboardingCompleted(true);
+    if (!mounted) return;
     Navigator.of(context).pushReplacementNamed(AppRoutes.login);
   }
 }

@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import 'biometric_service.dart';
+import 'connectivity_service.dart';
 import 'secure_storage_service.dart';
 
 class UserProfile {
@@ -10,8 +13,14 @@ class UserProfile {
   final String email;
   final String role;
   final String orgName;
+  final String? orgPlan;
+  final String? avatarUrl;
   final String? emailVerifiedAt;
   final bool twoFactorEnabled;
+  final int conversationsCount;
+  final int agentsCount;
+  final int workflowsCount;
+  final int filesCount;
 
   const UserProfile({
     required this.id,
@@ -19,19 +28,65 @@ class UserProfile {
     required this.email,
     required this.role,
     required this.orgName,
+    this.orgPlan,
+    this.avatarUrl,
     this.emailVerifiedAt,
     this.twoFactorEnabled = false,
+    this.conversationsCount = 0,
+    this.agentsCount = 0,
+    this.workflowsCount = 0,
+    this.filesCount = 0,
   });
 
+  bool get isEmailVerified => emailVerifiedAt != null && emailVerifiedAt!.isNotEmpty;
+
   factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final org = json['organization'] as Map<String, dynamic>?;
+    final counts = json['_count'] as Map<String, dynamic>?;
     return UserProfile(
       id: (json['id'] ?? json['sub'] ?? '').toString(),
       name: (json['name'] ?? '').toString(),
       email: (json['email'] ?? '').toString(),
       role: (json['role'] ?? 'MEMBER').toString(),
-      orgName: (json['orgName'] ?? 'NEXUS Organization').toString(),
+      orgName: (org?['name'] ?? json['orgName'] ?? 'NEXUS Organization').toString(),
+      orgPlan: (org?['plan'] ?? json['orgPlan'])?.toString(),
+      avatarUrl: json['avatarUrl']?.toString(),
       emailVerifiedAt: json['emailVerifiedAt']?.toString(),
       twoFactorEnabled: json['twoFactorEnabled'] == true,
+      conversationsCount: (counts?['conversations'] as num?)?.toInt() ?? 0,
+      agentsCount: (counts?['agents'] as num?)?.toInt() ?? 0,
+      workflowsCount: (counts?['workflows'] as num?)?.toInt() ?? 0,
+      filesCount: (counts?['uploadedFiles'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  UserProfile copyWith({
+    String? name,
+    String? email,
+    String? orgName,
+    String? orgPlan,
+    String? avatarUrl,
+    String? emailVerifiedAt,
+    bool? twoFactorEnabled,
+    int? conversationsCount,
+    int? agentsCount,
+    int? workflowsCount,
+    int? filesCount,
+  }) {
+    return UserProfile(
+      id: id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      role: role,
+      orgName: orgName ?? this.orgName,
+      orgPlan: orgPlan ?? this.orgPlan,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      emailVerifiedAt: emailVerifiedAt ?? this.emailVerifiedAt,
+      twoFactorEnabled: twoFactorEnabled ?? this.twoFactorEnabled,
+      conversationsCount: conversationsCount ?? this.conversationsCount,
+      agentsCount: agentsCount ?? this.agentsCount,
+      workflowsCount: workflowsCount ?? this.workflowsCount,
+      filesCount: filesCount ?? this.filesCount,
     );
   }
 
@@ -41,8 +96,16 @@ class UserProfile {
         'email': email,
         'role': role,
         'orgName': orgName,
+        if (orgPlan != null) 'orgPlan': orgPlan,
+        if (avatarUrl != null) 'avatarUrl': avatarUrl,
         'emailVerifiedAt': emailVerifiedAt,
         'twoFactorEnabled': twoFactorEnabled,
+        '_count': {
+          'conversations': conversationsCount,
+          'agents': agentsCount,
+          'workflows': workflowsCount,
+          'uploadedFiles': filesCount,
+        },
       };
 }
 
@@ -62,24 +125,30 @@ class AuthResult {
   });
 }
 
-class AuthService {
-  AuthService._();
-  static final AuthService instance = AuthService._();
+class AuthService extends ChangeNotifier {
+  AuthService({http.Client? client}) : _client = client ?? http.Client();
+  static final AuthService instance = AuthService();
 
   static const String _keyAccessToken = 'access_token';
   static const String _keyRefreshToken = 'refresh_token';
   static const String _keyUserProfile = 'user_profile';
 
+  final http.Client _client;
   final SecureStorageService _storage = SecureStorageService.instance;
 
   String? _accessToken;
   String? _refreshToken;
   UserProfile? _currentUser;
+  Completer<bool>? _refreshCompleter;
+  int _refreshCallsCount = 0;
 
   bool get isAuthenticated => _accessToken != null && _currentUser != null;
   String? get token => _accessToken;
   String? get refreshToken => _refreshToken;
   UserProfile? get currentUser => _currentUser;
+
+  @visibleForTesting
+  int get debugRefreshCallsCount => _refreshCallsCount;
 
   Future<void> _persistSession({
     required String accessToken,
@@ -97,6 +166,7 @@ class AuthService {
       await _storage.write(_keyUserProfile, jsonEncode(user.toJson()));
       await BiometricService.saveLastUser(user.email);
     }
+    notifyListeners();
   }
 
   Future<void> _clearLocalSession() async {
@@ -106,6 +176,19 @@ class AuthService {
     await _storage.delete(_keyAccessToken);
     await _storage.delete(_keyRefreshToken);
     await _storage.delete(_keyUserProfile);
+    notifyListeners();
+  }
+
+  @visibleForTesting
+  Future<void> setTestingSession({
+    required String accessToken,
+    required String refreshToken,
+    required UserProfile user,
+  }) async {
+    _accessToken = accessToken;
+    _refreshToken = refreshToken;
+    _currentUser = user;
+    notifyListeners();
   }
 
   /// Restore persisted session on app launch, validating or rotating via refresh token.
@@ -124,7 +207,7 @@ class AuthService {
       }
 
       if (_accessToken != null) {
-        final meRes = await http
+        final meRes = await _client
             .get(
               Uri.parse(ApiConfig.meUrl),
               headers: {'Authorization': 'Bearer $_accessToken'},
@@ -132,10 +215,12 @@ class AuthService {
             .timeout(const Duration(seconds: 6));
 
         if (meRes.statusCode == 200) {
+          ConnectivityService.instance.markOnline();
           final data = jsonDecode(meRes.body) as Map<String, dynamic>;
           if (data['authenticated'] == true && data['user'] != null) {
             _currentUser = UserProfile.fromJson(data['user'] as Map<String, dynamic>);
             await _storage.write(_keyUserProfile, jsonEncode(_currentUser!.toJson()));
+            notifyListeners();
             return true;
           }
         }
@@ -145,9 +230,10 @@ class AuthService {
         return await refreshSession();
       }
     } catch (_) {
-      // Offline / unreachable: keep stored tokens if we have both accessToken & profile,
-      // but never fabricate admin privileges when empty.
+      ConnectivityService.instance.markOffline('Session validation deferred (offline)');
+      // Offline / unreachable: keep stored tokens ONLY if both accessToken & profile exist.
       if (_accessToken != null && _currentUser != null) {
+        notifyListeners();
         return true;
       }
     }
@@ -156,14 +242,25 @@ class AuthService {
     return false;
   }
 
-  /// Exchange refresh token for rotated access + refresh credentials.
+  /// Single-flight refresh lock so parallel 401 responses never collide on rotated single-use tokens.
   Future<bool> refreshSession() async {
-    final rt = _refreshToken ?? await _storage.read(_keyRefreshToken);
-    if (rt == null || rt.isEmpty) return false;
+    if (_refreshCompleter != null) {
+      return _refreshCompleter!.future;
+    }
+
+    final completer = Completer<bool>();
+    _refreshCompleter = completer;
 
     try {
+      final rt = _refreshToken ?? await _storage.read(_keyRefreshToken);
+      if (rt == null || rt.isEmpty) {
+        completer.complete(false);
+        return false;
+      }
+
+      _refreshCallsCount++;
       await ApiConfig.init();
-      final res = await http
+      final res = await _client
           .post(
             Uri.parse(ApiConfig.refreshUrl),
             headers: {'Content-Type': 'application/json'},
@@ -172,6 +269,7 @@ class AuthService {
           .timeout(const Duration(seconds: 6));
 
       if (res.statusCode == 200) {
+        ConnectivityService.instance.markOnline();
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final newAccess = data['token']?.toString() ?? '';
         final newRefresh = data['refreshToken']?.toString();
@@ -182,21 +280,29 @@ class AuthService {
             refreshToken: newRefresh,
             user: userMap != null ? UserProfile.fromJson(userMap) : _currentUser,
           );
+          completer.complete(true);
           return true;
         }
       }
-    } catch (_) {
-      return false;
-    }
 
-    await _clearLocalSession();
-    return false;
+      if (res.statusCode == 401 || res.statusCode == 403) {
+        await _clearLocalSession();
+      }
+      completer.complete(false);
+      return false;
+    } catch (_) {
+      ConnectivityService.instance.markOffline('Token refresh unavailable offline');
+      completer.complete(false);
+      return false;
+    } finally {
+      _refreshCompleter = null;
+    }
   }
 
   Future<AuthResult> signIn(String email, String password) async {
     try {
       await ApiConfig.init();
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse(ApiConfig.loginUrl),
             headers: {'Content-Type': 'application/json'},
@@ -216,11 +322,11 @@ class AuthService {
       }
 
       if (response.statusCode >= 200 && response.statusCode < 300 && data['success'] == true) {
+        ConnectivityService.instance.markOnline();
         final token = data['token']?.toString() ?? '';
         final refresh = data['refreshToken']?.toString();
-        final user = data['user'] != null
-            ? UserProfile.fromJson(data['user'] as Map<String, dynamic>)
-            : null;
+        final user =
+            data['user'] != null ? UserProfile.fromJson(data['user'] as Map<String, dynamic>) : null;
         if (token.isNotEmpty && user != null) {
           await _persistSession(accessToken: token, refreshToken: refresh, user: user);
           return AuthResult(success: true, message: 'Signed in', user: user);
@@ -232,6 +338,7 @@ class AuthService {
         message: (data['error'] ?? 'Invalid email or password.').toString(),
       );
     } catch (_) {
+      ConnectivityService.instance.markOffline('Authentication server unreachable');
       return const AuthResult(
         success: false,
         message: 'Unable to reach NEXUS AI authentication server. Check your server host in Settings.',
@@ -247,7 +354,7 @@ class AuthService {
   }) async {
     try {
       await ApiConfig.init();
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse(ApiConfig.registerUrl),
             headers: {'Content-Type': 'application/json'},
@@ -262,14 +369,18 @@ class AuthService {
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode >= 200 && response.statusCode < 300 && data['success'] == true) {
+        ConnectivityService.instance.markOnline();
         final token = data['token']?.toString() ?? '';
         final refresh = data['refreshToken']?.toString();
-        final user = data['user'] != null
-            ? UserProfile.fromJson(data['user'] as Map<String, dynamic>)
-            : null;
+        final user =
+            data['user'] != null ? UserProfile.fromJson(data['user'] as Map<String, dynamic>) : null;
         if (token.isNotEmpty && user != null) {
           await _persistSession(accessToken: token, refreshToken: refresh, user: user);
-          return AuthResult(success: true, message: 'Account created', user: user);
+          return AuthResult(
+            success: true,
+            message: (data['message'] ?? 'Account created').toString(),
+            user: user,
+          );
         }
       }
 
@@ -278,6 +389,7 @@ class AuthService {
         message: (data['error'] ?? 'Registration failed.').toString(),
       );
     } catch (_) {
+      ConnectivityService.instance.markOffline('Network error during registration');
       return const AuthResult(
         success: false,
         message: 'Network error while creating account.',
@@ -292,7 +404,7 @@ class AuthService {
       if (challengeToken == null && _accessToken != null) {
         headers['Authorization'] = 'Bearer $_accessToken';
       }
-      final res = await http
+      final res = await _client
           .post(
             Uri.parse(ApiConfig.otpRequestUrl),
             headers: headers,
@@ -329,7 +441,7 @@ class AuthService {
       if (challengeToken == null && _accessToken != null) {
         headers['Authorization'] = 'Bearer $_accessToken';
       }
-      final res = await http
+      final res = await _client
           .post(
             Uri.parse(ApiConfig.otpVerifyUrl),
             headers: headers,
@@ -350,8 +462,14 @@ class AuthService {
           await _persistSession(
             accessToken: token,
             refreshToken: refresh,
-            user: userMap != null ? UserProfile.fromJson(userMap) : _currentUser,
+            user: userMap != null
+                ? UserProfile.fromJson(userMap)
+                : (enableTwoFactor ? _currentUser?.copyWith(twoFactorEnabled: true) : _currentUser),
           );
+        } else if (enableTwoFactor && _currentUser != null) {
+          _currentUser = _currentUser!.copyWith(twoFactorEnabled: true);
+          await _storage.write(_keyUserProfile, jsonEncode(_currentUser!.toJson()));
+          notifyListeners();
         }
         return AuthResult(
           success: true,
@@ -369,10 +487,69 @@ class AuthService {
     }
   }
 
+  Future<AuthResult> verifyEmail(String token) async {
+    try {
+      await ApiConfig.init();
+      final uri = Uri.parse(ApiConfig.verifyEmailUrl).replace(queryParameters: {'token': token.trim()});
+      final res = await _client.get(uri).timeout(const Duration(seconds: 8));
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode >= 200 && res.statusCode < 300 && data['success'] == true) {
+        if (_currentUser != null) {
+          _currentUser = _currentUser!.copyWith(emailVerifiedAt: DateTime.now().toIso8601String());
+          await _storage.write(_keyUserProfile, jsonEncode(_currentUser!.toJson()));
+          notifyListeners();
+        }
+        return AuthResult(
+          success: true,
+          message: (data['message'] ?? 'Email verified successfully.').toString(),
+          user: _currentUser,
+        );
+      }
+      return AuthResult(
+        success: false,
+        message: (data['error'] ?? 'Invalid or expired verification token.').toString(),
+      );
+    } catch (_) {
+      return const AuthResult(success: false, message: 'Network error while verifying email.');
+    }
+  }
+
+  Future<AuthResult> resendVerificationEmail() async {
+    if (_accessToken == null || _accessToken!.isEmpty) {
+      return const AuthResult(success: false, message: 'Sign in required to resend verification link.');
+    }
+    try {
+      await ApiConfig.init();
+      final res = await _client
+          .post(
+            Uri.parse(ApiConfig.verifyEmailUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $_accessToken',
+            },
+            body: jsonEncode({'action': 'resend'}),
+          )
+          .timeout(const Duration(seconds: 8));
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode >= 200 && res.statusCode < 300 && data['success'] == true) {
+        return AuthResult(
+          success: true,
+          message: (data['message'] ?? 'Verification email sent.').toString(),
+        );
+      }
+      return AuthResult(
+        success: false,
+        message: (data['error'] ?? 'Failed to send verification email.').toString(),
+      );
+    } catch (_) {
+      return const AuthResult(success: false, message: 'Network error sending verification email.');
+    }
+  }
+
   Future<AuthResult> forgotPassword(String email) async {
     try {
       await ApiConfig.init();
-      final res = await http
+      final res = await _client
           .post(
             Uri.parse(ApiConfig.forgotPasswordUrl),
             headers: {'Content-Type': 'application/json'},
@@ -402,7 +579,7 @@ class AuthService {
   }) async {
     try {
       await ApiConfig.init();
-      final res = await http
+      final res = await _client
           .post(
             Uri.parse(ApiConfig.resetPasswordUrl),
             headers: {'Content-Type': 'application/json'},
@@ -426,6 +603,95 @@ class AuthService {
     }
   }
 
+  /// Fetch latest user profile from canonical /api/profile endpoint.
+  Future<UserProfile?> fetchProfile() async {
+    if (_accessToken == null) return _currentUser;
+    try {
+      await ApiConfig.init();
+      final res = await _client
+          .get(
+            Uri.parse(ApiConfig.profileUrl),
+            headers: {'Authorization': 'Bearer $_accessToken'},
+          )
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 401 && await refreshSession()) {
+        return fetchProfile();
+      }
+      if (res.statusCode == 200) {
+        final json = jsonDecode(res.body) as Map<String, dynamic>;
+        final data = json['data'] as Map<String, dynamic>?;
+        if (data != null) {
+          _currentUser = UserProfile.fromJson({
+            ...data,
+            'emailVerifiedAt': _currentUser?.emailVerifiedAt,
+            'twoFactorEnabled': _currentUser?.twoFactorEnabled,
+          });
+          await _storage.write(_keyUserProfile, jsonEncode(_currentUser!.toJson()));
+          notifyListeners();
+          return _currentUser;
+        }
+      }
+    } catch (_) {}
+    return _currentUser;
+  }
+
+  /// Persist profile updates via PATCH /api/profile.
+  Future<AuthResult> updateProfile({
+    String? name,
+    String? email,
+    String? avatarUrl,
+  }) async {
+    if (_accessToken == null) {
+      return const AuthResult(success: false, message: 'Authentication required.');
+    }
+    try {
+      await ApiConfig.init();
+      final res = await _client
+          .patch(
+            Uri.parse(ApiConfig.profileUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $_accessToken',
+            },
+            body: jsonEncode({
+              if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
+              if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+              if (avatarUrl != null) 'avatarUrl': avatarUrl,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (res.statusCode == 401 && await refreshSession()) {
+        return updateProfile(name: name, email: email, avatarUrl: avatarUrl);
+      }
+
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode >= 200 && res.statusCode < 300 && data['success'] == true && data['data'] != null) {
+        final updated = UserProfile.fromJson({
+          ...(data['data'] as Map<String, dynamic>),
+          'emailVerifiedAt': _currentUser?.emailVerifiedAt,
+          'twoFactorEnabled': _currentUser?.twoFactorEnabled,
+          '_count': {
+            'conversations': _currentUser?.conversationsCount ?? 0,
+            'agents': _currentUser?.agentsCount ?? 0,
+            'workflows': _currentUser?.workflowsCount ?? 0,
+            'uploadedFiles': _currentUser?.filesCount ?? 0,
+          },
+        });
+        _currentUser = updated;
+        await _storage.write(_keyUserProfile, jsonEncode(updated.toJson()));
+        notifyListeners();
+        return AuthResult(success: true, message: 'Profile saved to workspace.', user: updated);
+      }
+      return AuthResult(
+        success: false,
+        message: (data['error'] ?? 'Failed to update profile.').toString(),
+      );
+    } catch (_) {
+      return const AuthResult(success: false, message: 'Unable to update profile while offline.');
+    }
+  }
+
   /// Restore authenticated session using securely stored refresh token after biometric unlock.
   Future<AuthResult> signInBiometric() async {
     final storedRefresh = await _storage.read(_keyRefreshToken);
@@ -442,7 +708,7 @@ class AuthService {
     }
     return const AuthResult(
       success: false,
-      message: 'Stored session expired or revoked. Please sign in with your password.',
+      message: 'Stored session expired, revoked, or backend unreachable. Please sign in with your password.',
     );
   }
 
@@ -453,7 +719,7 @@ class AuthService {
       if (_accessToken != null) {
         headers['Authorization'] = 'Bearer $_accessToken';
       }
-      await http
+      await _client
           .post(
             Uri.parse(ApiConfig.logoutUrl),
             headers: headers,

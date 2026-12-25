@@ -1,4 +1,4 @@
-import 'package:http/http.dart' as http;
+import 'dart:typed_data';
 import '../config/api_config.dart';
 import '../models/report.dart';
 import 'api_service.dart';
@@ -122,17 +122,10 @@ class ReportService {
     );
   }
 
-  Future<List<int>> downloadExportBytes(String reportId, {String format = 'pdf'}) async {
-    await ApiConfig.init();
-    final res = await http
-        .get(
-          Uri.parse(ApiConfig.reportExportUrl(reportId, format: format)),
-          headers: ApiService.instance.buildHeaders(),
-        )
-        .timeout(const Duration(seconds: 25));
-    if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw ApiException('Export failed (HTTP ${res.statusCode})', statusCode: res.statusCode);
-    }
-    return res.bodyBytes;
+  Future<Uint8List> downloadExportBytes(String reportId, {String format = 'pdf'}) {
+    return ApiService.instance.getBytes(
+      ApiConfig.reportExportUrl(reportId, format: format),
+      timeout: const Duration(seconds: 25),
+    );
   }
 }

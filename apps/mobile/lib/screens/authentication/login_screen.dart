@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../config/routes.dart';
 import '../../services/auth_service.dart';
 import '../../services/biometric_service.dart';
+import '../../services/deep_link_service.dart';
+import '../settings/api_settings.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -51,6 +53,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     });
   }
 
+  void _navigateAfterAuth() {
+    final pending = DeepLinkService.instance.takePendingLink();
+    Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.dashboard, (route) => false);
+    if (pending != null && pending.routeName != AppRoutes.dashboard) {
+      Navigator.of(context).pushNamed(pending.routeName, arguments: pending.arguments);
+    }
+  }
+
   Future<void> _handleBiometricSignIn() async {
     setState(() {
       _isLoggingIn = true;
@@ -74,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     setState(() => _isLoggingIn = false);
 
     if (sessionResult.success) {
-      Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.dashboard, (route) => false);
+      _navigateAfterAuth();
     } else {
       setState(() => _loginError = sessionResult.message);
     }
@@ -122,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     }
 
     if (result.success) {
-      Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.dashboard, (route) => false);
+      _navigateAfterAuth();
     } else {
       setState(() => _loginError = result.message);
     }
@@ -158,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     setState(() => _isSigningUp = false);
 
     if (result.success) {
-      Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.dashboard, (route) => false);
+      _navigateAfterAuth();
     } else {
       setState(() => _signupError = result.message);
     }
@@ -309,12 +319,19 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           ),
         ),
         const SizedBox(height: 4),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.forgotPassword),
-            child: const Text('Forgot password?', style: TextStyle(fontSize: 12)),
-          ),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          children: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pushNamed(AppRoutes.verifyEmail),
+              child: const Text('Verify email token', style: TextStyle(fontSize: 12)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pushNamed(AppRoutes.forgotPassword),
+              child: const Text('Forgot password?', style: TextStyle(fontSize: 12)),
+            ),
+          ],
         ),
         if (_loginError != null) ...[
           Container(
@@ -352,6 +369,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             label: const Text('Sign in with Biometrics', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           ),
         ],
+        const SizedBox(height: 10),
+        TextButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ApiSettingsScreen()),
+          ),
+          icon: const Icon(Icons.dns_outlined, size: 16),
+          label: const Text('Server & Environment Settings', style: TextStyle(fontSize: 12)),
+        ),
       ],
     );
   }

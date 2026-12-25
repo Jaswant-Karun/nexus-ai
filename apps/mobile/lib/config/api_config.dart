@@ -305,6 +305,7 @@ class ApiConfig {
   static String get knowledgeQaUrl => '$webApiBaseUrl/api/knowledge/qa';
   static String get knowledgeJobsUrl => '$webApiBaseUrl/api/knowledge/jobs';
   static String get profileUrl => '$webApiBaseUrl/api/profile';
+  static String get notificationsUrl => '$webApiBaseUrl/api/notifications';
   static String dashboardStatsUrl({String range = '30d'}) =>
       '$webApiBaseUrl/api/dashboard/stats?range=$range';
   static String analyticsUrl({String range = '30d'}) =>

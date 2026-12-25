@@ -1,7 +1,5 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
-import 'auth_service.dart';
+import 'api_service.dart';
 
 class ApiToken {
   final String id;
@@ -39,27 +37,15 @@ class TokenService {
   TokenService._();
   static final TokenService instance = TokenService._();
 
-  Map<String, String> _authHeaders() {
-    final token = AuthService.instance.token;
-    return {
-      'Content-Type': 'application/json',
-      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-    };
-  }
-
   Future<List<ApiToken>> getTokens() async {
-    await ApiConfig.init();
-    final response = await http
-        .get(Uri.parse(ApiConfig.tokensUrl), headers: _authHeaders())
-        .timeout(const Duration(seconds: 6));
-
-    final data = jsonDecode(response.body) as Map<String, dynamic>;
-    if (response.statusCode == 200 && data['success'] == true && data['tokens'] is List) {
+    final data = await ApiService.instance.get(ApiConfig.tokensUrl);
+    if (data is Map<String, dynamic> && data['tokens'] is List) {
       return (data['tokens'] as List)
-          .map((e) => ApiToken.fromJson(e as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(ApiToken.fromJson)
           .toList();
     }
-    throw Exception(data['error'] ?? 'Failed to fetch API tokens');
+    return const [];
   }
 
   Future<ApiToken> generateToken({
@@ -67,33 +53,23 @@ class TokenService {
     required String scope,
     int? expiresInDays,
   }) async {
-    await ApiConfig.init();
-    final response = await http
-        .post(
-          Uri.parse(ApiConfig.tokensUrl),
-          headers: _authHeaders(),
-          body: jsonEncode({
-            'name': name,
-            'scope': scope,
-            if (expiresInDays != null && expiresInDays > 0) 'expiresInDays': expiresInDays,
-          }),
-        )
-        .timeout(const Duration(seconds: 6));
-
-    final data = jsonDecode(response.body) as Map<String, dynamic>;
-    if (response.statusCode >= 200 && response.statusCode < 300 && data['success'] == true && data['token'] != null) {
+    final data = await ApiService.instance.post(
+      ApiConfig.tokensUrl,
+      body: {
+        'name': name,
+        'scope': scope,
+        if (expiresInDays != null && expiresInDays > 0) 'expiresInDays': expiresInDays,
+      },
+      timeout: const Duration(seconds: 12),
+    );
+    if (data is Map<String, dynamic> && data['token'] is Map<String, dynamic>) {
       return ApiToken.fromJson(data['token'] as Map<String, dynamic>);
     }
-    throw Exception(data['error'] ?? 'Failed to create API token');
+    throw const ApiException('Failed to create API token');
   }
 
   Future<void> revokeToken(String id) async {
-    await ApiConfig.init();
-    final uri = Uri.parse('${ApiConfig.tokensUrl}?id=${Uri.encodeComponent(id)}');
-    final response = await http.delete(uri, headers: _authHeaders()).timeout(const Duration(seconds: 6));
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      throw Exception(data['error'] ?? 'Failed to revoke API token');
-    }
+    final uri = Uri.parse(ApiConfig.tokensUrl).replace(queryParameters: {'id': id});
+    await ApiService.instance.delete(uri.toString());
   }
 }

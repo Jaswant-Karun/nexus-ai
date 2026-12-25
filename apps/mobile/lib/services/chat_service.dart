@@ -389,6 +389,8 @@ class ChatService {
     String? capturedModel;
     String? streamError;
 
+    Object? primaryError;
+
     // 1. Canonical persistent /api/chat stream when authenticated & conversationId available
     if (conversationId != null && conversationId.isNotEmpty) {
       try {
@@ -439,7 +441,7 @@ class ChatService {
       } catch (err) {
         if (_cancelled) return fullResponse.toString();
         if (streamError != null) rethrow;
-        // Re-throw clear API errors (4xx/503 provider config errors) instead of masking them
+        primaryError = err;
         final msg = err.toString();
         if (msg.contains('No AI providers configured') || msg.contains('Unknown model') || msg.contains('HTTP 4')) {
           rethrow;
@@ -480,15 +482,16 @@ class ChatService {
     } catch (err) {
       if (_cancelled) return fullResponse.toString();
       if (streamError != null) rethrow;
+      primaryError ??= err;
     }
 
-    // 3. Offline local ML fallback
-    return _runOnDeviceEngine(
-      message: message,
-      onStatus: onStatus,
-      onDelta: onDelta,
-      onSourceResolved: onSourceResolved,
-      label: 'On-Device ML-Core (Offline)',
+    // Never fabricate a fake offline AI response for an online model request.
+    throw ApiException(
+      primaryError != null
+          ? primaryError.toString().replaceFirst('Exception: ', '')
+          : 'Unable to reach AI service for "$requestedModel". Check network or switch explicitly to On-Device Reference (ML-Core).',
+      statusCode: 503,
+      code: 'UNAVAILABLE',
     );
   }
 
@@ -500,7 +503,7 @@ class ChatService {
     required String label,
   }) async {
     onSourceResolved?.call(label);
-    onStatus?.call('Running offline local engine');
+    onStatus?.call('Running on-device reference templates (offline)');
     final mlResult = LocalMlEngine.infer(message);
     onDelta?.call(mlResult.response);
     return mlResult.response;
