@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { incrementRedisRateWindow, parseRedisUrl } from "@/lib/redis";
 
 interface Bucket {
   timestamps: number[];
@@ -10,6 +11,7 @@ export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
   retryAfterSeconds: number;
+  backend?: "redis" | "memory";
 }
 
 export function checkRateLimit(
@@ -26,7 +28,7 @@ export function checkRateLimit(
     const oldest = bucket.timestamps[0] ?? now;
     const retryAfterSeconds = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
     _buckets.set(key, bucket);
-    return { allowed: false, remaining: 0, retryAfterSeconds };
+    return { allowed: false, remaining: 0, retryAfterSeconds, backend: "memory" };
   }
 
   bucket.timestamps.push(now);
@@ -42,7 +44,34 @@ export function checkRateLimit(
     allowed: true,
     remaining: Math.max(0, limit - bucket.timestamps.length),
     retryAfterSeconds: 0,
+    backend: "memory",
   };
+}
+
+/**
+ * Distributed rate limiter using Redis when REDIS_URL is configured, with automatic
+ * safe fallback to the local sliding-window limiter if Redis is unset or unreachable.
+ */
+export async function checkRateLimitAsync(
+  key: string,
+  limit: number,
+  windowMs: number,
+  redisUrl?: string,
+): Promise<RateLimitResult> {
+  if (parseRedisUrl(redisUrl)) {
+    try {
+      const windowSeconds = Math.max(1, Math.ceil(windowMs / 1000));
+      return await incrementRedisRateWindow({
+        key: `nx:rl:${key}`,
+        limit,
+        windowSeconds,
+        redisUrl,
+      });
+    } catch {
+      // Fallback transparently to per-process memory bucket if Redis is temporarily offline
+    }
+  }
+  return checkRateLimit(key, limit, windowMs);
 }
 
 export function clearRateLimit(key?: string): void {
