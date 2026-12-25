@@ -12,7 +12,7 @@ import {
   getProviders,
 } from "@/lib/ai/config";
 import { probeOllamaHealth } from "@/lib/ai/providers/ollama";
-import { getUsageStore } from "@/lib/ai/usage";
+import { queryUsageAnalytics } from "@/lib/ai/usage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -77,9 +77,7 @@ export async function GET(req: NextRequest) {
     };
   });
 
-  const usageStore = getUsageStore();
-  const usageSummary = usageStore.getSummary();
-  const recentUsage = usageStore.getRecent(50);
+  const persistedUsage = await queryUsageAnalytics({ limit: 50 });
 
   return NextResponse.json(
     {
@@ -91,8 +89,11 @@ export async function GET(req: NextRequest) {
         anyAvailable: providers.some((p) => p.available),
         providers,
         usage: {
-          summary: usageSummary,
-          recent: recentUsage,
+          summary: persistedUsage.summary,
+          byModel: persistedUsage.byModel,
+          recent: persistedUsage.recent,
+          totals: persistedUsage.totals,
+          pricingAssumptions: persistedUsage.pricingAssumptions,
         },
       },
     },

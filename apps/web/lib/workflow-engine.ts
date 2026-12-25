@@ -116,6 +116,7 @@ async function executeSingleNode(params: {
   triggerType: string;
   userId: string;
   organizationId: string;
+  workflowExecutionId?: string;
   workflowInputSchema?: WorkflowFieldSchema | null;
   evalCtx: ExecutionEvalContext;
   signal: AbortSignal;
@@ -184,6 +185,8 @@ async function executeSingleNode(params: {
       const searchOut = await searchKnowledgeDocuments({
         query,
         organizationId,
+        userId,
+        operation: "search",
         mode: ragMode,
         topK,
       });
@@ -196,6 +199,7 @@ async function executeSingleNode(params: {
         const qa = await answerKnowledgeQuestion({
           query,
           organizationId,
+          userId,
           mode: ragMode,
           topK,
           model: typeof resolvedConfig.model === "string" ? resolvedConfig.model : undefined,
@@ -242,51 +246,110 @@ async function executeSingleNode(params: {
           : "auto";
       const responseFormat = resolvedConfig.responseFormat === "json" ? "json" : "text";
       const timeoutMs = Number(resolvedConfig.timeoutMs ?? 30_000);
+      const agentType = String(resolvedConfig.agentType ?? "agent");
+      const agentStartedAt = Date.now();
 
-      const aiRes = await completeWithFallback({
-        model: modelId,
-        systemPrompt,
-        messages: [
-          {
-            role: "user",
-            content: `${prompt}\n\nContext JSON:\n${upstreamSummary}`,
+      try {
+        const aiRes = await completeWithFallback({
+          model: modelId,
+          systemPrompt,
+          messages: [
+            {
+              role: "user",
+              content: `${prompt}\n\nContext JSON:\n${upstreamSummary}`,
+            },
+          ],
+          responseFormat,
+          timeoutMs,
+          usageContext: {
+            organizationId,
+            userId,
+            source: "workflow",
+            metadata: { workflowExecutionId: params.workflowExecutionId, nodeId: node.id, agentType },
           },
-        ],
-        responseFormat,
-        timeoutMs,
-      });
+        });
 
-      const modelDef = getModel(aiRes.model);
-      const costUsd = modelDef
-        ? (aiRes.usage.promptTokens * modelDef.costPer1kIn +
-            aiRes.usage.completionTokens * modelDef.costPer1kOut) /
-          1000
-        : 0;
+        const modelDef = getModel(aiRes.model);
+        const costUsd = modelDef
+          ? (aiRes.usage.promptTokens * modelDef.costPer1kIn +
+              aiRes.usage.completionTokens * modelDef.costPer1kOut) /
+            1000
+          : 0;
+        const durationMs = Date.now() - agentStartedAt;
 
-      let parsedJson: Record<string, unknown> | null = null;
-      if (responseFormat === "json") {
-        try {
-          const parsed = JSON.parse(aiRes.content);
-          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-            parsedJson = parsed as Record<string, unknown>;
+        await prisma.agentExecution
+          .create({
+            data: {
+              organizationId,
+              userId,
+              agentType,
+              agentName: node.label || agentType,
+              task: prompt.slice(0, 2000),
+              status: "completed",
+              success: true,
+              modelUsed: aiRes.model,
+              providerUsed: aiRes.provider,
+              tokensUsed: aiRes.usage.totalTokens,
+              costUsd: Number(costUsd.toFixed(6)),
+              durationMs,
+              retries: 0,
+              fallbackUsed: Boolean(aiRes.fellBack),
+              workflowExecutionId: params.workflowExecutionId ?? null,
+            },
+          })
+          .catch(() => undefined);
+
+        let parsedJson: Record<string, unknown> | null = null;
+        if (responseFormat === "json") {
+          try {
+            const parsed = JSON.parse(aiRes.content);
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              parsedJson = parsed as Record<string, unknown>;
+            }
+          } catch {
+            // Keep raw content if model returned text instead of strict JSON
           }
-        } catch {
-          // Keep raw content if model returned text instead of strict JSON
         }
-      }
 
-      return {
-        output: {
-          ...(parsedJson ?? {}),
-          summary: (parsedJson?.summary as string | undefined) ?? aiRes.content,
-          content: aiRes.content,
-          model: aiRes.model,
-          provider: aiRes.provider,
-          agentType: String(resolvedConfig.agentType ?? "agent"),
-        },
-        tokensUsed: aiRes.usage.totalTokens,
-        costUsd: Number(costUsd.toFixed(6)),
-      };
+        return {
+          output: {
+            ...(parsedJson ?? {}),
+            summary: (parsedJson?.summary as string | undefined) ?? aiRes.content,
+            content: aiRes.content,
+            model: aiRes.model,
+            provider: aiRes.provider,
+            agentType,
+          },
+          tokensUsed: aiRes.usage.totalTokens,
+          costUsd: Number(costUsd.toFixed(6)),
+        };
+      } catch (err) {
+        const durationMs = Date.now() - agentStartedAt;
+        const msg = err instanceof Error ? err.message : String(err);
+        await prisma.agentExecution
+          .create({
+            data: {
+              organizationId,
+              userId,
+              agentType,
+              agentName: node.label || agentType,
+              task: prompt.slice(0, 2000),
+              status: "failed",
+              success: false,
+              modelUsed: modelId,
+              providerUsed: "",
+              tokensUsed: 0,
+              costUsd: 0,
+              durationMs,
+              retries: 0,
+              fallbackUsed: false,
+              error: msg.slice(0, 1500),
+              workflowExecutionId: params.workflowExecutionId ?? null,
+            },
+          })
+          .catch(() => undefined);
+        throw err;
+      }
     }
 
     case "condition": {
@@ -504,7 +567,7 @@ async function executeNodeWithPolicies(params: {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const res = await Promise.race([
-        executeSingleNode({ ...params, signal: attemptAbort.signal }),
+        executeSingleNode({ ...params, workflowExecutionId: executionId, signal: attemptAbort.signal }),
         new Promise<never>((_resolve, reject) => {
           timer = setTimeout(() => {
             attemptAbort.abort();

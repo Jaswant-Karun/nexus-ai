@@ -64,6 +64,7 @@ export async function POST(req: NextRequest) {
   const citations = await gatherSourceCitations({
     query: queryText,
     organizationId: user.orgId,
+    userId: user.sub,
     attachments,
     memories,
     enableKnowledgeSearch: body.useRetrieval !== false,
@@ -89,6 +90,11 @@ export async function POST(req: NextRequest) {
     ...body,
     messages: contextMessages,
     systemPrompt: undefined,
+    usageContext: {
+      organizationId: user.orgId,
+      userId: user.sub,
+      source: "nexus_chat",
+    },
   };
 
   if (body.stream) {

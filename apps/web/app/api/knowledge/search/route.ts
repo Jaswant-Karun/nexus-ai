@@ -31,6 +31,8 @@ export async function POST(req: NextRequest) {
     const result = await searchKnowledgeDocuments({
       query,
       organizationId: auth.user.orgId,
+      userId: auth.user.sub,
+      operation: "search",
       mode: body?.mode ?? "hybrid",
       topK: Math.min(Math.max(body?.topK ?? 6, 1), 25),
       minScore: typeof body?.minScore === "number" ? body.minScore : 0.14,

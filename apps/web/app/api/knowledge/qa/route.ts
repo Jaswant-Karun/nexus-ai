@@ -30,6 +30,7 @@ export async function POST(req: NextRequest) {
     const qa = await answerKnowledgeQuestion({
       query,
       organizationId: auth.user.orgId,
+      userId: auth.user.sub,
       mode: body?.mode ?? "hybrid",
       topK: Math.min(Math.max(body?.topK ?? 5, 1), 15),
       minScore: typeof body?.minScore === "number" ? body.minScore : 0.18,

@@ -135,6 +135,9 @@ model Organization {
   projectActivities  ProjectActivity[]
   reports            Report[]
   reportShares       ReportShare[]
+  aiUsageEvents      AiUsageEvent[]
+  agentExecutions    AgentExecution[]
+  ragQueryLogs       RagQueryLog[]
 }
 
 model User {
@@ -182,6 +185,9 @@ model User {
   reportVersions     ReportVersion[]
   reportSharesSent   ReportShare[]        @relation("ReportSharedBy")
   reportSharesRecv   ReportShare[]        @relation("ReportSharedWith")
+  aiUsageEvents      AiUsageEvent[]
+  agentExecutions    AgentExecution[]
+  ragQueryLogs       RagQueryLog[]
 }
 
 model Agent {
@@ -975,5 +981,84 @@ model ReportShare {
 
   @@index([reportId, revokedAt])
   @@index([sharedWithUserId, revokedAt])
+}
+
+// ─── Persistent Platform & AI Usage Telemetry ────────────────────────────────
+
+model AiUsageEvent {
+  id               String        @id @default(cuid())
+  organizationId   String?
+  organization     Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  source           String        @default("chat") // chat | nexus_chat | nexus_agent | workflow | rag_qa | orchestration | job | agent | api
+  provider         String
+  model            String
+  category         String?
+  promptTokens     Int           @default(0)
+  completionTokens Int           @default(0)
+  totalTokens      Int           @default(0)
+  costUsd          Float         @default(0)
+  latencyMs        Int           @default(0)
+  success          Boolean       @default(true)
+  errorMessage     String?       @db.Text
+  metadata         Json?
+  createdAt        DateTime      @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([provider, model, createdAt])
+  @@index([source, createdAt])
+  @@index([userId, createdAt])
+}
+
+model AgentExecution {
+  id                  String       @id @default(cuid())
+  executionId         String?      @unique
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId              String?
+  user                User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  agentType           String
+  agentName           String
+  task                String       @db.Text
+  status              String       @default("completed") // completed | failed
+  success             Boolean      @default(true)
+  modelUsed           String       @default("")
+  providerUsed        String       @default("")
+  tokensUsed          Int          @default(0)
+  costUsd             Float        @default(0)
+  durationMs          Float        @default(0)
+  retries             Int          @default(0)
+  fallbackUsed        Boolean      @default(false)
+  error               String?      @db.Text
+  workflowExecutionId String?
+  createdAt           DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([agentType, createdAt])
+  @@index([workflowExecutionId])
+}
+
+model RagQueryLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  operation      String       @default("search") // search | qa | chat_retrieval
+  mode           String       @default("hybrid") // hybrid | semantic | keyword
+  query          String       @db.Text
+  hitCount       Int          @default(0)
+  grounded       Boolean?
+  reranked       Boolean      @default(false)
+  latencyMs      Int          @default(0)
+  modelUsed      String?
+  providerUsed   String?
+  status         String       @default("ok") // ok | no_hits | error
+  errorMessage   String?      @db.Text
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([operation, createdAt])
 }
 

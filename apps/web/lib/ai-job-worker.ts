@@ -335,6 +335,11 @@ async function runSummarizeJob(jobId: string, fileId: string): Promise<"complete
         model: "auto",
         temperature: 0.2,
         maxTokens: 220,
+        usageContext: {
+          organizationId: job.file.organizationId,
+          source: "job",
+          metadata: { jobId, fileId, jobType: job.jobType },
+        },
         messages: [
           { role: "system", content: "Summarize this document cleanly in 2-3 factual sentences." },
           { role: "user", content: text.slice(0, 6000) },

@@ -92,6 +92,8 @@ function recordAttempt(
   success: boolean,
   latencyMs: number,
   category?: TaskCategory,
+  usageContext?: ChatRequest["usageContext"],
+  errorMessage?: string,
 ) {
   const record: UsageRecord = {
     timestamp: new Date().toISOString(),
@@ -104,6 +106,11 @@ function recordAttempt(
     success,
     latencyMs,
     category,
+    organizationId: usageContext?.organizationId,
+    userId: usageContext?.userId,
+    source: usageContext?.source,
+    errorMessage,
+    metadata: usageContext?.metadata,
   };
   getUsageStore().record(record);
 }
@@ -174,6 +181,7 @@ export async function chat(req: ChatRequest): Promise<ChatResponse> {
         true,
         latencyMs,
         category,
+        req.usageContext,
       );
 
       return {
@@ -197,6 +205,8 @@ export async function chat(req: ChatRequest): Promise<ChatResponse> {
         false,
         latencyMs,
         category,
+        req.usageContext,
+        lastError.message,
       );
 
       // In a resilient multi-model system, continue trying remaining models in the chain
@@ -297,6 +307,7 @@ export async function* streamChat(
             true,
             latencyMs,
             category,
+            req.usageContext,
           );
 
           yield {
@@ -321,6 +332,8 @@ export async function* streamChat(
         false,
         latencyMs,
         category,
+        req.usageContext,
+        lastError.message,
       );
 
       if (!hasStreamed) {

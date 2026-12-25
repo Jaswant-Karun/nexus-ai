@@ -46,17 +46,16 @@ export type AiUsageEventMinAggregateOutputType = {
   id: string | null
   organizationId: string | null
   userId: string | null
+  source: string | null
   provider: string | null
   model: string | null
   category: string | null
-  source: string | null
   promptTokens: number | null
   completionTokens: number | null
   totalTokens: number | null
   costUsd: number | null
   latencyMs: number | null
   success: boolean | null
-  fellBack: boolean | null
   errorMessage: string | null
   createdAt: Date | null
 }
@@ -65,17 +64,16 @@ export type AiUsageEventMaxAggregateOutputType = {
   id: string | null
   organizationId: string | null
   userId: string | null
+  source: string | null
   provider: string | null
   model: string | null
   category: string | null
-  source: string | null
   promptTokens: number | null
   completionTokens: number | null
   totalTokens: number | null
   costUsd: number | null
   latencyMs: number | null
   success: boolean | null
-  fellBack: boolean | null
   errorMessage: string | null
   createdAt: Date | null
 }
@@ -84,18 +82,18 @@ export type AiUsageEventCountAggregateOutputType = {
   id: number
   organizationId: number
   userId: number
+  source: number
   provider: number
   model: number
   category: number
-  source: number
   promptTokens: number
   completionTokens: number
   totalTokens: number
   costUsd: number
   latencyMs: number
   success: number
-  fellBack: number
   errorMessage: number
+  metadata: number
   createdAt: number
   _all: number
 }
@@ -121,17 +119,16 @@ export type AiUsageEventMinAggregateInputType = {
   id?: true
   organizationId?: true
   userId?: true
+  source?: true
   provider?: true
   model?: true
   category?: true
-  source?: true
   promptTokens?: true
   completionTokens?: true
   totalTokens?: true
   costUsd?: true
   latencyMs?: true
   success?: true
-  fellBack?: true
   errorMessage?: true
   createdAt?: true
 }
@@ -140,17 +137,16 @@ export type AiUsageEventMaxAggregateInputType = {
   id?: true
   organizationId?: true
   userId?: true
+  source?: true
   provider?: true
   model?: true
   category?: true
-  source?: true
   promptTokens?: true
   completionTokens?: true
   totalTokens?: true
   costUsd?: true
   latencyMs?: true
   success?: true
-  fellBack?: true
   errorMessage?: true
   createdAt?: true
 }
@@ -159,18 +155,18 @@ export type AiUsageEventCountAggregateInputType = {
   id?: true
   organizationId?: true
   userId?: true
+  source?: true
   provider?: true
   model?: true
   category?: true
-  source?: true
   promptTokens?: true
   completionTokens?: true
   totalTokens?: true
   costUsd?: true
   latencyMs?: true
   success?: true
-  fellBack?: true
   errorMessage?: true
+  metadata?: true
   createdAt?: true
   _all?: true
 }
@@ -265,18 +261,18 @@ export type AiUsageEventGroupByOutputType = {
   id: string
   organizationId: string | null
   userId: string | null
+  source: string
   provider: string
   model: string
   category: string | null
-  source: string
   promptTokens: number
   completionTokens: number
   totalTokens: number
   costUsd: number
   latencyMs: number
   success: boolean
-  fellBack: boolean
   errorMessage: string | null
+  metadata: runtime.JsonValue | null
   createdAt: Date
   _count: AiUsageEventCountAggregateOutputType | null
   _avg: AiUsageEventAvgAggregateOutputType | null
@@ -307,18 +303,18 @@ export type AiUsageEventWhereInput = {
   id?: Prisma.StringFilter<"AiUsageEvent"> | string
   organizationId?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
   userId?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
+  source?: Prisma.StringFilter<"AiUsageEvent"> | string
   provider?: Prisma.StringFilter<"AiUsageEvent"> | string
   model?: Prisma.StringFilter<"AiUsageEvent"> | string
   category?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
-  source?: Prisma.StringFilter<"AiUsageEvent"> | string
   promptTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   completionTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   totalTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   costUsd?: Prisma.FloatFilter<"AiUsageEvent"> | number
   latencyMs?: Prisma.IntFilter<"AiUsageEvent"> | number
   success?: Prisma.BoolFilter<"AiUsageEvent"> | boolean
-  fellBack?: Prisma.BoolFilter<"AiUsageEvent"> | boolean
   errorMessage?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"AiUsageEvent">
   createdAt?: Prisma.DateTimeFilter<"AiUsageEvent"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -328,18 +324,18 @@ export type AiUsageEventOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   model?: Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
-  source?: Prisma.SortOrder
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   totalTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrder
   latencyMs?: Prisma.SortOrder
   success?: Prisma.SortOrder
-  fellBack?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
@@ -352,18 +348,18 @@ export type AiUsageEventWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.AiUsageEventWhereInput | Prisma.AiUsageEventWhereInput[]
   organizationId?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
   userId?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
+  source?: Prisma.StringFilter<"AiUsageEvent"> | string
   provider?: Prisma.StringFilter<"AiUsageEvent"> | string
   model?: Prisma.StringFilter<"AiUsageEvent"> | string
   category?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
-  source?: Prisma.StringFilter<"AiUsageEvent"> | string
   promptTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   completionTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   totalTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   costUsd?: Prisma.FloatFilter<"AiUsageEvent"> | number
   latencyMs?: Prisma.IntFilter<"AiUsageEvent"> | number
   success?: Prisma.BoolFilter<"AiUsageEvent"> | boolean
-  fellBack?: Prisma.BoolFilter<"AiUsageEvent"> | boolean
   errorMessage?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"AiUsageEvent">
   createdAt?: Prisma.DateTimeFilter<"AiUsageEvent"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -373,18 +369,18 @@ export type AiUsageEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   model?: Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
-  source?: Prisma.SortOrder
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   totalTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrder
   latencyMs?: Prisma.SortOrder
   success?: Prisma.SortOrder
-  fellBack?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AiUsageEventCountOrderByAggregateInput
   _avg?: Prisma.AiUsageEventAvgOrderByAggregateInput
@@ -400,35 +396,35 @@ export type AiUsageEventScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"AiUsageEvent"> | string
   organizationId?: Prisma.StringNullableWithAggregatesFilter<"AiUsageEvent"> | string | null
   userId?: Prisma.StringNullableWithAggregatesFilter<"AiUsageEvent"> | string | null
+  source?: Prisma.StringWithAggregatesFilter<"AiUsageEvent"> | string
   provider?: Prisma.StringWithAggregatesFilter<"AiUsageEvent"> | string
   model?: Prisma.StringWithAggregatesFilter<"AiUsageEvent"> | string
   category?: Prisma.StringNullableWithAggregatesFilter<"AiUsageEvent"> | string | null
-  source?: Prisma.StringWithAggregatesFilter<"AiUsageEvent"> | string
   promptTokens?: Prisma.IntWithAggregatesFilter<"AiUsageEvent"> | number
   completionTokens?: Prisma.IntWithAggregatesFilter<"AiUsageEvent"> | number
   totalTokens?: Prisma.IntWithAggregatesFilter<"AiUsageEvent"> | number
   costUsd?: Prisma.FloatWithAggregatesFilter<"AiUsageEvent"> | number
   latencyMs?: Prisma.IntWithAggregatesFilter<"AiUsageEvent"> | number
   success?: Prisma.BoolWithAggregatesFilter<"AiUsageEvent"> | boolean
-  fellBack?: Prisma.BoolWithAggregatesFilter<"AiUsageEvent"> | boolean
   errorMessage?: Prisma.StringNullableWithAggregatesFilter<"AiUsageEvent"> | string | null
+  metadata?: Prisma.JsonNullableWithAggregatesFilter<"AiUsageEvent">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AiUsageEvent"> | Date | string
 }
 
 export type AiUsageEventCreateInput = {
   id?: string
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutAiUsageEventsInput
   user?: Prisma.UserCreateNestedOneWithoutAiUsageEventsInput
@@ -438,35 +434,35 @@ export type AiUsageEventUncheckedCreateInput = {
   id?: string
   organizationId?: string | null
   userId?: string | null
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type AiUsageEventUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutAiUsageEventsNestedInput
   user?: Prisma.UserUpdateOneWithoutAiUsageEventsNestedInput
@@ -476,18 +472,18 @@ export type AiUsageEventUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -495,35 +491,35 @@ export type AiUsageEventCreateManyInput = {
   id?: string
   organizationId?: string | null
   userId?: string | null
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type AiUsageEventUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -531,18 +527,18 @@ export type AiUsageEventUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -560,18 +556,18 @@ export type AiUsageEventCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   model?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  source?: Prisma.SortOrder
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   totalTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrder
   latencyMs?: Prisma.SortOrder
   success?: Prisma.SortOrder
-  fellBack?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
+  metadata?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -587,17 +583,16 @@ export type AiUsageEventMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   model?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  source?: Prisma.SortOrder
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   totalTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrder
   latencyMs?: Prisma.SortOrder
   success?: Prisma.SortOrder
-  fellBack?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -606,17 +601,16 @@ export type AiUsageEventMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   model?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  source?: Prisma.SortOrder
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   totalTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrder
   latencyMs?: Prisma.SortOrder
   success?: Prisma.SortOrder
-  fellBack?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -715,18 +709,18 @@ export type AiUsageEventUncheckedUpdateManyWithoutUserNestedInput = {
 
 export type AiUsageEventCreateWithoutOrganizationInput = {
   id?: string
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutAiUsageEventsInput
 }
@@ -734,18 +728,18 @@ export type AiUsageEventCreateWithoutOrganizationInput = {
 export type AiUsageEventUncheckedCreateWithoutOrganizationInput = {
   id?: string
   userId?: string | null
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -782,35 +776,35 @@ export type AiUsageEventScalarWhereInput = {
   id?: Prisma.StringFilter<"AiUsageEvent"> | string
   organizationId?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
   userId?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
+  source?: Prisma.StringFilter<"AiUsageEvent"> | string
   provider?: Prisma.StringFilter<"AiUsageEvent"> | string
   model?: Prisma.StringFilter<"AiUsageEvent"> | string
   category?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
-  source?: Prisma.StringFilter<"AiUsageEvent"> | string
   promptTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   completionTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   totalTokens?: Prisma.IntFilter<"AiUsageEvent"> | number
   costUsd?: Prisma.FloatFilter<"AiUsageEvent"> | number
   latencyMs?: Prisma.IntFilter<"AiUsageEvent"> | number
   success?: Prisma.BoolFilter<"AiUsageEvent"> | boolean
-  fellBack?: Prisma.BoolFilter<"AiUsageEvent"> | boolean
   errorMessage?: Prisma.StringNullableFilter<"AiUsageEvent"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"AiUsageEvent">
   createdAt?: Prisma.DateTimeFilter<"AiUsageEvent"> | Date | string
 }
 
 export type AiUsageEventCreateWithoutUserInput = {
   id?: string
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutAiUsageEventsInput
 }
@@ -818,18 +812,18 @@ export type AiUsageEventCreateWithoutUserInput = {
 export type AiUsageEventUncheckedCreateWithoutUserInput = {
   id?: string
   organizationId?: string | null
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -862,35 +856,35 @@ export type AiUsageEventUpdateManyWithWhereWithoutUserInput = {
 export type AiUsageEventCreateManyOrganizationInput = {
   id?: string
   userId?: string | null
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type AiUsageEventUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutAiUsageEventsNestedInput
 }
@@ -898,71 +892,71 @@ export type AiUsageEventUpdateWithoutOrganizationInput = {
 export type AiUsageEventUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiUsageEventUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiUsageEventCreateManyUserInput = {
   id?: string
   organizationId?: string | null
+  source?: string
   provider: string
   model: string
   category?: string | null
-  source?: string
   promptTokens?: number
   completionTokens?: number
   totalTokens?: number
   costUsd?: number
   latencyMs?: number
   success?: boolean
-  fellBack?: boolean
   errorMessage?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type AiUsageEventUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutAiUsageEventsNestedInput
 }
@@ -970,36 +964,36 @@ export type AiUsageEventUpdateWithoutUserInput = {
 export type AiUsageEventUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiUsageEventUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  source?: Prisma.StringFieldUpdateOperationsInput | string
   promptTokens?: Prisma.IntFieldUpdateOperationsInput | number
   completionTokens?: Prisma.IntFieldUpdateOperationsInput | number
   totalTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.FloatFieldUpdateOperationsInput | number
   latencyMs?: Prisma.IntFieldUpdateOperationsInput | number
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  fellBack?: Prisma.BoolFieldUpdateOperationsInput | boolean
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1009,18 +1003,18 @@ export type AiUsageEventSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   organizationId?: boolean
   userId?: boolean
+  source?: boolean
   provider?: boolean
   model?: boolean
   category?: boolean
-  source?: boolean
   promptTokens?: boolean
   completionTokens?: boolean
   totalTokens?: boolean
   costUsd?: boolean
   latencyMs?: boolean
   success?: boolean
-  fellBack?: boolean
   errorMessage?: boolean
+  metadata?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.AiUsageEvent$organizationArgs<ExtArgs>
   user?: boolean | Prisma.AiUsageEvent$userArgs<ExtArgs>
@@ -1030,18 +1024,18 @@ export type AiUsageEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   organizationId?: boolean
   userId?: boolean
+  source?: boolean
   provider?: boolean
   model?: boolean
   category?: boolean
-  source?: boolean
   promptTokens?: boolean
   completionTokens?: boolean
   totalTokens?: boolean
   costUsd?: boolean
   latencyMs?: boolean
   success?: boolean
-  fellBack?: boolean
   errorMessage?: boolean
+  metadata?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.AiUsageEvent$organizationArgs<ExtArgs>
   user?: boolean | Prisma.AiUsageEvent$userArgs<ExtArgs>
@@ -1051,18 +1045,18 @@ export type AiUsageEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   organizationId?: boolean
   userId?: boolean
+  source?: boolean
   provider?: boolean
   model?: boolean
   category?: boolean
-  source?: boolean
   promptTokens?: boolean
   completionTokens?: boolean
   totalTokens?: boolean
   costUsd?: boolean
   latencyMs?: boolean
   success?: boolean
-  fellBack?: boolean
   errorMessage?: boolean
+  metadata?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.AiUsageEvent$organizationArgs<ExtArgs>
   user?: boolean | Prisma.AiUsageEvent$userArgs<ExtArgs>
@@ -1072,22 +1066,22 @@ export type AiUsageEventSelectScalar = {
   id?: boolean
   organizationId?: boolean
   userId?: boolean
+  source?: boolean
   provider?: boolean
   model?: boolean
   category?: boolean
-  source?: boolean
   promptTokens?: boolean
   completionTokens?: boolean
   totalTokens?: boolean
   costUsd?: boolean
   latencyMs?: boolean
   success?: boolean
-  fellBack?: boolean
   errorMessage?: boolean
+  metadata?: boolean
   createdAt?: boolean
 }
 
-export type AiUsageEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "provider" | "model" | "category" | "source" | "promptTokens" | "completionTokens" | "totalTokens" | "costUsd" | "latencyMs" | "success" | "fellBack" | "errorMessage" | "createdAt", ExtArgs["result"]["aiUsageEvent"]>
+export type AiUsageEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "source" | "provider" | "model" | "category" | "promptTokens" | "completionTokens" | "totalTokens" | "costUsd" | "latencyMs" | "success" | "errorMessage" | "metadata" | "createdAt", ExtArgs["result"]["aiUsageEvent"]>
 export type AiUsageEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.AiUsageEvent$organizationArgs<ExtArgs>
   user?: boolean | Prisma.AiUsageEvent$userArgs<ExtArgs>
@@ -1111,18 +1105,18 @@ export type $AiUsageEventPayload<ExtArgs extends runtime.Types.Extensions.Intern
     id: string
     organizationId: string | null
     userId: string | null
+    source: string
     provider: string
     model: string
     category: string | null
-    source: string
     promptTokens: number
     completionTokens: number
     totalTokens: number
     costUsd: number
     latencyMs: number
     success: boolean
-    fellBack: boolean
     errorMessage: string | null
+    metadata: runtime.JsonValue | null
     createdAt: Date
   }, ExtArgs["result"]["aiUsageEvent"]>
   composites: {}
@@ -1552,18 +1546,18 @@ export interface AiUsageEventFieldRefs {
   readonly id: Prisma.FieldRef<"AiUsageEvent", 'String'>
   readonly organizationId: Prisma.FieldRef<"AiUsageEvent", 'String'>
   readonly userId: Prisma.FieldRef<"AiUsageEvent", 'String'>
+  readonly source: Prisma.FieldRef<"AiUsageEvent", 'String'>
   readonly provider: Prisma.FieldRef<"AiUsageEvent", 'String'>
   readonly model: Prisma.FieldRef<"AiUsageEvent", 'String'>
   readonly category: Prisma.FieldRef<"AiUsageEvent", 'String'>
-  readonly source: Prisma.FieldRef<"AiUsageEvent", 'String'>
   readonly promptTokens: Prisma.FieldRef<"AiUsageEvent", 'Int'>
   readonly completionTokens: Prisma.FieldRef<"AiUsageEvent", 'Int'>
   readonly totalTokens: Prisma.FieldRef<"AiUsageEvent", 'Int'>
   readonly costUsd: Prisma.FieldRef<"AiUsageEvent", 'Float'>
   readonly latencyMs: Prisma.FieldRef<"AiUsageEvent", 'Int'>
   readonly success: Prisma.FieldRef<"AiUsageEvent", 'Boolean'>
-  readonly fellBack: Prisma.FieldRef<"AiUsageEvent", 'Boolean'>
   readonly errorMessage: Prisma.FieldRef<"AiUsageEvent", 'String'>
+  readonly metadata: Prisma.FieldRef<"AiUsageEvent", 'Json'>
   readonly createdAt: Prisma.FieldRef<"AiUsageEvent", 'DateTime'>
 }
     

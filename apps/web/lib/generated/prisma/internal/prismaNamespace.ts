@@ -435,7 +435,9 @@ export const ModelName = {
   Report: 'Report',
   ReportVersion: 'ReportVersion',
   ReportShare: 'ReportShare',
-  AiUsageEvent: 'AiUsageEvent'
+  AiUsageEvent: 'AiUsageEvent',
+  AgentExecution: 'AgentExecution',
+  RagQueryLog: 'RagQueryLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -451,7 +453,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "agent" | "conversation" | "message" | "project" | "projectMember" | "conversationMemory" | "memoryPolicy" | "knowledgeEntity" | "knowledgeRelationship" | "workflow" | "knowledgeDocument" | "knowledgeChunk" | "storageFolder" | "storageFile" | "fileVersion" | "fileShare" | "aiProcessingJob" | "accessLog" | "chatTrainingSample" | "userSession" | "verificationToken" | "organizationInvitation" | "apiToken" | "securityAuditLog" | "searchLog" | "savedSearch" | "workflowVersion" | "workflowExecution" | "workflowNodeExecution" | "workflowExecutionLog" | "workflowSchedule" | "projectTask" | "projectActivity" | "report" | "reportVersion" | "reportShare" | "aiUsageEvent"
+    modelProps: "organization" | "user" | "agent" | "conversation" | "message" | "project" | "projectMember" | "conversationMemory" | "memoryPolicy" | "knowledgeEntity" | "knowledgeRelationship" | "workflow" | "knowledgeDocument" | "knowledgeChunk" | "storageFolder" | "storageFile" | "fileVersion" | "fileShare" | "aiProcessingJob" | "accessLog" | "chatTrainingSample" | "userSession" | "verificationToken" | "organizationInvitation" | "apiToken" | "securityAuditLog" | "searchLog" | "savedSearch" | "workflowVersion" | "workflowExecution" | "workflowNodeExecution" | "workflowExecutionLog" | "workflowSchedule" | "projectTask" | "projectActivity" | "report" | "reportVersion" | "reportShare" | "aiUsageEvent" | "agentExecution" | "ragQueryLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3341,6 +3343,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AgentExecution: {
+      payload: Prisma.$AgentExecutionPayload<ExtArgs>
+      fields: Prisma.AgentExecutionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgentExecutionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgentExecutionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>
+        }
+        findFirst: {
+          args: Prisma.AgentExecutionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgentExecutionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>
+        }
+        findMany: {
+          args: Prisma.AgentExecutionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>[]
+        }
+        create: {
+          args: Prisma.AgentExecutionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>
+        }
+        createMany: {
+          args: Prisma.AgentExecutionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AgentExecutionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>[]
+        }
+        delete: {
+          args: Prisma.AgentExecutionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>
+        }
+        update: {
+          args: Prisma.AgentExecutionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgentExecutionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgentExecutionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AgentExecutionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AgentExecutionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentExecutionPayload>
+        }
+        aggregate: {
+          args: Prisma.AgentExecutionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgentExecution>
+        }
+        groupBy: {
+          args: Prisma.AgentExecutionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentExecutionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgentExecutionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentExecutionCountAggregateOutputType> | number
+        }
+      }
+    }
+    RagQueryLog: {
+      payload: Prisma.$RagQueryLogPayload<ExtArgs>
+      fields: Prisma.RagQueryLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RagQueryLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RagQueryLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>
+        }
+        findFirst: {
+          args: Prisma.RagQueryLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RagQueryLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>
+        }
+        findMany: {
+          args: Prisma.RagQueryLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>[]
+        }
+        create: {
+          args: Prisma.RagQueryLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>
+        }
+        createMany: {
+          args: Prisma.RagQueryLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RagQueryLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>[]
+        }
+        delete: {
+          args: Prisma.RagQueryLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>
+        }
+        update: {
+          args: Prisma.RagQueryLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.RagQueryLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RagQueryLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RagQueryLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.RagQueryLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagQueryLogPayload>
+        }
+        aggregate: {
+          args: Prisma.RagQueryLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRagQueryLog>
+        }
+        groupBy: {
+          args: Prisma.RagQueryLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RagQueryLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RagQueryLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RagQueryLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4092,22 +4242,68 @@ export const AiUsageEventScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   userId: 'userId',
+  source: 'source',
   provider: 'provider',
   model: 'model',
   category: 'category',
-  source: 'source',
   promptTokens: 'promptTokens',
   completionTokens: 'completionTokens',
   totalTokens: 'totalTokens',
   costUsd: 'costUsd',
   latencyMs: 'latencyMs',
   success: 'success',
-  fellBack: 'fellBack',
   errorMessage: 'errorMessage',
+  metadata: 'metadata',
   createdAt: 'createdAt'
 } as const
 
 export type AiUsageEventScalarFieldEnum = (typeof AiUsageEventScalarFieldEnum)[keyof typeof AiUsageEventScalarFieldEnum]
+
+
+export const AgentExecutionScalarFieldEnum = {
+  id: 'id',
+  executionId: 'executionId',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  agentType: 'agentType',
+  agentName: 'agentName',
+  task: 'task',
+  status: 'status',
+  success: 'success',
+  modelUsed: 'modelUsed',
+  providerUsed: 'providerUsed',
+  tokensUsed: 'tokensUsed',
+  costUsd: 'costUsd',
+  durationMs: 'durationMs',
+  retries: 'retries',
+  fallbackUsed: 'fallbackUsed',
+  error: 'error',
+  workflowExecutionId: 'workflowExecutionId',
+  createdAt: 'createdAt'
+} as const
+
+export type AgentExecutionScalarFieldEnum = (typeof AgentExecutionScalarFieldEnum)[keyof typeof AgentExecutionScalarFieldEnum]
+
+
+export const RagQueryLogScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  operation: 'operation',
+  mode: 'mode',
+  query: 'query',
+  hitCount: 'hitCount',
+  grounded: 'grounded',
+  reranked: 'reranked',
+  latencyMs: 'latencyMs',
+  modelUsed: 'modelUsed',
+  providerUsed: 'providerUsed',
+  status: 'status',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt'
+} as const
+
+export type RagQueryLogScalarFieldEnum = (typeof RagQueryLogScalarFieldEnum)[keyof typeof RagQueryLogScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -4626,6 +4822,8 @@ export type GlobalOmitConfig = {
   reportVersion?: Prisma.ReportVersionOmit
   reportShare?: Prisma.ReportShareOmit
   aiUsageEvent?: Prisma.AiUsageEventOmit
+  agentExecution?: Prisma.AgentExecutionOmit
+  ragQueryLog?: Prisma.RagQueryLogOmit
 }
 
 /* Types for Logging */

@@ -89,7 +89,9 @@ export const ModelName = {
   Report: 'Report',
   ReportVersion: 'ReportVersion',
   ReportShare: 'ReportShare',
-  AiUsageEvent: 'AiUsageEvent'
+  AiUsageEvent: 'AiUsageEvent',
+  AgentExecution: 'AgentExecution',
+  RagQueryLog: 'RagQueryLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -820,22 +822,68 @@ export const AiUsageEventScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   userId: 'userId',
+  source: 'source',
   provider: 'provider',
   model: 'model',
   category: 'category',
-  source: 'source',
   promptTokens: 'promptTokens',
   completionTokens: 'completionTokens',
   totalTokens: 'totalTokens',
   costUsd: 'costUsd',
   latencyMs: 'latencyMs',
   success: 'success',
-  fellBack: 'fellBack',
   errorMessage: 'errorMessage',
+  metadata: 'metadata',
   createdAt: 'createdAt'
 } as const
 
 export type AiUsageEventScalarFieldEnum = (typeof AiUsageEventScalarFieldEnum)[keyof typeof AiUsageEventScalarFieldEnum]
+
+
+export const AgentExecutionScalarFieldEnum = {
+  id: 'id',
+  executionId: 'executionId',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  agentType: 'agentType',
+  agentName: 'agentName',
+  task: 'task',
+  status: 'status',
+  success: 'success',
+  modelUsed: 'modelUsed',
+  providerUsed: 'providerUsed',
+  tokensUsed: 'tokensUsed',
+  costUsd: 'costUsd',
+  durationMs: 'durationMs',
+  retries: 'retries',
+  fallbackUsed: 'fallbackUsed',
+  error: 'error',
+  workflowExecutionId: 'workflowExecutionId',
+  createdAt: 'createdAt'
+} as const
+
+export type AgentExecutionScalarFieldEnum = (typeof AgentExecutionScalarFieldEnum)[keyof typeof AgentExecutionScalarFieldEnum]
+
+
+export const RagQueryLogScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  operation: 'operation',
+  mode: 'mode',
+  query: 'query',
+  hitCount: 'hitCount',
+  grounded: 'grounded',
+  reranked: 'reranked',
+  latencyMs: 'latencyMs',
+  modelUsed: 'modelUsed',
+  providerUsed: 'providerUsed',
+  status: 'status',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt'
+} as const
+
+export type RagQueryLogScalarFieldEnum = (typeof RagQueryLogScalarFieldEnum)[keyof typeof RagQueryLogScalarFieldEnum]
 
 
 export const SortOrder = {

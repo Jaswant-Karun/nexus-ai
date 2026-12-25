@@ -188,6 +188,7 @@ export async function POST(req: NextRequest) {
   const citations = await gatherSourceCitations({
     query: latestUserMessage.content,
     organizationId: user.orgId,
+    userId: user.sub,
     attachments: resolvedAttachments,
     memories,
     enableKnowledgeSearch: useRetrieval,
@@ -208,6 +209,12 @@ export async function POST(req: NextRequest) {
     ...body,
     messages: contextMessages,
     systemPrompt: undefined, // already merged into contextMessages[0]
+    usageContext: {
+      organizationId: user.orgId,
+      userId: user.sub,
+      source: "chat",
+      metadata: { conversationId: conversation.id },
+    },
   };
 
   // ── Streaming response (SSE) ──

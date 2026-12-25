@@ -236,3 +236,13 @@ export type ReportShare = Prisma.ReportShareModel
  * 
  */
 export type AiUsageEvent = Prisma.AiUsageEventModel
+/**
+ * Model AgentExecution
+ * 
+ */
+export type AgentExecution = Prisma.AgentExecutionModel
+/**
+ * Model RagQueryLog
+ * 
+ */
+export type RagQueryLog = Prisma.RagQueryLogModel

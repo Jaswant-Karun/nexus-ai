@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/rbac";
 import { proxyToUpstream, resolveRequestId } from "@/lib/backend-client";
+import { prisma } from "@/lib/prisma";
+import { trackUsageEvent } from "@/lib/ai/usage";
+import type { ProviderId } from "@/lib/ai/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +46,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  return proxyToUpstream({
+  const startedAt = Date.now();
+  const upstreamRes = await proxyToUpstream({
     service: "ai-service",
     path: "/api/v1/agents/run",
     req,
@@ -66,4 +70,73 @@ export async function POST(req: NextRequest) {
     timeoutMs: 65_000,
     requestId,
   });
+
+  if (process.env.DATABASE_URL?.trim()) {
+    const payload = (await upstreamRes.clone().json().catch(() => null)) as {
+      execution_id?: string;
+      agent?: string;
+      agent_type?: string;
+      status?: string;
+      success?: boolean;
+      model_used?: string;
+      provider_used?: string;
+      tokens_used?: number;
+      cost_usd?: number;
+      duration_ms?: number;
+      retries?: number;
+      fallback_used?: boolean;
+      error?: string | null;
+    } | null;
+
+    if (payload && (payload.execution_id || payload.agent_type)) {
+      const success = Boolean(payload.success && upstreamRes.ok);
+      const durationMs = Number(payload.duration_ms ?? Date.now() - startedAt);
+      const tokensUsed = Number(payload.tokens_used ?? 0);
+      const costUsd = Number(payload.cost_usd ?? 0);
+      const providerUsed = (payload.provider_used || "unknown") as ProviderId;
+      const modelUsed = payload.model_used || body.model || "auto";
+
+      await prisma.agentExecution
+        .create({
+          data: {
+            executionId: payload.execution_id ?? undefined,
+            organizationId: auth.user.orgId,
+            userId: auth.user.sub,
+            agentType: payload.agent_type ?? agentType,
+            agentName: payload.agent ?? agentType,
+            task: task.slice(0, 2000),
+            status: payload.status ?? (success ? "completed" : "failed"),
+            success,
+            modelUsed,
+            providerUsed,
+            tokensUsed,
+            costUsd,
+            durationMs,
+            retries: Number(payload.retries ?? 0),
+            fallbackUsed: Boolean(payload.fallback_used),
+            error: payload.error ?? null,
+          },
+        })
+        .catch(() => undefined);
+
+      void trackUsageEvent({
+        timestamp: new Date().toISOString(),
+        provider: providerUsed,
+        model: modelUsed,
+        promptTokens: Math.round(tokensUsed * 0.6),
+        completionTokens: Math.max(0, tokensUsed - Math.round(tokensUsed * 0.6)),
+        totalTokens: tokensUsed,
+        costUsd,
+        success,
+        latencyMs: Math.round(durationMs),
+        organizationId: auth.user.orgId,
+        userId: auth.user.sub,
+        source: "agent",
+        errorMessage: payload.error ?? undefined,
+        metadata: { agentType: payload.agent_type ?? agentType, executionId: payload.execution_id },
+      });
+    }
+  }
+
+  return upstreamRes;
 }

@@ -18,10 +18,12 @@ export async function GET(req: NextRequest) {
         _count: true,
         _sum:   { sizeBytes: true },
       }),
-      prisma.aiProcessingJob.count({ where: { status: "COMPLETED" } }),
-      prisma.agent.count({  where: { organizationId: user.orgId } }),
+      prisma.aiProcessingJob.count({
+        where: { status: "COMPLETED", file: { organizationId: user.orgId } },
+      }),
+      prisma.agent.count({ where: { organizationId: user.orgId } }),
       prisma.conversation.count({ where: { user: { organizationId: user.orgId } } }),
-      prisma.knowledgeDocument.count(),
+      prisma.knowledgeDocument.count({ where: { organizationId: user.orgId } }),
     ]);
 
     const usedStorageBytes = Number(fileStats._sum.sizeBytes ?? 0);

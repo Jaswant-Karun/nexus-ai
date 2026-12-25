@@ -17,6 +17,7 @@ export interface SourceCitation {
 export async function gatherSourceCitations(params: {
   query: string;
   organizationId: string;
+  userId?: string;
   attachments: ChatAttachmentMeta[];
   memories: RecalledMemory[];
   enableKnowledgeSearch?: boolean;
@@ -48,6 +49,8 @@ export async function gatherSourceCitations(params: {
       const search = await searchKnowledgeDocuments({
         query: params.query,
         organizationId: params.organizationId,
+        userId: params.userId,
+        operation: "chat_retrieval",
         mode: "hybrid",
         topK: 4,
         minScore: 0.18,

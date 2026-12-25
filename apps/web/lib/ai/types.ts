@@ -42,6 +42,13 @@ export interface TokenUsage {
   totalTokens: number;
 }
 
+export interface UsageContext {
+  organizationId?: string;
+  userId?: string;
+  source?: string;
+  metadata?: Record<string, unknown>;
+}
+
 // ─── Request / Response ───────────────────────────────────────────────────────
 
 export interface ChatRequest {
@@ -68,6 +75,8 @@ export interface ChatRequest {
   useMemory?: boolean;
   useRetrieval?: boolean;
   retryOfMessageId?: string;
+  /** Attribution context for persistent AI usage analytics. */
+  usageContext?: UsageContext;
 }
 
 export interface ChatResponse {
@@ -150,6 +159,11 @@ export interface UsageRecord {
   success: boolean;
   latencyMs: number;
   category?: TaskCategory;
+  organizationId?: string;
+  userId?: string;
+  source?: string;
+  errorMessage?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export interface UsageSummary {

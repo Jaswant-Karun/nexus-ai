@@ -21,6 +21,7 @@ import { streamChat, anyProvidersConfigured } from "@/lib/ai/nexus";
 import { getModel } from "@/lib/ai/config";
 import { ProviderError } from "@/lib/ai/errors";
 import { classifyAndInfer } from "@/lib/ai/local-ml-engine";
+import { trackUsageEvent } from "@/lib/ai/usage";
 import { prisma } from "@/lib/prisma";
 
 export const runtime    = "nodejs";
@@ -295,6 +296,10 @@ export async function POST(req: NextRequest) {
       let providerUsed: string = registeredModel?.provider ?? "ollama";
       let totalTokens = 0;
 
+      let usedCloudRouter = false;
+      let promptTokensUsed = 0;
+      let completionTokensUsed = 0;
+
       try {
         // 1. Send concise task status immediately (no fake chain-of-thought delays)
         send({ type: "status", status: `Analyzing ${domain.replace("_", " ")} request` });
@@ -361,7 +366,9 @@ export async function POST(req: NextRequest) {
                     }
 
                     if (chunk.done) {
-                      totalTokens = (chunk.prompt_eval_count ?? 0) + (chunk.eval_count ?? 0);
+                      promptTokensUsed = chunk.prompt_eval_count ?? 0;
+                      completionTokensUsed = chunk.eval_count ?? 0;
+                      totalTokens = promptTokensUsed + completionTokensUsed;
                     }
                   } catch { /* skip malformed line */ }
                 }
@@ -375,6 +382,7 @@ export async function POST(req: NextRequest) {
           const targetModel = registeredModel?.id ?? "auto";
           modelUsed = registeredModel?.name ?? "NEXUS Cloud Intelligence";
           providerUsed = registeredModel?.provider ?? "nexus_multi_model";
+          usedCloudRouter = true;
           const chatReqMessages = [
             { role: "system" as const, content: systemContent },
             ...history.map(h => ({ role: (h.role === "assistant" ? "assistant" : "user") as "user" | "assistant", content: h.content })),
@@ -382,7 +390,16 @@ export async function POST(req: NextRequest) {
           ];
 
           try {
-            for await (const chunk of streamChat({ model: targetModel, messages: chatReqMessages })) {
+            for await (const chunk of streamChat({
+              model: targetModel,
+              messages: chatReqMessages,
+              usageContext: {
+                organizationId: user.orgId,
+                userId: user.sub,
+                source: "nexus_agent",
+                metadata: { clientSource, domain },
+              },
+            })) {
               if (chunk.type === "delta" && chunk.content) {
                 fullResponse += chunk.content;
                 send({ type: "delta", content: chunk.content });
@@ -406,6 +423,7 @@ export async function POST(req: NextRequest) {
 
         // 4. Final Fallback: Autonomous On-Device ML-Core Engine
         if (!fullResponse) {
+          usedCloudRouter = false;
           modelUsed = "NEXUS ML-Core Engine (Autonomous)";
           providerUsed = "nexus_local_ml";
           const mlResult = classifyAndInfer(message);
@@ -415,8 +433,28 @@ export async function POST(req: NextRequest) {
           totalTokens = mlResult.tokensCount;
         }
 
-        const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+        const latencyMs = Date.now() - startTime;
+        const elapsed = (latencyMs / 1000).toFixed(2);
         const elapsedSec = parseFloat(elapsed);
+
+        if (!usedCloudRouter) {
+          const finalTotal = totalTokens || Math.max(1, Math.round(fullResponse.length / 4));
+          void trackUsageEvent({
+            timestamp: new Date().toISOString(),
+            provider: (providerUsed === "ollama" ? "ollama" : "ollama"),
+            model: modelUsed,
+            promptTokens: promptTokensUsed,
+            completionTokens: completionTokensUsed || finalTotal,
+            totalTokens: finalTotal,
+            costUsd: 0,
+            success: true,
+            latencyMs,
+            organizationId: user.orgId,
+            userId: user.sub,
+            source: "nexus_agent",
+            metadata: { engine: providerUsed, clientSource, domain },
+          });
+        }
 
         // 5. Collect User Data & Save to Database for Training / Feedback
         const sampleId = await recordTrainingSample({

@@ -794,11 +794,15 @@ function lexicalScore(queryTerms: string[], passage: string): number {
 export async function searchKnowledgeDocuments(params: {
   query: string;
   organizationId: string;
+  userId?: string;
+  operation?: "search" | "qa" | "chat_retrieval";
+  skipRagLog?: boolean;
   mode?: "hybrid" | "semantic" | "keyword";
   topK?: number;
   minScore?: number;
   rerank?: boolean;
 }): Promise<{ hits: RetrievedChunkHit[]; modeUsed: "hybrid" | "semantic" | "keyword"; reranked: boolean }> {
+  const startMs = Date.now();
   const query = params.query.trim();
   if (!query) return { hits: [], modeUsed: params.mode ?? "hybrid", reranked: false };
 
@@ -959,21 +963,43 @@ export async function searchKnowledgeDocuments(params: {
         ? "keyword"
         : requestedMode;
 
+  if (!params.skipRagLog && process.env.DATABASE_URL?.trim()) {
+    await prisma.ragQueryLog
+      .create({
+        data: {
+          organizationId: params.organizationId,
+          userId: params.userId ?? null,
+          operation: params.operation ?? "search",
+          mode: modeUsed,
+          query: query.slice(0, 1000),
+          hitCount: finalHits.length,
+          reranked,
+          latencyMs: Math.max(0, Date.now() - startMs),
+          status: finalHits.length > 0 ? "ok" : "no_hits",
+        },
+      })
+      .catch(() => undefined);
+  }
+
   return { hits: finalHits, modeUsed, reranked };
 }
 
 export async function answerKnowledgeQuestion(params: {
   query: string;
   organizationId: string;
+  userId?: string;
   mode?: "hybrid" | "semantic" | "keyword";
   topK?: number;
   minScore?: number;
   rerank?: boolean;
   model?: string;
 }): Promise<GroundedRagAnswer> {
+  const qaStartMs = Date.now();
   const search = await searchKnowledgeDocuments({
     query: params.query,
     organizationId: params.organizationId,
+    userId: params.userId,
+    skipRagLog: true,
     mode: params.mode ?? "hybrid",
     topK: params.topK ?? 5,
     minScore: params.minScore ?? 0.2,
@@ -981,6 +1007,24 @@ export async function answerKnowledgeQuestion(params: {
   });
 
   if (search.hits.length === 0) {
+    if (process.env.DATABASE_URL?.trim()) {
+      await prisma.ragQueryLog
+        .create({
+          data: {
+            organizationId: params.organizationId,
+            userId: params.userId ?? null,
+            operation: "qa",
+            mode: search.modeUsed,
+            query: params.query.trim().slice(0, 1000),
+            hitCount: 0,
+            grounded: false,
+            reranked: search.reranked,
+            latencyMs: Math.max(0, Date.now() - qaStartMs),
+            status: "no_hits",
+          },
+        })
+        .catch(() => undefined);
+    }
     return {
       query: params.query,
       answer: "No relevant documents matched your query in this organization's indexed knowledge base.",
@@ -1001,6 +1045,12 @@ export async function answerKnowledgeQuestion(params: {
     model: params.model ?? "auto",
     temperature: 0.2,
     maxTokens: 900,
+    usageContext: {
+      organizationId: params.organizationId,
+      userId: params.userId,
+      source: "rag_qa",
+      metadata: { mode: search.modeUsed, hitCount: search.hits.length },
+    },
     messages: [
       {
         role: "system",
@@ -1022,6 +1072,27 @@ export async function answerKnowledgeQuestion(params: {
   const uniqueCited = Array.from(new Set(citedIndices));
   const usedCitations =
     uniqueCited.length > 0 ? uniqueCited.map((idx) => search.hits[idx - 1]) : search.hits.slice(0, Math.min(3, search.hits.length));
+
+  if (process.env.DATABASE_URL?.trim()) {
+    await prisma.ragQueryLog
+      .create({
+        data: {
+          organizationId: params.organizationId,
+          userId: params.userId ?? null,
+          operation: "qa",
+          mode: search.modeUsed,
+          query: params.query.trim().slice(0, 1000),
+          hitCount: search.hits.length,
+          grounded: true,
+          reranked: search.reranked,
+          latencyMs: Math.max(0, Date.now() - qaStartMs),
+          modelUsed: llm.model,
+          providerUsed: llm.provider,
+          status: "ok",
+        },
+      })
+      .catch(() => undefined);
+  }
 
   return {
     query: params.query,
