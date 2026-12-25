@@ -4,14 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../../config/api_config.dart';
-import '../../core/local_ml_engine.dart';
 import '../../services/ai_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/chat_service.dart';
+import '../../services/connectivity_service.dart';
+import '../../services/file_transfer_service.dart';
+import '../../services/preferences_service.dart';
 import '../../services/streak_service.dart';
+import '../../widgets/nexus_state_views.dart';
 
 class ChatScreenPage extends StatefulWidget {
-  const ChatScreenPage({super.key});
+  final String? initialConversationId;
+
+  const ChatScreenPage({super.key, this.initialConversationId});
 
   @override
   State<ChatScreenPage> createState() => _ChatScreenPageState();
@@ -51,7 +56,7 @@ class _ChatScreenPageState extends State<ChatScreenPage>
 
   List<Map<String, String>> _modelOptions = [
     {'id': 'auto', 'label': 'Nexus Auto'},
-    {'id': 'NEXUS ML-Core', 'label': 'On-Device ML'},
+    {'id': 'NEXUS ML-Core', 'label': 'On-Device Ref (Offline)'},
   ];
 
   final List<Map<String, dynamic>> _pendingAttachments = [];
@@ -80,7 +85,24 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
   @override
   void initState() {
     super.initState();
-    _checkServerStatus();
+    _initPreferencesAndServer();
+  }
+
+  Future<void> _initPreferencesAndServer() async {
+    final prefModel = await PreferencesService.instance.getDefaultModel();
+    final prefMemory = await PreferencesService.instance.getUseMemory();
+    final prefRetrieval = await PreferencesService.instance.getUseRetrieval();
+    if (mounted) {
+      setState(() {
+        _selectedModel = prefModel;
+        _useMemory = prefMemory;
+        _useRetrieval = prefRetrieval;
+      });
+    }
+    await _checkServerStatus();
+    if (widget.initialConversationId != null && widget.initialConversationId!.isNotEmpty) {
+      await _selectConversation(widget.initialConversationId!);
+    }
   }
 
   @override
@@ -93,18 +115,17 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
   }
 
   Future<void> _checkServerStatus() async {
-    final res = await ApiConfig.testConnection();
+    final ok = await ConnectivityService.instance.probe();
     if (!mounted) return;
     setState(() {
-      _serverOnline = res['success'] == true;
-      _serverLatencyMs = res['latencyMs'] as int?;
+      _serverOnline = ok;
+      _serverLatencyMs = ConnectivityService.instance.latencyMs;
       if (_forceOfflineMode) {
-        _serverStatusText = 'On-Device ML (Offline)';
+        _serverStatusText = 'On-Device Reference (Offline)';
       } else if (_serverOnline) {
         _serverStatusText = 'Online (${_serverLatencyMs ?? 0}ms)';
       } else {
-        _serverStatusText = 'Offline · On-Device ML';
-        _selectedModel = 'NEXUS ML-Core';
+        _serverStatusText = 'Offline · Network required for Cloud AI';
       }
     });
     if (_serverOnline) {
@@ -134,7 +155,7 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
           }
         }
       }
-      verified.add({'id': 'NEXUS ML-Core', 'label': 'On-Device ML'});
+      verified.add({'id': 'NEXUS ML-Core', 'label': 'On-Device Ref (Offline)'});
       if (!mounted) return;
       setState(() {
         _modelOptions = verified;
@@ -385,12 +406,11 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
       );
 
       if (_messages.isNotEmpty && _messages.last.text.trim().isEmpty) {
-        final fallback = LocalMlEngine.infer(text);
         if (mounted) {
           setState(() {
             _messages[_messages.length - 1] = _messages.last.copyWith(
-              text: fallback.response,
-              model: 'NEXUS ML-Core (Fallback)',
+              text: 'No response received from AI provider. Tap Retry or switch explicitly to On-Device Ref.',
+              isError: true,
             );
           });
         }
@@ -465,6 +485,12 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
   }
 
   Future<void> _exportCurrentConversation(String format) async {
+    final safeBase = _activeTitle
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_|_$'), '');
+    final filename = '${safeBase.isEmpty ? 'nexus_chat' : safeBase}.$format';
+
     if (_activeConversationId == null) {
       final raw = format == 'json'
           ? jsonEncode({
@@ -475,14 +501,22 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
             })
           : '# $_activeTitle\n\n${_messages.map((m) => '### ${m.fromUser ? 'User' : 'Assistant'}\n\n${m.text}').join('\n\n---\n\n')}';
       await Clipboard.setData(ClipboardData(text: raw));
-      _showSnack('Copied $format transcript to clipboard');
+      final saved = await FileTransferService.instance.saveTextExport(
+        filename: filename,
+        content: raw,
+      );
+      _showSnack(saved.saved ? '${saved.message} & copied' : 'Copied $format transcript to clipboard');
       return;
     }
 
     try {
       final exported = await _chatService.exportConversation(_activeConversationId!, format: format);
       await Clipboard.setData(ClipboardData(text: exported));
-      _showSnack('Copied $format export to clipboard');
+      final saved = await FileTransferService.instance.saveTextExport(
+        filename: filename,
+        content: exported,
+      );
+      _showSnack(saved.saved ? saved.message : 'Copied $format export to clipboard');
     } catch (err) {
       _showSnack('Export failed: $err');
     }
@@ -823,11 +857,13 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
               if (val == 'export_md') _exportCurrentConversation('md');
               if (val == 'export_json') _exportCurrentConversation('json');
               if (val == 'new') _startNewConversation();
+              if (val == 'offline_info') OfflineMatrixSheet.show(context);
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'new', child: Text('New Conversation')),
-              PopupMenuItem(value: 'export_md', child: Text('Copy Markdown Export')),
-              PopupMenuItem(value: 'export_json', child: Text('Copy JSON Export')),
+              PopupMenuItem(value: 'export_md', child: Text('Save & Copy Markdown')),
+              PopupMenuItem(value: 'export_json', child: Text('Save & Copy JSON')),
+              PopupMenuItem(value: 'offline_info', child: Text('Offline Capabilities Matrix')),
             ],
           ),
         ],
@@ -835,6 +871,10 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: NexusConnectivityBanner(onRetry: _checkServerStatus),
+            ),
             // Model & Memory/Citations Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -855,7 +895,12 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
                         child: ChoiceChip(
                           label: Text(label),
                           selected: selected,
-                          onSelected: _isSending ? null : (_) => setState(() => _selectedModel = id),
+                          onSelected: _isSending
+                              ? null
+                              : (_) {
+                                  setState(() => _selectedModel = id);
+                                  PreferencesService.instance.setDefaultModel(id);
+                                },
                           selectedColor: _blue,
                           labelStyle: TextStyle(
                             fontSize: 11,
