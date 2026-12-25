@@ -142,10 +142,10 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-dark-950 dark:text-gray-100 flex flex-col">
       <AppNavbar brandName="NEXUS AI" />
 
-      <div className="flex flex-1">
+      <div className="flex flex-1 min-w-0">
         <AppSidebar />
 
-        <main className="flex-1 p-5 md:p-8 lg:p-10 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 lg:p-10 space-y-6 sm:space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
           
           {/* ─────────────────── 1. CYBER INTELLIGENCE IDENTITY HERO CARD ─────────────────── */}
           <motion.div
@@ -376,7 +376,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Matrix Grid */}
-            <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 lg:grid-cols-30 gap-1.5 pt-1">
+            <div className="flex flex-wrap gap-1.5 pt-1">
               {ACTIVITY_DAYS.map((d) => {
                 let bgClass = "bg-slate-100 dark:bg-dark-800 text-slate-600 dark:text-dark-400";
                 if (d.operations > 25) {
@@ -391,7 +391,7 @@ export default function ProfilePage() {
                   <div
                     key={d.day}
                     title={`${d.date}: ${d.operations} AI operations executed`}
-                    className={`group relative flex h-10 flex-col items-center justify-center rounded-lg text-[10px] cursor-pointer transition-all hover:scale-110 ${bgClass}`}
+                    className={`group relative flex h-8 w-8 sm:h-9 sm:w-9 flex-col items-center justify-center rounded-lg text-[10px] cursor-pointer transition-transform hover:scale-105 ${bgClass}`}
                   >
                     <span>{d.day}</span>
                   </div>

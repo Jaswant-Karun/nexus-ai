@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppNavbar } from "@/components/layout/AppNavbar";
 import { AppSidebar } from "@/components/sidebar/AppSidebar";
+import { NavIcon } from "@/components/navigation/NavIcon";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -71,8 +72,8 @@ function DashboardMetricCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.25) }}
       className={cn(
-        "h-full rounded-2xl border p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md backdrop-blur-md",
-        "bg-white/95 border-slate-200 dark:bg-dark-900/65 dark:border-white/[0.08]",
+        "h-full rounded-2xl border p-4 sm:p-5 shadow-xs transition-all hover:border-brand-500/40 hover:shadow-sm backdrop-blur-md",
+        "bg-white border-slate-200 dark:bg-dark-900/65 dark:border-white/[0.08]",
       )}
     >
       <div className="flex items-start justify-between gap-2 mb-2.5">
@@ -178,20 +179,20 @@ export default function DashboardPage() {
         <div className="flex min-w-0 flex-1 flex-col">
           <nav
             aria-label="Platform modules"
-            className="flex xl:hidden gap-1 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 dark:border-white/[0.06] dark:bg-dark-950/90"
+            className="flex xl:hidden gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 sm:px-4 py-2 dark:border-white/[0.06] dark:bg-dark-950/90"
           >
             {APP_NAV.map((item) => (
               <Link
                 key={item.id}
                 href={item.href}
                 className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors",
+                  "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors",
                   item.id === "dashboard"
                     ? "bg-brand-600 text-white"
-                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-dark-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-dark-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
                 )}
               >
-                <span aria-hidden="true">{item.icon}</span>
+                <NavIcon id={item.id} className="h-3.5 w-3.5 shrink-0" />
                 {item.label}
               </Link>
             ))}
@@ -278,7 +279,7 @@ export default function DashboardPage() {
               a && (
                 <>
                   {/* Primary KPI Grid (All core metrics with real deltas & drill-downs) */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     <DashboardMetricCard
                       index={0}
                       title="Users & Active"

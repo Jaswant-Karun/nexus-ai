@@ -61,28 +61,32 @@ export function DataTable<T extends Record<string, unknown>>({
   const paginated = sorted.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <div className={cn("rounded-2xl border border-white/[0.06] bg-dark-900/60 overflow-hidden", className)}>
-      <div className="overflow-x-auto">
+    <div
+      className={cn(
+        "rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs dark:border-white/[0.07] dark:bg-dark-900/65 dark:shadow-none",
+        className,
+      )}
+    >
+      {/* Desktop / Tablet Table View */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/[0.06] text-left">
+            <tr className="border-b border-slate-100 dark:border-white/[0.06] text-left bg-slate-50/70 dark:bg-white/[0.02]">
               {columns.map((col) => (
                 <th
                   key={String(col.key)}
                   className={cn(
-                    "px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-dark-300",
-                    col.sortable && "cursor-pointer select-none hover:text-white transition-colors",
-                    col.className
+                    "px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-dark-300",
+                    col.sortable && "cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors",
+                    col.className,
                   )}
                   onClick={col.sortable ? () => handleSort(String(col.key)) : undefined}
                 >
                   <span className="flex items-center gap-1.5">
                     {col.header}
                     {col.sortable && (
-                      <span className="text-dark-500">
-                        {sortKey === col.key
-                          ? sortDir === "asc" ? "↑" : "↓"
-                          : "↕"}
+                      <span className="text-slate-400 dark:text-dark-500">
+                        {sortKey === col.key ? (sortDir === "asc" ? "↑" : "↓") : "↕"}
                       </span>
                     )}
                   </span>
@@ -93,7 +97,7 @@ export function DataTable<T extends Record<string, unknown>>({
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={columns.length} className="px-5 py-12 text-center text-dark-300">
+                <td colSpan={columns.length} className="px-5 py-12 text-center">
                   <div className="flex justify-center">
                     <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
                   </div>
@@ -101,7 +105,7 @@ export function DataTable<T extends Record<string, unknown>>({
               </tr>
             ) : paginated.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-5 py-12 text-center text-sm text-dark-400">
+                <td colSpan={columns.length} className="px-5 py-12 text-center text-sm text-slate-500 dark:text-dark-400">
                   {emptyMessage}
                 </td>
               </tr>
@@ -109,13 +113,11 @@ export function DataTable<T extends Record<string, unknown>>({
               paginated.map((item, idx) => (
                 <tr
                   key={keyExtractor(item, idx)}
-                  className="border-b border-white/[0.04] transition-colors hover:bg-white/[0.02] last:border-0"
+                  className="border-b border-slate-100 dark:border-white/[0.04] transition-colors hover:bg-slate-50/70 dark:hover:bg-white/[0.02] last:border-0"
                 >
                   {columns.map((col) => (
-                    <td key={String(col.key)} className={cn("px-5 py-3.5 text-dark-100", col.className)}>
-                      {col.render
-                        ? col.render(item, idx)
-                        : String(item[col.key as keyof T] ?? "")}
+                    <td key={String(col.key)} className={cn("px-5 py-3.5 text-slate-800 dark:text-dark-100", col.className)}>
+                      {col.render ? col.render(item, idx) : String(item[col.key as keyof T] ?? "")}
                     </td>
                   ))}
                 </tr>
@@ -125,12 +127,38 @@ export function DataTable<T extends Record<string, unknown>>({
         </table>
       </div>
 
-      {/* Pagination */}
+      {/* Mobile Responsive Card View (< md) */}
+      <div className="md:hidden divide-y divide-slate-100 dark:divide-white/[0.06]">
+        {loading ? (
+          <div className="px-4 py-10 flex justify-center">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
+          </div>
+        ) : paginated.length === 0 ? (
+          <p className="px-4 py-10 text-center text-xs sm:text-sm text-slate-500 dark:text-dark-400">
+            {emptyMessage}
+          </p>
+        ) : (
+          paginated.map((item, idx) => (
+            <div key={keyExtractor(item, idx)} className="p-4 space-y-2.5">
+              {columns.map((col) => (
+                <div key={String(col.key)} className="flex items-start justify-between gap-3 text-xs">
+                  <span className="shrink-0 font-semibold uppercase tracking-wide text-slate-400 dark:text-dark-400">
+                    {col.header}
+                  </span>
+                  <div className="min-w-0 text-right text-slate-800 dark:text-dark-100 break-words">
+                    {col.render ? col.render(item, idx) : String(item[col.key as keyof T] ?? "")}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))
+        )}
+      </div>
+
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-white/[0.06] px-5 py-3">
-          <p className="text-xs text-dark-400">
-            Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, sorted.length)} of{" "}
-            {sorted.length}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-white/[0.06] px-4 sm:px-5 py-3">
+          <p className="text-xs text-slate-500 dark:text-dark-400">
+            Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, sorted.length)} of {sorted.length}
           </p>
           <div className="flex items-center gap-1">
             <PaginationBtn disabled={page === 1} onClick={() => setPage(1)}>«</PaginationBtn>
@@ -172,7 +200,7 @@ function PaginationBtn({
         "flex h-7 min-w-7 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors",
         active
           ? "bg-brand-600 text-white"
-          : "text-dark-300 hover:bg-white/5 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-dark-300 dark:hover:bg-white/5 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed",
       )}
     >
       {children}

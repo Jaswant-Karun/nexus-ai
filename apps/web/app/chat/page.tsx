@@ -9,12 +9,15 @@ import {
   Menu,
   Paperclip,
   Send,
+  Shield,
   Sparkles,
   Square,
   X,
 } from "lucide-react";
 import { AppNavbar } from "@/components/layout/AppNavbar";
 import { AppSidebar } from "@/components/sidebar/AppSidebar";
+import { useToast } from "@/components/common/Toast";
+import { redactPromptPii } from "@/lib/ai/router";
 import { ModelSelector } from "@/components/chat/ModelSelector";
 import {
   ConversationSidebar,
@@ -118,6 +121,8 @@ export default function ChatWorkspacePage() {
   const [selectedModel, setSelectedModel] = useState("auto");
   const [useMemory, setUseMemory] = useState(true);
   const [useRetrieval, setUseRetrieval] = useState(true);
+  const [privacyShield, setPrivacyShield] = useState(false);
+  const { pushToast } = useToast();
   const [showAgents, setShowAgents] = useState(false);
   const [agentList, setAgentList] = useState<AgentInfo[]>([]);
   const [selectedAgent, setSelectedAgent] = useState("analytics");
@@ -894,7 +899,7 @@ export default function ChatWorkspacePage() {
 
                       <div
                         className={cn(
-                          "min-w-0 max-w-[90%] space-y-1 sm:max-w-[80%]",
+                          "min-w-0 max-w-[92%] space-y-1 sm:max-w-[80%]",
                           isUser && "flex flex-col items-end",
                         )}
                       >
@@ -1018,6 +1023,33 @@ export default function ChatWorkspacePage() {
                 >
                   <BookOpen className="h-3 w-3" />
                   Citations {useRetrieval ? "On" : "Off"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !privacyShield;
+                    setPrivacyShield(next);
+                    if (next) {
+                      const check = redactPromptPii(input);
+                      if (check.redactionCount > 0) {
+                        setInput(check.redactedText);
+                        pushToast({
+                          title: "Privacy Shield active",
+                          description: `Scrubbed ${check.redactionCount} sensitive item(s) before sending.`,
+                          variant: "info",
+                        });
+                      }
+                    }
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-lg border px-2 py-1 font-medium transition",
+                    privacyShield
+                      ? "border-fuchsia-500/30 bg-fuchsia-500/15 text-fuchsia-300"
+                      : "border-white/10 bg-white/5 text-slate-400",
+                  )}
+                >
+                  <Shield className="h-3 w-3" />
+                  Privacy {privacyShield ? "On" : "Off"}
                 </button>
               </div>
 

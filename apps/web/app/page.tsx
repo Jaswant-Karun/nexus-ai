@@ -39,24 +39,24 @@ function LandingNav() {
   }, []);
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-dark-950/90 backdrop-blur-xl border-b border-white/[0.06] shadow-2xl shadow-black/30" : "bg-transparent"}`}>
-      <div className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between">
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${scrolled ? "bg-dark-950/90 backdrop-blur-xl border-b border-white/[0.06] shadow-lg shadow-black/25" : "bg-transparent"}`}>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* Logo */}
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 shadow-lg shadow-brand-600/40">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 shadow-sm shadow-brand-600/30">
             <ZapIcon size={16} className="text-white" />
           </div>
-          <span className="text-lg font-extrabold tracking-tight">
+          <span className="text-base sm:text-lg font-extrabold tracking-tight">
             <span className="text-white">NEXUS</span>
             <span className="text-brand-400"> AI</span>
           </span>
         </div>
 
         {/* Nav links */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-7">
           {[
             { label: "Features", href: "#features" },
-            { label: "How to Use 📖", href: "#how-to-use" },
+            { label: "How to Use", href: "#how-to-use" },
             { label: "Platform", href: "#platform" },
             { label: "Pricing", href: "#pricing" },
           ].map((item) => (
@@ -68,13 +68,13 @@ function LandingNav() {
         </nav>
 
         {/* CTA */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link href="/login"
-            className="hidden sm:block text-sm font-medium text-dark-300 hover:text-white transition-colors px-4 py-2">
+            className="hidden sm:block text-sm font-medium text-dark-300 hover:text-white transition-colors px-3 py-2">
             Sign in
           </Link>
           <Link href="/login"
-            className="flex items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-600/30 transition-all hover:-translate-y-0.5 active:translate-y-0">
+            className="flex items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition-colors">
             Get Started
             <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>

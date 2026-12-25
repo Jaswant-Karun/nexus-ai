@@ -162,17 +162,17 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-dark-950 dark:text-gray-100 flex flex-col">
       <AppNavbar brandName="NEXUS AI" />
       <div className="flex flex-1 min-w-0">
         <AppSidebar />
-        <main className="flex-1 p-4 sm:p-8 space-y-6 overflow-y-auto min-w-0">
+        <main className="flex-1 p-4 sm:p-8 space-y-6 overflow-y-auto min-w-0 max-w-7xl mx-auto w-full">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Notifications
               </h1>
-              <p className="text-gray-400 text-sm mt-1">
+              <p className="text-slate-500 dark:text-gray-400 text-sm mt-1">
                 {loading
                   ? "Loading..."
                   : unreadCount > 0
@@ -184,7 +184,7 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => setShowPrefs((v) => !v)}
-                className="px-3 py-1.5 rounded-xl bg-gray-900 border border-white/10 text-xs font-semibold text-gray-200 hover:bg-gray-800"
+                className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:bg-gray-900 dark:border-white/10 dark:text-gray-200 dark:hover:bg-gray-800"
               >
                 {showPrefs ? "Hide Preferences" : "Preferences"}
               </button>
@@ -192,7 +192,7 @@ export default function NotificationsPage() {
                 <button
                   type="button"
                   onClick={markAll}
-                  className="px-3 py-1.5 rounded-xl bg-brand-600/20 border border-brand-500/30 text-xs text-brand-300 font-semibold hover:bg-brand-600/30"
+                  className="px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-700 font-semibold hover:bg-brand-100 dark:bg-brand-600/20 dark:border-brand-500/30 dark:text-brand-300 dark:hover:bg-brand-600/30"
                 >
                   Mark all read
                 </button>
@@ -200,14 +200,14 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 rounded-xl bg-gray-900 border border-white/[0.06] p-1 w-fit">
+          <div className="flex flex-wrap gap-1.5 rounded-xl bg-white border border-slate-200 dark:bg-gray-900 dark:border-white/[0.06] p-1 w-full sm:w-fit">
             {(["all", "unread", "workflow", "document", "agent", "system"] as const).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFilter(f)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                  filter === f ? "bg-brand-600 text-white" : "text-gray-400 hover:text-white"
+                  filter === f ? "bg-brand-600 text-white" : "text-slate-600 hover:text-slate-900 dark:text-gray-400 dark:hover:text-white"
                 }`}
               >
                 {f}
