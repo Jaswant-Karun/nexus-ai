@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";
 import { probeOllamaHealth } from "@/lib/ai/providers/ollama";
+import { pingRedis } from "@/lib/redis";
 import { processPendingAiJobs } from "@/lib/ai-job-worker";
 import { runDueWorkflowSchedules } from "@/lib/workflow-scheduler";
 import { logSecurityEvent } from "@/lib/audit";
@@ -22,10 +23,11 @@ async function probeHttpService(
   id: string,
   name: string,
   url: string,
+  headers?: Record<string, string>,
 ): Promise<ServiceHealthProbe> {
   const start = Date.now();
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(2_500), cache: "no-store" });
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(2_500), cache: "no-store" });
     const latencyMs = Date.now() - start;
     if (res.ok) {
       return { id, name, target: url, status: "healthy", latencyMs, detail: `HTTP ${res.status}` };
@@ -63,12 +65,14 @@ export async function GET(req: NextRequest) {
   const coreApiUrl = (process.env.CORE_API_URL ?? process.env.API_BASE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
   const aiSvcUrl = (process.env.AI_SERVICE_URL ?? "http://127.0.0.1:8001").replace(/\/$/, "");
   const qdrantUrl = (process.env.QDRANT_URL ?? "http://127.0.0.1:6333").replace(/\/$/, "");
+  const qdrantKey = (process.env.QDRANT_API_KEY ?? "").trim();
   const n8nUrl = (process.env.N8N_BASE_URL ?? "http://127.0.0.1:5678").replace(/\/$/, "");
 
   const [
     coreProbe,
     aiProbe,
     qdrantProbe,
+    redisProbe,
     n8nProbe,
     ollamaProbe,
     storageAgg,
@@ -80,7 +84,13 @@ export async function GET(req: NextRequest) {
   ] = await Promise.all([
     probeHttpService("core-api", "FastAPI Core API", `${coreApiUrl}/v1/health`),
     probeHttpService("ai-service", "AI Orchestration Service", `${aiSvcUrl}/health`),
-    probeHttpService("qdrant", "Qdrant Vector Database", `${qdrantUrl}/collections`),
+    probeHttpService(
+      "qdrant",
+      "Qdrant Vector Database",
+      `${qdrantUrl}/collections`,
+      qdrantKey ? { "api-key": qdrantKey } : undefined,
+    ),
+    pingRedis(),
     probeHttpService("n8n", "n8n Workflow Engine", `${n8nUrl}/healthz`),
     probeOllamaHealth(),
     prisma.storageFile.aggregate({
@@ -107,6 +117,24 @@ export async function GET(req: NextRequest) {
       status: dbStatus,
       latencyMs: dbLatencyMs,
       detail: dbError,
+    },
+    {
+      id: "redis",
+      name: "Redis Cache & Rate Limiter",
+      target: "REDIS_URL (masked)",
+      status:
+        redisProbe.status === "ready"
+          ? "healthy"
+          : redisProbe.status === "unconfigured"
+            ? "degraded"
+            : "unavailable",
+      latencyMs: redisProbe.latencyMs,
+      detail:
+        redisProbe.status === "ready"
+          ? "PONG"
+          : redisProbe.status === "unconfigured"
+            ? "Not configured (using memory fallback)"
+            : redisProbe.error ?? "Unreachable",
     },
     coreProbe,
     aiProbe,

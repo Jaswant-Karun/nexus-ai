@@ -90,13 +90,28 @@ app = FastAPI(
 )
 
 # ── CORS ──────────────────────────────────────────────────────────────────────
+def _resolve_cors_origins() -> list[str]:
+    raw = os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        os.getenv(
+            "GATEWAY_ALLOWED_ORIGINS",
+            "http://localhost:3000,http://localhost:3001,http://localhost:8000,http://localhost:8080,http://127.0.0.1:3000",
+        ),
+    )
+    origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip() and o.strip() != "*"]
+    app_url = os.getenv("NEXT_PUBLIC_APP_URL", "").strip().rstrip("/")
+    if app_url and app_url != "*" and app_url not in origins:
+        origins.append(app_url)
+    return origins or ["http://localhost:3000"]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:8000",
-                   os.getenv("NEXT_PUBLIC_APP_URL", "*")],
+    allow_origins=_resolve_cors_origins(),
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=["X-Request-Id", "X-Process-Time-Ms"],
 )
 
 # ── Request ID + timing middleware ───────────────────────────────────────────
@@ -223,23 +238,33 @@ async def root() -> dict:
 
 @app.get("/health", tags=["Health"])
 async def health() -> dict:
-    """Service health check — verifies config, provider availability, Qdrant, and Ollama."""
+    """Service health check — verifies config, provider availability, Qdrant, Redis, and Ollama."""
     import urllib.request
 
     local_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-    def _probe(url: str) -> str:
+    def _probe(url: str, headers: dict[str, str] | None = None) -> str:
         try:
-            req = urllib.request.Request(url)
+            req = urllib.request.Request(url, headers=headers or {})
             opener = local_opener if ("localhost" in url or "127.0.0.1" in url) else urllib.request.build_opener()
             with opener.open(req, timeout=2) as resp:
                 return "ready" if 200 <= resp.status < 300 else "degraded"
         except Exception:
             return "degraded"
 
-    qdrant_status = _probe(f"{settings.qdrant_url.rstrip('/')}/readyz")
+    qdrant_headers = {"api-key": settings.qdrant_api_key} if settings.qdrant_api_key else None
+    qdrant_status = _probe(f"{settings.qdrant_url.rstrip('/')}/readyz", qdrant_headers)
     ollama_base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
     ollama_status = _probe(f"{ollama_base}/api/tags")
+
+    redis_status = "unconfigured"
+    if settings.redis_url:
+        try:
+            import redis as redis_lib  # type: ignore[import-untyped]
+            r = redis_lib.from_url(settings.redis_url, socket_connect_timeout=2)
+            redis_status = "ready" if r.ping() else "degraded"
+        except Exception:
+            redis_status = "degraded"
 
     checks = {
         "openai":    bool(settings.openai_api_key),
@@ -256,9 +281,11 @@ async def health() -> dict:
         "status":    service_status,
         "service":   settings.app_name,
         "version":   settings.app_version,
+        "environment": settings.environment,
         "providers": checks,
         "dependencies": {
             "qdrant": qdrant_status,
+            "redis": redis_status,
             "ollama": ollama_status,
         },
         "modules": [

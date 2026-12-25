@@ -23,6 +23,11 @@ void main() {
     );
     expect(ApiConfig.currentEnvironment, NexusEnvironment.production);
     expect(ApiConfig.webApiBaseUrl, 'https://api.nexus-ai.example.com');
+    expect(ApiConfig.loginUrl, 'https://api.nexus-ai.example.com/api/auth/login');
+    expect(ApiConfig.storageUploadUrl, 'https://api.nexus-ai.example.com/api/storage/upload');
+    expect(ApiConfig.chatUrl, 'https://api.nexus-ai.example.com/api/chat');
+    expect(ApiConfig.workflowExecuteUrl('wf_1'), 'https://api.nexus-ai.example.com/api/workflows/wf_1/execute');
+    expect(ApiConfig.reportExportUrl('rep_1'), 'https://api.nexus-ai.example.com/api/reports/rep_1/export?format=pdf');
   });
 
   test('ApiService generates X-Request-Id headers and avoids hardcoded credentials', () {

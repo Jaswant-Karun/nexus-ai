@@ -53,7 +53,8 @@ jobs:
       - name: Install Python API & test dependencies
         run: |
           python -m pip install --disable-pip-version-check -r backend/api/requirements.txt
-          python -m pip install --disable-pip-version-check "PyJWT>=2.8.0,<3.0.0" "pydantic-settings>=2.4.0,<3.0.0" "structlog>=24.1.0" "python-multipart>=0.0.9" "jinja2>=3.1.0" "numpy>=1.26.0,<3.0.0" "scikit-learn>=1.4.0"
+          python -m pip install --disable-pip-version-check -r backend/gateway/requirements.txt
+          python -m pip install --disable-pip-version-check "pydantic-settings>=2.4.0,<3.0.0" "structlog>=24.1.0" "jinja2>=3.1.0" "numpy>=1.26.0,<3.0.0" "scikit-learn>=1.4.0"
 
       - name: Validate Prisma schema
         run: pnpm db:validate
@@ -63,6 +64,9 @@ jobs:
 
       - name: Push Prisma schema to CI PostgreSQL
         run: pnpm --filter @nexus-ai/web db:push
+
+      - name: Lint web application
+        run: pnpm --filter @nexus-ai/web lint
 
       - name: Run TypeScript tests
         run: pnpm test:ts

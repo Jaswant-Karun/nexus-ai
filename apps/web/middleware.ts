@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose/jwt/verify";
 import { isProtectedRoutePath } from "@/lib/protected-routes";
+import { getTrustedOrigins } from "@/lib/env-validation";
 
 const COOKIE_NAME = "nexus_token";
 
@@ -14,7 +15,7 @@ function getSecret(): Uint8Array {
   _cachedSecret = new TextEncoder().encode(secret);
   return _cachedSecret;
 }
-// Routes only for unauthenticated users (redirect to /dashboard if already logged in)
+
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
 async function verifyToken(token: string): Promise<{ role?: string } | null> {
@@ -27,63 +28,94 @@ async function verifyToken(token: string): Promise<{ role?: string } | null> {
   }
 }
 
+export function applySecurityHeaders(response: NextResponse, request: NextRequest): NextResponse {
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  if (proto === "https" || request.nextUrl.protocol === "https:") {
+    response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  return response;
+}
+
+export function applyCorsHeaders(response: NextResponse, request: NextRequest): NextResponse {
+  const origin = request.headers.get("origin")?.trim().replace(/\/+$/, "");
+  if (!origin) return response;
+
+  const trusted = getTrustedOrigins();
+  if (trusted.includes(origin)) {
+    response.headers.set("Access-Control-Allow-Origin", origin);
+    response.headers.set("Access-Control-Allow-Credentials", "true");
+    response.headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    response.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-Id");
+    response.headers.append("Vary", "Origin");
+  }
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const token = request.cookies.get(COOKIE_NAME)?.value;
 
+  // Handle CORS preflight cleanly for API routes
+  if (pathname.startsWith("/api/") && request.method === "OPTIONS") {
+    const origin = request.headers.get("origin")?.trim().replace(/\/+$/, "");
+    const trusted = getTrustedOrigins();
+    if (origin && !trusted.includes(origin)) {
+      return applySecurityHeaders(new NextResponse(null, { status: 403 }), request);
+    }
+    const preflight = new NextResponse(null, { status: 204 });
+    applyCorsHeaders(preflight, request);
+    return applySecurityHeaders(preflight, request);
+  }
+
+  const token = request.cookies.get(COOKIE_NAME)?.value;
   const isProtected = isProtectedRoutePath(pathname);
   const isAuthRoute = AUTH_ROUTES.some((p) => pathname.startsWith(p));
 
-  // ── Protected route without valid token → redirect to /login ────────────
   if (isProtected) {
     const fullTarget = `${pathname}${search}`;
     if (!token) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("from", fullTarget);
-      return NextResponse.redirect(loginUrl);
+      return applySecurityHeaders(NextResponse.redirect(loginUrl), request);
     }
 
     const payload = await verifyToken(token);
     if (!payload) {
-      // Invalid/expired token — send to login cleanly so client can attempt refresh
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("from", fullTarget);
       const response = NextResponse.redirect(loginUrl);
       response.cookies.delete(COOKIE_NAME);
-      return response;
+      return applySecurityHeaders(response, request);
     }
 
     if (pathname.startsWith("/admin")) {
       const role = (payload.role ?? "").toUpperCase();
       if (role !== "ADMIN" && role !== "SYSTEM") {
-        return NextResponse.redirect(new URL("/dashboard", request.url));
+        return applySecurityHeaders(NextResponse.redirect(new URL("/dashboard", request.url)), request);
       }
     }
   }
 
-  // ── Auth routes with a valid token → redirect to /dashboard ─────────────
   if (isAuthRoute && token) {
     const payload = await verifyToken(token);
     if (payload) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return applySecurityHeaders(NextResponse.redirect(new URL("/dashboard", request.url)), request);
     }
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (pathname.startsWith("/api/")) {
+    applyCorsHeaders(response, request);
+  }
+  return applySecurityHeaders(response, request);
 }
 
 export const config = {
   matcher: [
-    /*
-     * Only run middleware on ACTUAL page routes.
-     * Exclude:
-     *  - _next/static   (JS/CSS bundles — massive perf win)
-     *  - _next/image    (image optimisation)
-     *  - _next/data     (RSC data payloads — already protected by page)
-     *  - favicon.ico / public assets
-     *  - api/auth       (auth routes handle their own auth)
-     *  - Root / (landing page — always public)
-     */
-    "/((?!_next|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff2?)$|api/auth)(?!$).+)",
+    "/((?!_next|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff2?)$)(?!$).+)",
   ],
 };

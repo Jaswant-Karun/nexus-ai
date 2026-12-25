@@ -1,0 +1,36 @@
+{
+  "title": "NEXUS AI Production Overview",
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Web App Liveness",
+      "targets": [{ "expr": "nexus_up" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Redis Readiness",
+      "targets": [{ "expr": "nexus_redis_up" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Pending AI & Background Jobs",
+      "targets": [
+        { "expr": "nexus_ai_jobs_pending", "legendFormat": "AI Jobs Pending" },
+        { "expr": "nexus_background_jobs_pending", "legendFormat": "Background Jobs Pending" },
+        { "expr": "nexus_ai_jobs_failed", "legendFormat": "AI Jobs Failed" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Web Memory RSS (Bytes)",
+      "targets": [{ "expr": "nexus_process_rss_bytes", "legendFormat": "RSS" }]
+    }
+  ]
+}

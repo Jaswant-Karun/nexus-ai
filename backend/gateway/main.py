@@ -286,15 +286,47 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.allowed_origins or ["*"],
+    allow_origins=[o for o in settings.allowed_origins if o != "*"] or ["http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
     expose_headers=["X-Request-Id", "X-Process-Time-Ms", "X-RateLimit-Remaining"],
 )
 
+_gateway_redis_client = None
+
+
+def _get_gateway_redis():
+    global _gateway_redis_client
+    redis_url = os.getenv("REDIS_URL", "").strip()
+    if not redis_url:
+        return None
+    if _gateway_redis_client is not None:
+        return _gateway_redis_client
+    try:
+        import redis as redis_lib  # type: ignore[import-untyped]
+        _gateway_redis_client = redis_lib.from_url(redis_url, socket_connect_timeout=1.5, decode_responses=True)
+        return _gateway_redis_client
+    except Exception:
+        return None
+
 
 def _check_rate_limit(key: str) -> tuple[bool, int, int]:
+    r_client = _get_gateway_redis()
+    if r_client is not None:
+        try:
+            r_key = f"nx:gw:rl:{key}"
+            count = int(r_client.incr(r_key))
+            ttl = int(r_client.ttl(r_key))
+            if count == 1 or ttl < 0:
+                r_client.expire(r_key, settings.rate_limit_window_s)
+                ttl = settings.rate_limit_window_s
+            allowed = count <= settings.rate_limit_requests
+            remaining = max(0, settings.rate_limit_requests - count)
+            return allowed, remaining, 0 if allowed else max(1, ttl)
+        except Exception:
+            pass
+
     now = time.monotonic()
     cutoff = now - settings.rate_limit_window_s
     with _rate_lock:

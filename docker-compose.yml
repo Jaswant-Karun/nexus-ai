@@ -5,17 +5,35 @@ services:
     container_name: nexus-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: nexus_ai
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-nexus_ai}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d nexus_ai"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-nexus_ai}"]
       interval: 10s
       timeout: 5s
+      retries: 5
+    networks:
+      - nexus-network
+
+  # ─── Redis Cache & Distributed Rate Limiter ─────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: nexus-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
       retries: 5
     networks:
       - nexus-network
@@ -30,10 +48,15 @@ services:
       - "6334:6334"
     volumes:
       - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6333/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - nexus-network
 
-  # ─── n8n Automation Engine ──────────────────────────────────────────
+  # ─── n8n Automation Engine (Optional External Workflows) ─────────────
   n8n:
     image: n8nio/n8n:latest
     container_name: nexus-n8n
@@ -41,23 +64,23 @@ services:
     ports:
       - "5678:5678"
     environment:
-      - N8N_BASIC_AUTH_ACTIVE=false
+      - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE:-false}
       - N8N_HOST=0.0.0.0
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
-      - WEBHOOK_URL=http://localhost:5678/
-      - GENERIC_TIMEZONE=Asia/Kolkata
+      - WEBHOOK_URL=${N8N_PUBLIC_URL:-http://localhost:5678/}
+      - GENERIC_TIMEZONE=${TZ:-UTC}
       - NODE_FUNCTION_ALLOW_EXTERNAL=axios,crypto,lodash
       - NEXUS_BACKEND_URL=http://backend:8000
       - NEXUS_WEB_URL=http://web:3000
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n/workflows:/data/workflows
-      - ./apps/web/uploads:/data/uploads
+      - nexus_uploads:/data/uploads
     networks:
       - nexus-network
 
-  # ─── NEXUS Backend API (FastAPI) ───────────────────────────────────
+  # ─── NEXUS Core Platform API (FastAPI) ──────────────────────────────
   backend:
     build:
       context: .
@@ -68,20 +91,92 @@ services:
       - "8000:8000"
     environment:
       - PORT=8000
-      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/nexus_ai
+      - NODE_ENV=${NODE_ENV:-production}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-nexus_ai}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
       - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-}
+      - WEB_API_URL=http://web:3000
+      - AI_SERVICE_URL=http://ai-service:8001
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook
-      - JWT_SECRET=${JWT_SECRET:-nexus-enterprise-jwt-super-secret-key-2026}
-      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY}
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:8080}
+      - JWT_SECRET=${JWT_SECRET:-}
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - XAI_API_KEY=${XAI_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       qdrant:
         condition: service_started
-      n8n:
+    networks:
+      - nexus-network
+
+  # ─── NEXUS AI Microservice (FastAPI) ────────────────────────────────
+  ai-service:
+    build:
+      context: .
+      dockerfile: backend/ai-service/Dockerfile
+    container_name: nexus-ai-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - AI_SERVICE_PORT=8001
+      - ENVIRONMENT=${NODE_ENV:-production}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-nexus_ai}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000,http://localhost:8080}
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - XAI_API_KEY=${XAI_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - COHERE_API_KEY=${COHERE_API_KEY:-}
+      - OLLAMA_ENABLED=${OLLAMA_ENABLED:-false}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
         condition: service_started
+    networks:
+      - nexus-network
+
+  # ─── NEXUS API Gateway (FastAPI Edge Router) ───────────────────────
+  gateway:
+    build:
+      context: .
+      dockerfile: backend/gateway/Dockerfile
+    container_name: nexus-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - CORE_API_URL=http://backend:8000
+      - AI_SERVICE_URL=http://ai-service:8001
+      - WEB_API_URL=http://web:3000
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - JWT_SECRET=${JWT_SECRET:-}
+      - GATEWAY_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001}
+      - GATEWAY_RATE_LIMIT_REQUESTS=${GATEWAY_RATE_LIMIT_REQUESTS:-120}
+      - GATEWAY_RATE_LIMIT_WINDOW_S=${GATEWAY_RATE_LIMIT_WINDOW_S:-60}
+    depends_on:
+      backend:
+        condition: service_started
+      ai-service:
+        condition: service_started
+      redis:
+        condition: service_healthy
     networks:
       - nexus-network
 
@@ -96,25 +191,127 @@ services:
       - "3000:3000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    volumes:
+      - nexus_uploads:/app/apps/web/uploads
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/nexus_ai
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-nexus_ai}
+      - PG_POOL_MAX=${PG_POOL_MAX:-20}
+      - PG_SSL=${PG_SSL:-false}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-}
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook
-      - NEXUS_BACKEND_URL=http://backend:8000
       - CORE_API_URL=http://backend:8000
       - API_BASE_URL=http://backend:8000
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434
-      - JWT_SECRET=${JWT_SECRET:-nexus-enterprise-jwt-super-secret-key-2026}
-      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY}
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - AI_SERVICE_URL=http://ai-service:8001
+      - GATEWAY_URL=http://gateway:8080
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001}
+      - JWT_SECRET=${JWT_SECRET:-}
+      - PRISMA_AUTO_BASELINE=${PRISMA_AUTO_BASELINE:-true}
+      - DISABLE_BG_JOB_WORKER=1
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - XAI_API_KEY=${XAI_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - METRICS_SCRAPE_TOKEN=${METRICS_SCRAPE_TOKEN:-}
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       backend:
         condition: service_started
-      n8n:
+      ai-service:
         condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health?probe=live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nexus-network
+
+  # ─── Dedicated Background Job & Schedule Worker ─────────────────────
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexus-worker
+    restart: unless-stopped
+    command: ["pnpm", "--filter", "@nexus-ai/web", "worker:start"]
+    volumes:
+      - nexus_uploads:/app/apps/web/uploads
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-nexus_ai}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-}
+      - AI_SERVICE_URL=http://ai-service:8001
+      - CORE_API_URL=http://backend:8000
+      - WORKER_POLL_INTERVAL_MS=${WORKER_POLL_INTERVAL_MS:-15000}
+      - JWT_SECRET=${JWT_SECRET:-}
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+    networks:
+      - nexus-network
+
+  # ─── Reverse Proxy (Enable with: docker compose --profile production up) ─
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nexus-nginx
+    profiles: ["production"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      gateway:
+        condition: service_started
+    networks:
+      - nexus-network
+
+  # ─── Monitoring Stack (Enable with: docker compose --profile monitoring up) ─
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: nexus-prometheus
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - nexus-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: nexus-grafana
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    volumes:
+      - ./infrastructure/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+    depends_on:
+      - prometheus
     networks:
       - nexus-network
 
@@ -124,5 +321,7 @@ networks:
 
 volumes:
   postgres_data:
+  redis_data:
   qdrant_data:
   n8n_data:
+  nexus_uploads:

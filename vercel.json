@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @nexus-ai/web build",
+  "outputDirectory": "apps/web/.next",
+  "functions": {
+    "apps/web/app/api/chat/route.ts": {
+      "maxDuration": 60
+    },
+    "apps/web/app/api/orchestration/**/*.ts": {
+      "maxDuration": 60
+    },
+    "apps/web/app/api/workflows/**/*.ts": {
+      "maxDuration": 60
+    },
+    "apps/web/app/api/nexus-agent/**/*.ts": {
+      "maxDuration": 60
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
