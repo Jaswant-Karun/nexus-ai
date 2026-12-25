@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../../config/api_config.dart';
+import '../../core/snapdragon_ai_service.dart';
 import '../../services/ai_service.dart';
+import '../settings/snapdragon_lab_screen.dart';
 import '../../services/auth_service.dart';
 import '../../services/chat_service.dart';
 import '../../services/connectivity_service.dart';
@@ -39,6 +41,7 @@ class _ChatScreenPageState extends State<ChatScreenPage>
   String _selectedModel = 'auto';
   bool _useMemory = true;
   bool _useRetrieval = true;
+  bool _privacyShield = false;
   bool _serverOnline = false;
   bool _forceOfflineMode = false;
   String _serverStatusText = 'Checking server...';
@@ -303,6 +306,13 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
     if (text.isEmpty || _isSending || _uploadingAttachment) return;
 
     final forceOffline = _forceOfflineMode || _selectedModel == 'NEXUS ML-Core';
+    final privacyCheck = _privacyShield ? SnapdragonAiService.redactSensitiveText(text) : null;
+    final outboundText = (privacyCheck != null && privacyCheck.redactionCount > 0 && !forceOffline)
+        ? privacyCheck.redactedText
+        : text;
+    if (privacyCheck != null && privacyCheck.redactionCount > 0 && !forceOffline) {
+      _showSnack('Privacy Shield scrubbed ${privacyCheck.redactionCount} sensitive item(s) on-device');
+    }
     final turnAttachments = retryTarget == null
         ? List<Map<String, dynamic>>.from(_pendingAttachments)
         : List<Map<String, dynamic>>.from(retryTarget.attachments);
@@ -342,7 +352,7 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
 
     try {
       await _chatService.sendMessage(
-        message: text,
+        message: outboundText,
         sessionId: _sessionId,
         conversationId: convId,
         history: history,
@@ -858,11 +868,17 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
               if (val == 'export_json') _exportCurrentConversation('json');
               if (val == 'new') _startNewConversation();
               if (val == 'offline_info') OfflineMatrixSheet.show(context);
+              if (val == 'snapdragon_lab') {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const SnapdragonLabScreen()),
+                );
+              }
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'new', child: Text('New Conversation')),
               PopupMenuItem(value: 'export_md', child: Text('Save & Copy Markdown')),
               PopupMenuItem(value: 'export_json', child: Text('Save & Copy JSON')),
+              PopupMenuItem(value: 'snapdragon_lab', child: Text('Snapdragon AI Lab & Hybrid')),
               PopupMenuItem(value: 'offline_info', child: Text('Offline Capabilities Matrix')),
             ],
           ),
@@ -924,6 +940,13 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
                       label: const Text('Citations'),
                       selected: _useRetrieval,
                       onSelected: (v) => setState(() => _useRetrieval = v),
+                      labelStyle: const TextStyle(fontSize: 11),
+                    ),
+                    const SizedBox(width: 6),
+                    FilterChip(
+                      label: const Text('Privacy Shield'),
+                      selected: _privacyShield,
+                      onSelected: (v) => setState(() => _privacyShield = v),
                       labelStyle: const TextStyle(fontSize: 11),
                     ),
                   ],
