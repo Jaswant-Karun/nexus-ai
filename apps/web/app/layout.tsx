@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthSessionProvider } from "@/components/auth/AuthSessionProvider";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
+import { ToastProvider } from "@/components/common/Toast";
 
 export const metadata: Metadata = {
   title: "Nexus AI — Universal Adaptive Intelligence Platform",
@@ -71,8 +72,10 @@ export default function RootLayout({
       <body className="font-sans transition-colors duration-200">
         <ThemeProvider>
           <AuthSessionProvider>
-            <NavigationProgress />
-            {children}
+            <ToastProvider>
+              <NavigationProgress />
+              {children}
+            </ToastProvider>
           </AuthSessionProvider>
         </ThemeProvider>
       </body>

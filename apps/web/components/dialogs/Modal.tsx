@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ModalProps {
@@ -15,10 +16,10 @@ interface ModalProps {
 }
 
 const sizeMap = {
-  sm:  "max-w-sm",
-  md:  "max-w-md",
-  lg:  "max-w-lg",
-  xl:  "max-w-2xl",
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-lg",
+  xl: "max-w-2xl",
 };
 
 export function Modal({
@@ -33,7 +34,6 @@ export function Modal({
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Close on ESC
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -45,51 +45,48 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4"
       role="dialog"
-      aria-modal
+      aria-modal="true"
       aria-labelledby={title ? "modal-title" : undefined}
     >
-      {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/60 backdrop-blur-xs"
         onClick={onClose}
-        aria-hidden
+        aria-hidden="true"
       />
 
-      {/* Panel */}
       <div
         ref={panelRef}
         className={cn(
-          "relative w-full rounded-2xl border border-white/[0.08] bg-dark-900/95 shadow-2xl shadow-black/50 flex flex-col",
+          "relative w-full max-h-[90dvh] rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-white/[0.08] dark:bg-dark-900 dark:text-white dark:shadow-black/60 flex flex-col overflow-hidden",
           sizeMap[size],
-          className
+          className,
         )}
       >
-        {/* Header */}
         {(title || description) && (
-          <div className="flex items-start justify-between border-b border-white/[0.06] px-6 py-5">
-            <div>
-              {title && <h2 id="modal-title" className="text-base font-semibold text-white">{title}</h2>}
-              {description && <p className="mt-1 text-sm text-dark-300">{description}</p>}
+          <div className="flex items-start justify-between border-b border-slate-100 dark:border-white/[0.06] px-4 sm:px-6 py-4 shrink-0">
+            <div className="min-w-0">
+              {title && <h2 id="modal-title" className="text-base font-semibold">{title}</h2>}
+              {description && (
+                <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-dark-300">{description}</p>
+              )}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="ml-4 flex h-7 w-7 items-center justify-center rounded-lg text-dark-400 hover:bg-white/5 hover:text-white transition-colors"
-              aria-label="Close"
+              className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors dark:text-dark-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+              aria-label="Close modal"
             >
-              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              <X className="h-4 w-4" />
             </button>
           </div>
         )}
 
-        {/* Body */}
-        <div className="px-6 py-5 flex-1 overflow-y-auto">{children}</div>
+        <div className="px-4 sm:px-6 py-4 flex-1 overflow-y-auto">{children}</div>
 
-        {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-white/[0.06] px-6 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 dark:border-white/[0.06] px-4 sm:px-6 py-3.5 shrink-0">
             {footer}
           </div>
         )}
