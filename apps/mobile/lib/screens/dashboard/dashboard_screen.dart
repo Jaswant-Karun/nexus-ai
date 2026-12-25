@@ -21,6 +21,7 @@ import '../../providers/notification_provider.dart';
 import '../../services/analytics_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/connectivity_service.dart';
+import '../../services/push_notification_service.dart';
 import '../../services/streak_service.dart';
 import '../../widgets/nexus_state_views.dart';
 
@@ -45,6 +46,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     _loadDashboardStats();
     NotificationProvider.instance.refresh();
+    PushNotificationService.instance.startRealtimeStream();
   }
 
   Future<void> _loadDashboardStats() async {

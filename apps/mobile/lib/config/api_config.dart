@@ -306,6 +306,9 @@ class ApiConfig {
   static String get knowledgeJobsUrl => '$webApiBaseUrl/api/knowledge/jobs';
   static String get profileUrl => '$webApiBaseUrl/api/profile';
   static String get notificationsUrl => '$webApiBaseUrl/api/notifications';
+  static String get notificationsPreferencesUrl => '$webApiBaseUrl/api/notifications/preferences';
+  static String get notificationsPushTokenUrl => '$webApiBaseUrl/api/notifications/push-token';
+  static String get notificationsStreamUrl => '$webApiBaseUrl/api/notifications/stream';
   static String dashboardStatsUrl({String range = '30d'}) =>
       '$webApiBaseUrl/api/dashboard/stats?range=$range';
   static String analyticsUrl({String range = '30d'}) =>
