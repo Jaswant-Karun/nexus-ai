@@ -20,6 +20,10 @@ Thumbs.db
 /temp/
 /databases/backups/
 apps/web/uploads/
+*.dump
+*.dump.sha256
+*.sql.gz
+*.bak
 *.log
 __pycache__/
 *.pyc
