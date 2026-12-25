@@ -529,9 +529,8 @@ model StorageFile {
   knowledgeDocs KnowledgeDocument[]
 
   @@index([projectId])
+  @@index([organizationId, isTrashed, updatedAt])
 }
-
-model FileVersion {
   id            String      @id @default(cuid())
   fileId        String
   file          StorageFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
@@ -595,6 +594,8 @@ model AccessLog {
   ipAddress  String?
   userAgent  String?
   createdAt  DateTime    @default(now())
+
+  @@index([fileId, createdAt])
 }
 
 // ─── AI Chat Training & User Feedback Collection ─────────────────────────────

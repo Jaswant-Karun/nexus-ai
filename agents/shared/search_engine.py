@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import os
 import re
 import time
@@ -89,12 +90,34 @@ def normalize_domain(domain: str) -> str:
     return cleaned
 
 
+def _is_unsafe_host(host: str) -> bool:
+    clean = host.strip().lower().strip("[]")
+    if not clean or clean in {"localhost", "localhost.localdomain", "metadata.google.internal"}:
+        return True
+    if clean.endswith((".localhost", ".local", ".internal", ".arpa")):
+        return True
+    if clean.isdigit() or clean.startswith("0x"):
+        return True
+    try:
+        ip_obj = ipaddress.ip_address(clean)
+        return (
+            ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        )
+    except ValueError:
+        return False
+
+
 def validate_and_canonicalize_url(raw_url: Any) -> tuple[str, str, str] | None:
-    """Validate strict http/https URL and return (url, canonical_url, domain) or None."""
+    """Validate strict public http/https URL (blocking SSRF hosts/IPs) and return (url, canonical_url, domain) or None."""
     if not isinstance(raw_url, str):
         return None
     candidate = raw_url.strip()
-    if not candidate or candidate.startswith(("#", "javascript:", "data:", "vbscript:", "mailto:")):
+    if not candidate or len(candidate) > 2048 or candidate.startswith(("#", "javascript:", "data:", "vbscript:", "mailto:")):
         return None
 
     try:
@@ -103,11 +126,11 @@ def validate_and_canonicalize_url(raw_url: Any) -> tuple[str, str, str] | None:
         return None
 
     scheme = parsed.scheme.lower()
-    if scheme not in {"http", "https"} or not parsed.netloc:
+    if scheme not in {"http", "https"} or not parsed.netloc or parsed.username or parsed.password:
         return None
 
     host = (parsed.hostname or "").lower()
-    if not host or "." not in host and host != "localhost":
+    if not host or "." not in host or _is_unsafe_host(host):
         return None
 
     domain = host[4:] if host.startswith("www.") else host

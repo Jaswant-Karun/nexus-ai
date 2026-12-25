@@ -815,103 +815,113 @@ export async function searchKnowledgeDocuments(params: {
   let usedVector = false;
   let reranked = false;
 
-  if (requestedMode !== "keyword") {
-    const aiUrl = (process.env.AI_SERVICE_URL ?? "http://127.0.0.1:8001").replace(/\/$/, "");
-    const endpoint = requestedMode === "semantic" ? "/api/v1/vector-search/search" : "/api/v1/vector-search/hybrid-search";
-    try {
-      const res = await fetch(`${aiUrl}${endpoint}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          collection: `nexus_docs_${params.organizationId}`,
-          query,
-          top_k: topK * 2,
-          filters: { organizationId: params.organizationId },
-          score_threshold: requestedMode === "semantic" ? minScore : 0.0,
-          embed_model: "auto",
-          ...(requestedMode === "hybrid" ? { rerank: Boolean(params.rerank) } : {}),
-        }),
-        signal: AbortSignal.timeout(8_000),
+  const vectorPromise =
+    requestedMode !== "keyword"
+      ? (async () => {
+          const aiUrl = (process.env.AI_SERVICE_URL ?? "http://127.0.0.1:8001").replace(/\/$/, "");
+          const endpoint =
+            requestedMode === "semantic"
+              ? "/api/v1/vector-search/search"
+              : "/api/v1/vector-search/hybrid-search";
+          try {
+            const res = await fetch(`${aiUrl}${endpoint}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                collection: `nexus_docs_${params.organizationId}`,
+                query,
+                top_k: topK * 2,
+                filters: { organizationId: params.organizationId },
+                score_threshold: requestedMode === "semantic" ? minScore : 0.0,
+                embed_model: "auto",
+                ...(requestedMode === "hybrid" ? { rerank: Boolean(params.rerank) } : {}),
+              }),
+              signal: AbortSignal.timeout(8_000),
+            });
+            if (!res.ok) return null;
+            return (await res.json()) as {
+              reranked?: boolean;
+              hits?: Array<{ id?: string; score?: number; text?: string; metadata?: Record<string, unknown> }>;
+            };
+          } catch {
+            return null;
+          }
+        })()
+      : Promise.resolve(null);
+
+  const dbPromise =
+    requestedMode !== "semantic" && queryTerms.length > 0
+      ? prisma.knowledgeChunk.findMany({
+          where: {
+            organizationId: params.organizationId,
+            document: { status: "INDEXED" },
+            OR: queryTerms.slice(0, 8).map((term) => ({
+              text: { contains: term, mode: "insensitive" as const },
+            })),
+          },
+          include: {
+            document: {
+              select: { id: true, title: true, sourceUrl: true, mimeType: true, storageFileId: true, metadata: true },
+            },
+          },
+          take: Math.max(topK * 4, 24),
+        })
+      : Promise.resolve([]);
+
+  const [vectorData, dbChunks] = await Promise.all([vectorPromise, dbPromise]);
+
+  if (vectorData) {
+    reranked = Boolean(vectorData.reranked);
+    for (const h of vectorData.hits ?? []) {
+      if (!h.text || !h.id) continue;
+      const meta = h.metadata ?? {};
+      const docId = String(meta.documentId ?? "");
+      if (!docId) continue;
+      usedVector = true;
+      const sem = typeof meta.semantic_score === "number" ? meta.semantic_score : Number(h.score ?? 0);
+      const lex = typeof meta.bm25_score === "number" ? meta.bm25_score : lexicalScore(queryTerms, h.text);
+      byVectorId.set(h.id, {
+        chunkId: h.id,
+        vectorId: h.id,
+        documentId: docId,
+        storageFileId: meta.storageFileId ? String(meta.storageFileId) : null,
+        title: String(meta.title ?? "Indexed Document"),
+        sourceUrl: meta.sourceUrl ? String(meta.sourceUrl) : null,
+        mimeType: String(meta.mimeType ?? "text/plain"),
+        chunkIndex: Number(meta.chunkIndex ?? 0),
+        text: h.text,
+        score: Number(h.score ?? 0),
+        semanticScore: Number(sem.toFixed(4)),
+        lexicalScore: Number(lex.toFixed(4)),
+        rerankScore: typeof meta.rerank_score === "number" ? meta.rerank_score : undefined,
+        metadata: meta,
       });
-      if (res.ok) {
-        const data = (await res.json()) as {
-          reranked?: boolean;
-          hits?: Array<{ id?: string; score?: number; text?: string; metadata?: Record<string, unknown> }>;
-        };
-        reranked = Boolean(data.reranked);
-        for (const h of data.hits ?? []) {
-          if (!h.text || !h.id) continue;
-          const meta = h.metadata ?? {};
-          const docId = String(meta.documentId ?? "");
-          if (!docId) continue;
-          usedVector = true;
-          const sem = typeof meta.semantic_score === "number" ? meta.semantic_score : Number(h.score ?? 0);
-          const lex = typeof meta.bm25_score === "number" ? meta.bm25_score : lexicalScore(queryTerms, h.text);
-          byVectorId.set(h.id, {
-            chunkId: h.id,
-            vectorId: h.id,
-            documentId: docId,
-            storageFileId: meta.storageFileId ? String(meta.storageFileId) : null,
-            title: String(meta.title ?? "Indexed Document"),
-            sourceUrl: meta.sourceUrl ? String(meta.sourceUrl) : null,
-            mimeType: String(meta.mimeType ?? "text/plain"),
-            chunkIndex: Number(meta.chunkIndex ?? 0),
-            text: h.text,
-            score: Number(h.score ?? 0),
-            semanticScore: Number(sem.toFixed(4)),
-            lexicalScore: Number(lex.toFixed(4)),
-            rerankScore: typeof meta.rerank_score === "number" ? meta.rerank_score : undefined,
-            metadata: meta,
-          });
-        }
-      }
-    } catch {
-      // Fall back cleanly to persistent PostgreSQL chunk lexical search below
     }
   }
 
-  // Persistent PostgreSQL KnowledgeChunk hybrid/lexical retrieval scoped strictly by org
-  if (requestedMode !== "semantic" && queryTerms.length > 0) {
-    const dbChunks = await prisma.knowledgeChunk.findMany({
-      where: {
-        organizationId: params.organizationId,
-        document: { status: "INDEXED" },
-        OR: queryTerms.slice(0, 8).map((term) => ({
-          text: { contains: term, mode: "insensitive" as const },
-        })),
-      },
-      include: {
-        document: {
-          select: { id: true, title: true, sourceUrl: true, mimeType: true, storageFileId: true, metadata: true },
-        },
-      },
-      take: Math.max(topK * 4, 24),
-    });
-
-    for (const c of dbChunks) {
-      const lex = lexicalScore(queryTerms, c.text);
-      const existing = byVectorId.get(c.vectorId);
-      if (existing) {
-        const blendedLex = Math.max(existing.lexicalScore, lex);
-        existing.lexicalScore = Number(blendedLex.toFixed(4));
-        existing.score = Number((0.65 * existing.semanticScore + 0.35 * blendedLex).toFixed(4));
-      } else {
-        byVectorId.set(c.vectorId, {
-          chunkId: c.id,
-          vectorId: c.vectorId,
-          documentId: c.documentId,
-          storageFileId: c.document.storageFileId,
-          title: c.document.title,
-          sourceUrl: c.document.sourceUrl,
-          mimeType: c.document.mimeType,
-          chunkIndex: c.chunkIndex,
-          text: c.text,
-          score: Number(lex.toFixed(4)),
-          semanticScore: 0,
-          lexicalScore: Number(lex.toFixed(4)),
-          metadata: (c.metadata as Record<string, unknown>) ?? {},
-        });
-      }
+  for (const c of dbChunks) {
+    const lex = lexicalScore(queryTerms, c.text);
+    const existing = byVectorId.get(c.vectorId);
+    if (existing) {
+      const blendedLex = Math.max(existing.lexicalScore, lex);
+      existing.lexicalScore = Number(blendedLex.toFixed(4));
+      existing.score = Number((0.65 * existing.semanticScore + 0.35 * blendedLex).toFixed(4));
+    } else {
+      byVectorId.set(c.vectorId, {
+        chunkId: c.id,
+        vectorId: c.vectorId,
+        documentId: c.documentId,
+        storageFileId: c.document.storageFileId,
+        title: c.document.title,
+        sourceUrl: c.document.sourceUrl,
+        mimeType: c.document.mimeType,
+        chunkIndex: c.chunkIndex,
+        text: c.text,
+        score: Number(lex.toFixed(4)),
+        semanticScore: 0,
+        lexicalScore: Number(lex.toFixed(4)),
+        metadata: (c.metadata as Record<string, unknown>) ?? {},
+      });
     }
   }
 
