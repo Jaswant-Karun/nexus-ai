@@ -311,6 +311,23 @@ class ApiConfig {
       '$webApiBaseUrl/api/analytics?range=$range';
   static String aiUsageUrl({String range = '30d'}) =>
       '$webApiBaseUrl/api/ai/usage?range=$range';
+  static String adminSummaryUrl({String range = '30d'}) =>
+      '$webApiBaseUrl/api/admin/summary?range=$range';
+  static String adminUsersUrl({String search = '', String role = 'ALL'}) =>
+      '$webApiBaseUrl/api/admin/users?search=${Uri.encodeQueryComponent(search)}&role=${Uri.encodeQueryComponent(role)}';
+  static String get adminRolesUrl => '$webApiBaseUrl/api/admin/roles';
+  static String get adminOrganizationsUrl => '$webApiBaseUrl/api/admin/organizations';
+  static String get adminBillingUrl => '$webApiBaseUrl/api/admin/billing';
+  static String get adminModelsUrl => '$webApiBaseUrl/api/admin/models';
+  static String get adminPromptsUrl => '$webApiBaseUrl/api/admin/prompts';
+  static String adminWorkflowsUrl({String status = 'ALL'}) =>
+      '$webApiBaseUrl/api/admin/workflows?status=${Uri.encodeQueryComponent(status)}';
+  static String adminLogsUrl({String search = '', String event = ''}) =>
+      '$webApiBaseUrl/api/admin/logs?search=${Uri.encodeQueryComponent(search)}&event=${Uri.encodeQueryComponent(event)}';
+  static String get adminSecurityUrl => '$webApiBaseUrl/api/admin/security';
+  static String get adminFeaturesUrl => '$webApiBaseUrl/api/admin/features';
+  static String get adminSettingsUrl => '$webApiBaseUrl/api/admin/settings';
+  static String get adminSystemUrl => '$webApiBaseUrl/api/admin/system';
 
   /// Probe connectivity against Web API Gateway, FastAPI Gateway, and Core Backend.
   static Future<Map<String, dynamic>> testConnection([String? candidateHost]) async {
