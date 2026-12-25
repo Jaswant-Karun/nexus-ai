@@ -531,6 +531,8 @@ model StorageFile {
   @@index([projectId])
   @@index([organizationId, isTrashed, updatedAt])
 }
+
+model FileVersion {
   id            String      @id @default(cuid())
   fileId        String
   file          StorageFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
