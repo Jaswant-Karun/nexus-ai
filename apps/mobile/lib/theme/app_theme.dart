@@ -12,11 +12,11 @@ class AppTheme {
   static const Color accentCyan = Color(0xff06b6d4);
   static const Color accentEmerald = Color(0xff10b981);
 
-  // ── Obsidian Dark Theme (Exact match to Web App from Screenshot) ──
+  // ── Obsidian Dark Theme (Aligned with Web dark-950 / dark-900 Tokens) ──
   static ThemeData get darkTheme {
-    const bg = Color(0xff090d16); // web dark:bg-[#090d16]
-    const card = Color(0xff0e1626); // web dark card #0e1626
-    const border = Color(0xff1e293b); // web dark:border-slate-800
+    const bg = Color(0xff080810); // web dark-950
+    const card = Color(0xff0f1626); // web dark surface
+    const border = Color(0xff1e293b);
     const inner = Color(0xff070a12);
 
     return ThemeData(
@@ -56,19 +56,19 @@ class AppTheme {
         elevation: 12,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: const Color(0xff090d16),
-        indicatorColor: primary.withValues(alpha: 0.25),
+        backgroundColor: const Color(0xff080810),
+        indicatorColor: primary.withValues(alpha: 0.2),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: primaryLight);
+            return const IconThemeData(color: primaryLight, size: 20);
           }
-          return const IconThemeData(color: Color(0xff94a3b8));
+          return const IconThemeData(color: Color(0xff94a3b8), size: 20);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: primaryLight);
+            return const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: primaryLight);
           }
-          return const TextStyle(fontSize: 11, fontWeight: FontWeight.normal, color: Color(0xff94a3b8));
+          return const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: Color(0xff94a3b8));
         }),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -97,7 +97,7 @@ class AppTheme {
         color: card,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           side: const BorderSide(color: border),
         ),
       ),
@@ -155,9 +155,9 @@ class AppTheme {
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xff4341cf));
+            return const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xff4341cf));
           }
-          return const TextStyle(fontSize: 11, fontWeight: FontWeight.normal, color: Color(0xff64748b));
+          return const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: Color(0xff64748b));
         }),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -184,10 +184,9 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: card,
-        elevation: 2,
-        shadowColor: Colors.black.withValues(alpha: 0.04),
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           side: const BorderSide(color: border),
         ),
       ),
