@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAuthUserFromRequest } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { pingRedis } from "@/lib/redis";
 
 export const runtime = "nodejs";
@@ -10,8 +10,13 @@ export const dynamic = "force-dynamic";
 function isMetricsAuthorized(req: NextRequest): boolean {
   const configuredToken = (process.env.METRICS_SCRAPE_TOKEN ?? "").trim();
   const auth = req.headers.get("authorization") ?? "";
-  if (configuredToken && auth === `Bearer ${configuredToken}`) {
-    return true;
+  if (configuredToken && auth.startsWith("Bearer ")) {
+    const presented = auth.slice(7);
+    const a = Buffer.from(presented);
+    const b = Buffer.from(configuredToken);
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      return true;
+    }
   }
   if (!configuredToken && process.env.NODE_ENV !== "production") {
     return true;
@@ -22,20 +27,8 @@ function isMetricsAuthorized(req: NextRequest): boolean {
 export async function GET(req: NextRequest) {
   let authorized = isMetricsAuthorized(req);
   if (!authorized) {
-    const user = await getAuthUserFromRequest(req);
+    const user = await getCurrentUser(req);
     if (user && (user.role === "ADMIN" || user.role === "SYSTEM")) {
-      authorized = true;
-    }
-  }
-
-  // Constant-time guard if bearer token was provided but wrong
-  const configuredToken = (process.env.METRICS_SCRAPE_TOKEN ?? "").trim();
-  const auth = req.headers.get("authorization") ?? "";
-  if (!authorized && configuredToken && auth.startsWith("Bearer ")) {
-    const presented = auth.slice(7);
-    const a = Buffer.from(presented);
-    const b = Buffer.from(configuredToken);
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
       authorized = true;
     }
   }
