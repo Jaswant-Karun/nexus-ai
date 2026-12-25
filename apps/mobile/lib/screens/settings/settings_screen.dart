@@ -13,6 +13,7 @@ import '../../widgets/nexus_state_views.dart';
 import '../guide/how_to_use_screen.dart';
 import '../tokens/token_screen.dart';
 import 'api_settings.dart';
+import 'snapdragon_lab_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final VoidCallback? onThemeToggle;
@@ -484,6 +485,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: const Text('Offline vs. Connected Capabilities', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                 subtitle: Text('Inspect which features run locally vs. require backend connectivity.', style: TextStyle(fontSize: 11, color: textMuted)),
                 onTap: () => OfflineMatrixSheet.show(context),
+              ),
+              Divider(height: 12, color: cardBorder),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.memory_rounded, color: Color(0xffc026d3)),
+                title: const Text('Snapdragon AI Lab & Hybrid Engine', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                subtitle: Text('Probe Hexagon NPU readiness, test hybrid routing, PII redaction, and run local CPU benchmarks.', style: TextStyle(fontSize: 11, color: textMuted)),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const SnapdragonLabScreen()),
+                ),
               ),
               Divider(height: 12, color: cardBorder),
               ListTile(

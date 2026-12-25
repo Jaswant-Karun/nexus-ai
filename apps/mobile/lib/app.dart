@@ -23,6 +23,7 @@ import 'screens/reports/report_details.dart';
 import 'screens/reports/report_list.dart';
 import 'screens/search/search_research_screen.dart';
 import 'screens/settings/settings_screen.dart';
+import 'screens/settings/snapdragon_lab_screen.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/tokens/token_screen.dart';
 import 'screens/workflows/workflow_execution.dart';
@@ -107,6 +108,11 @@ class _NexusAppState extends State<NexusApp> {
           builder: (_) => ResetPasswordScreen(
             initialToken: args?['token']?.toString(),
           ),
+        );
+      case AppRoutes.snapdragonLab:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const SnapdragonLabScreen(),
         );
       default:
         return null;

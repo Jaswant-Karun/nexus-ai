@@ -40,6 +40,7 @@ class MainActivity : FlutterFragmentActivity() {
         private const val FILE_TRANSFER_CHANNEL = "com.nexus.ai/file_transfer"
         private const val DEEP_LINK_CHANNEL = "com.nexus.ai/deep_links"
         private const val PUSH_CHANNEL = "com.nexus.ai/push_notifications"
+        private const val SNAPDRAGON_CHANNEL = "com.nexus.ai/snapdragon_ai"
         private const val NOTIF_CHANNEL_ID = "nexus_ai_alerts"
         private const val REQ_PICK_DOCUMENT = 9101
         private const val REQ_CAPTURE_PHOTO = 9102
@@ -111,6 +112,19 @@ class MainActivity : FlutterFragmentActivity() {
                     val deepLink = call.argument<String>("deepLink")
                     showOsNotification(title, body, deepLink)
                     result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SNAPDRAGON_CHANNEL).setMethodCallHandler { call, result ->
+            val bridge = SnapdragonAiBridge(applicationContext)
+            when (call.method) {
+                "probeCapabilities" -> result.success(bridge.probeCapabilities())
+                "runNativeInference" -> {
+                    val prompt = call.argument<String>("prompt") ?: ""
+                    val modelId = call.argument<String>("modelId") ?: "llama-3.2-1b-w4a16"
+                    result.success(bridge.runNativeInference(prompt, modelId))
                 }
                 else -> result.notImplemented()
             }

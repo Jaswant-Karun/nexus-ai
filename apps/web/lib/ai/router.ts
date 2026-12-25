@@ -213,3 +213,139 @@ export function buildFallbackChain(modelId: string): string[] {
 
   return chain;
 }
+
+// ─── Hybrid Edge (Snapdragon NPU) vs Cloud Routing Evaluation ─────────────────
+
+export type HybridExecutionTier =
+  | "on_device_npu"
+  | "on_device_cpu_fallback"
+  | "hybrid_privacy_shield"
+  | "cloud_orchestrator";
+
+export interface HybridDeviceTelemetry {
+  isSnapdragon?: boolean;
+  npuAvailable?: boolean;
+  totalRamMb?: number;
+  preferEdge?: boolean;
+  privacyShield?: boolean;
+  offline?: boolean;
+}
+
+export interface HybridRouteEvaluation {
+  recommendedTier: HybridExecutionTier;
+  reason: string;
+  edgeEligible: boolean;
+  privacySignals: string[];
+  redactedPrompt: string;
+  redactionCount: number;
+  recommendedEdgeModel: string;
+  recommendedQualcommRuntime: string;
+  estimatedEdgeRamMb: number;
+  cloudRoute: RouteDecision;
+}
+
+const PII_PATTERNS: Array<{ label: string; regex: RegExp; replacement: string }> = [
+  { label: "bearer_token", regex: /Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, replacement: "Bearer [REDACTED_TOKEN]" },
+  { label: "nexus_api_token", regex: /\bnx_(?:live|test|rt)_[A-Za-z0-9_-]{8,}\b/g, replacement: "[REDACTED_NEXUS_TOKEN]" },
+  { label: "api_key", regex: /\b(?:sk-|AIza)[A-Za-z0-9_-]{12,}\b/g, replacement: "[REDACTED_API_KEY]" },
+  { label: "email", regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, replacement: "[REDACTED_EMAIL]" },
+  { label: "phone", regex: /(?<!\w)(?:\+?\d{1,3}[\s-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b/g, replacement: "[REDACTED_PHONE]" },
+];
+
+export function redactPromptPii(text: string): {
+  redactedText: string;
+  signals: string[];
+  redactionCount: number;
+} {
+  let out = text;
+  const signals = new Set<string>();
+  let redactionCount = 0;
+
+  for (const rule of PII_PATTERNS) {
+    out = out.replace(rule.regex, () => {
+      signals.add(rule.label);
+      redactionCount++;
+      return rule.replacement;
+    });
+  }
+  return {
+    redactedText: out,
+    signals: Array.from(signals),
+    redactionCount,
+  };
+}
+
+export function evaluateHybridExecutionTarget(
+  messages: ChatMessage[],
+  device: HybridDeviceTelemetry = {},
+): HybridRouteEvaluation {
+  const cloudRoute = routeTask(messages);
+  const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  const totalChars = messages.reduce((sum, m) => sum + m.content.length, 0);
+  const { redactedText, signals, redactionCount } = redactPromptPii(lastUser);
+
+  const needsCloudComplexity =
+    cloudRoute.category === "longcontext" ||
+    cloudRoute.category === "realtime" ||
+    totalChars > 6000 ||
+    /\b(multi[- ]?agent|workflow|awse|deep research|analyze.*pdf|rag|knowledge graph)\b/i.test(lastUser);
+
+  const edgeEligible =
+    !needsCloudComplexity &&
+    totalChars <= 3000 &&
+    (cloudRoute.category === "general" ||
+      cloudRoute.category === "reasoning" ||
+      cloudRoute.category === "coding");
+
+  const fits1B = (device.totalRamMb ?? 8192) >= 4096;
+  const recommendedEdgeModel =
+    (device.totalRamMb ?? 8192) >= 8192 && fits1B
+      ? "Llama-3.2-3B-Instruct (W4A16)"
+      : fits1B
+        ? "Llama-3.2-1B-Instruct (W4A16)"
+        : "NEXUS ML-Core (Deterministic CPU)";
+
+  const recommendedQualcommRuntime = device.npuAvailable
+    ? "Qualcomm Genie / QNN HTP (W4A16)"
+    : device.isSnapdragon
+      ? "ONNX Runtime CPU Fallback (QNN HTP + model bundle required for NPU)"
+      : "CPU Fallback (No Snapdragon NPU detected)";
+
+  let recommendedTier: HybridExecutionTier;
+  let reason: string;
+
+  if (device.offline || (device.preferEdge && edgeEligible)) {
+    recommendedTier = device.npuAvailable ? "on_device_npu" : "on_device_cpu_fallback";
+    reason = device.npuAvailable
+      ? "Short, privacy-safe or offline-eligible query routed to verified Snapdragon Hexagon NPU runtime."
+      : "Offline/edge preference active without provisioned NPU runtime; using verified CPU fallback.";
+  } else if (edgeEligible && device.npuAvailable && !device.privacyShield) {
+    recommendedTier = "on_device_npu";
+    reason = "Lightweight query fits on-device W4A16 SLM budget with zero cloud latency or token cost.";
+  } else if (redactionCount > 0 || device.privacyShield) {
+    recommendedTier = "hybrid_privacy_shield";
+    reason =
+      redactionCount > 0
+        ? `Detected ${redactionCount} sensitive item(s) (${signals.join(", ")}); scrub on-device before cloud escalation.`
+        : "Privacy Shield enabled: perform on-device PII scrubbing and chunk pre-filtering before cloud orchestration.";
+  } else {
+    recommendedTier = "cloud_orchestrator";
+    reason = needsCloudComplexity
+      ? `Task requires ${cloudRoute.category} capability, RAG, or multi-agent orchestration on NEXUS Cloud.`
+      : "Escalated to cloud model router because on-device NPU runtime is not provisioned.";
+  }
+
+  return {
+    recommendedTier,
+    reason,
+    edgeEligible,
+    privacySignals: signals,
+    redactedPrompt: redactedText,
+    redactionCount,
+    recommendedEdgeModel,
+    recommendedQualcommRuntime,
+    estimatedEdgeRamMb: recommendedEdgeModel.includes("3B") ? 1950 : recommendedEdgeModel.includes("1B") ? 850 : 24,
+    cloudRoute,
+  };
+}
+

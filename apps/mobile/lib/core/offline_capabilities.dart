@@ -23,6 +23,18 @@ class OfflineCapabilities {
       worksOffline: true,
     ),
     CapabilityEntry(
+      title: 'On-Device PII Redaction & Chunk Pre-Filtering',
+      detail:
+          'Strips Bearer tokens, API keys, emails, and phone numbers locally and chunks documents before cloud sync.',
+      worksOffline: true,
+    ),
+    CapabilityEntry(
+      title: 'Qualcomm Snapdragon Hexagon NPU Bridge (Genie / QNN)',
+      detail:
+          'Probes Snapdragon SoC, RAM & QNN/Genie native libs; executes on NPU only when verified hardware and compiled AI Hub assets are provisioned.',
+      worksOffline: true,
+    ),
+    CapabilityEntry(
       title: 'Cached Session Profile & Local Preferences',
       detail:
           'Read locally stored profile metadata, theme mode, environment host presets, and daily check-in streaks.',

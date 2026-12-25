@@ -28,4 +28,5 @@ class AppRoutes {
   static const String search = '/search';
   static const String howToUse = '/how-to-use';
   static const String tokens = '/tokens';
+  static const String snapdragonLab = '/snapdragon-lab';
 }
