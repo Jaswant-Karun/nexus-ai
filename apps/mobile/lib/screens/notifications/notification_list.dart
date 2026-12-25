@@ -1,7 +1,55 @@
 import 'package:flutter/material.dart';
+import '../../models/notification.dart';
+import '../../providers/notification_provider.dart';
+import '../../utils/date_formatter.dart';
+import '../../widgets/nexus_state_views.dart';
 
-class NotificationListScreen extends StatelessWidget {
+class NotificationListScreen extends StatefulWidget {
   const NotificationListScreen({super.key});
+
+  @override
+  State<NotificationListScreen> createState() => _NotificationListScreenState();
+}
+
+class _NotificationListScreenState extends State<NotificationListScreen> {
+  final NotificationProvider _provider = NotificationProvider.instance;
+  String _filter = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    _provider.refresh();
+  }
+
+  List<NotificationModel> get _filtered {
+    if (_filter == 'unread') {
+      return _provider.items.where((n) => !n.read).toList();
+    }
+    if (_filter == 'all') return _provider.items;
+    return _provider.items.where((n) => n.kind == _filter).toList();
+  }
+
+  IconData _iconForKind(String kind) {
+    switch (kind) {
+      case 'agent':
+        return Icons.smart_toy_rounded;
+      case 'workflow':
+        return Icons.account_tree_rounded;
+      default:
+        return Icons.notifications_active_rounded;
+    }
+  }
+
+  Color _colorForKind(String kind) {
+    switch (kind) {
+      case 'agent':
+        return const Color(0xff6f52c9);
+      case 'workflow':
+        return const Color(0xff10b981);
+      default:
+        return const Color(0xff2d6cdf);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,137 +59,170 @@ class NotificationListScreen extends StatelessWidget {
     final textPrimary = isDark ? Colors.white : const Color(0xff0f172a);
     final textMuted = isDark ? const Color(0xff94a3b8) : const Color(0xff64748b);
 
-    final notifications = [
-      _NotificationItem(
-        title: 'Project update',
-        subtitle: 'Website redesign moved to review stage',
-        time: '2 min ago',
-        color: const Color(0xff2d6cdf),
-        icon: Icons.auto_awesome,
-      ),
-      _NotificationItem(
-        title: 'Workflow complete',
-        subtitle: 'Campaign performance summary is ready',
-        time: '18 min ago',
-        color: const Color(0xff16866b),
-        icon: Icons.check_circle_rounded,
-      ),
-      _NotificationItem(
-        title: 'New mention',
-        subtitle: 'Alex commented on the customer research brief',
-        time: '1 hour ago',
-        color: const Color(0xff6f52c9),
-        icon: Icons.chat_bubble_outline_rounded,
-      ),
-      _NotificationItem(
-        title: 'Cryptographic Token Generated',
-        subtitle: 'New live API key (nx_live_...) was provisioned via Token Vault',
-        time: '3 hours ago',
-        color: const Color(0xfff59e0b),
-        icon: Icons.vpn_key_rounded,
-      ),
-    ];
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notifications', style: TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-            itemCount: notifications.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final item = notifications[index];
-              return Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: cardBorder, width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: item.color.withValues(alpha: isDark ? 0.2 : 0.12),
-                        borderRadius: BorderRadius.circular(14),
+        actions: [
+          IconButton(
+            tooltip: 'Mark all read',
+            onPressed: _provider.items.isEmpty
+                ? null
+                : () async {
+                    final ok = await _provider.markAllRead();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(ok ? 'Marked all notifications as read.' : 'Failed to update notifications.'),
                       ),
-                      child: Icon(item.icon, color: item.color, size: 22),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  item.title,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    color: textPrimary,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                item.time,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            item.subtitle,
-                            style: TextStyle(
-                              color: textMuted,
-                              fontSize: 12.5,
-                              height: 1.35,
+                    );
+                  },
+            icon: const Icon(Icons.done_all_rounded),
+          ),
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _provider.refresh,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
+      body: ListenableBuilder(
+        listenable: _provider,
+        builder: (context, _) {
+          final visible = _filtered;
+
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: NexusConnectivityBanner(),
+                  ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                    child: Row(
+                      children: [
+                        for (final opt in const [
+                          ('all', 'All'),
+                          ('unread', 'Unread'),
+                          ('agent', 'Agents'),
+                          ('workflow', 'Workflows'),
+                          ('system', 'System'),
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ChoiceChip(
+                              label: Text(opt.$2, style: const TextStyle(fontSize: 11.5)),
+                              selected: _filter == opt.$1,
+                              onSelected: (_) => setState(() => _filter = opt.$1),
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
+                  ),
+                  Expanded(
+                    child: _provider.loading && _provider.items.isEmpty
+                        ? const NexusLoadingState(message: 'Loading workspace notifications...')
+                        : _provider.error != null && _provider.items.isEmpty
+                            ? NexusErrorState(
+                                title: 'Notifications Unavailable',
+                                message: _provider.error!,
+                                onRetry: _provider.refresh,
+                                onSecondaryAction: () => OfflineMatrixSheet.show(context),
+                              )
+                            : visible.isEmpty
+                                ? NexusEmptyState(
+                                    icon: Icons.notifications_none_rounded,
+                                    title: 'No notifications',
+                                    description:
+                                        'Activity from agents, workflows, and uploaded files will appear here.',
+                                    actionLabel: 'Refresh',
+                                    onAction: _provider.refresh,
+                                  )
+                                : RefreshIndicator(
+                                    onRefresh: _provider.refresh,
+                                    child: ListView.separated(
+                                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+                                      itemCount: visible.length,
+                                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                                      itemBuilder: (context, index) {
+                                        final item = visible[index];
+                                        final color = _colorForKind(item.kind);
+                                        return Container(
+                                          padding: const EdgeInsets.all(14),
+                                          decoration: BoxDecoration(
+                                            color: cardBg,
+                                            borderRadius: BorderRadius.circular(16),
+                                            border: Border.all(
+                                              color: item.read
+                                                  ? cardBorder
+                                                  : color.withValues(alpha: 0.6),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                width: 40,
+                                                height: 40,
+                                                decoration: BoxDecoration(
+                                                  color: color.withValues(alpha: isDark ? 0.2 : 0.12),
+                                                  borderRadius: BorderRadius.circular(12),
+                                                ),
+                                                child: Icon(_iconForKind(item.kind), color: color, size: 20),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Row(
+                                                      children: [
+                                                        Expanded(
+                                                          child: Text(
+                                                            item.title,
+                                                            style: TextStyle(
+                                                              fontWeight: FontWeight.w700,
+                                                              fontSize: 13.5,
+                                                              color: textPrimary,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 6),
+                                                        Text(
+                                                          DateFormatter.relative(item.createdAt.toLocal()),
+                                                          style: TextStyle(fontSize: 11, color: textMuted),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Text(
+                                                      item.body,
+                                                      style: TextStyle(
+                                                        color: textMuted,
+                                                        fontSize: 12.5,
+                                                        height: 1.35,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
-}
-
-class _NotificationItem {
-  const _NotificationItem({
-    required this.title,
-    required this.subtitle,
-    required this.time,
-    required this.color,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final String time;
-  final Color color;
-  final IconData icon;
 }

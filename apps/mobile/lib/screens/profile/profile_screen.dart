@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../config/routes.dart';
+import '../../services/auth_service.dart';
+import '../../services/preferences_service.dart';
 import '../../services/streak_service.dart';
+import '../../utils/validators.dart';
+import '../../widgets/nexus_state_views.dart';
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback? onThemeToggle;
@@ -13,21 +18,24 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final _nameController = TextEditingController(text: 'Jaswant Karun');
-  final _emailController = TextEditingController(text: 'admin@nexus.ai');
-  final _titleController = TextEditingController(text: 'Senior Autonomous Systems Architect');
-  final _bioController = TextEditingController(
-      text: 'Architecting adaptive intelligence graphs, swarm orchestrations, and deterministic LLM execution pipelines at scale.');
-  final _copilotNameController = TextEditingController(text: 'AURA-7');
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _titleController = TextEditingController();
+  final _bioController = TextEditingController();
+  final _copilotNameController = TextEditingController(text: 'NEXUS Companion');
 
+  UserProfile? _profile;
   String _copilotTone = 'Technical & Concise';
-  String _copilotModel = 'GPT-4o';
+  String _defaultModel = 'auto';
   int _selectedArchetype = 0;
+  bool _loading = true;
+  bool _saving = false;
   bool _saved = false;
+  String? _error;
 
   static const _blue = Color(0xff4f52ea);
 
-  final _archetypes = [
+  final _archetypes = const [
     {'icon': '⚡', 'label': 'Architect', 'color': Color(0xff4f52ea)},
     {'icon': '🧠', 'label': 'Synthesizer', 'color': Color(0xff9333ea)},
     {'icon': '🌌', 'label': 'Quantum', 'color': Color(0xff06b6d4)},
@@ -35,6 +43,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     {'icon': '🔮', 'label': 'Strategist', 'color': Color(0xfff59e0b)},
     {'icon': '🚀', 'label': 'Pioneer', 'color': Color(0xffef4444)},
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfileAndPrefs();
+  }
+
+  Future<void> _loadProfileAndPrefs() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    final prefs = await PreferencesService.instance.getPersonaPrefs();
+    final defaultModel = await PreferencesService.instance.getDefaultModel();
+    final fetched = await AuthService.instance.fetchProfile();
+
+    if (!mounted) return;
+    final user = fetched ?? AuthService.instance.currentUser;
+
+    setState(() {
+      _profile = user;
+      _nameController.text = user?.name ?? '';
+      _emailController.text = user?.email ?? '';
+      _selectedArchetype = (prefs['archetypeIndex'] as int?) ?? 0;
+      _copilotNameController.text = (prefs['copilotName'] as String?) ?? 'NEXUS Companion';
+      _copilotTone = (prefs['copilotTone'] as String?) ?? 'Technical & Concise';
+      _titleController.text = (prefs['title'] as String?) ?? '';
+      _bioController.text = (prefs['bio'] as String?) ?? '';
+      _defaultModel = defaultModel;
+      _loading = false;
+    });
+  }
 
   @override
   void dispose() {
@@ -46,21 +87,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  void _copyKey() {
-    Clipboard.setData(const ClipboardData(text: 'NEXUS-USR-9842-X7'));
+  void _copyUserId() {
+    final id = _profile?.id ?? AuthService.instance.currentUser?.id ?? '';
+    if (id.isEmpty) return;
+    Clipboard.setData(ClipboardData(text: id));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('✓ Public Neural Key copied to clipboard!')),
+      const SnackBar(content: Text('Copied workspace user ID to clipboard')),
     );
   }
 
-  void _saveProfile() {
-    setState(() => _saved = true);
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) setState(() => _saved = false);
+  Future<void> _saveProfile() async {
+    final nameErr = Validators.nonEmpty(_nameController.text, fieldName: 'Full name');
+    final emailErr = Validators.email(_emailController.text);
+    if (nameErr != null || emailErr != null) {
+      setState(() => _error = nameErr ?? emailErr);
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+      _error = null;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('✓ Profile & AI Persona saved successfully!')),
+
+    await PreferencesService.instance.savePersonaPrefs(
+      archetypeIndex: _selectedArchetype,
+      copilotName: _copilotNameController.text,
+      copilotTone: _copilotTone,
+      title: _titleController.text,
+      bio: _bioController.text,
     );
+    await PreferencesService.instance.setDefaultModel(_defaultModel);
+
+    final res = await AuthService.instance.updateProfile(
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (res.success) {
+        _saved = true;
+        _profile = res.user ?? AuthService.instance.currentUser;
+      } else {
+        _error = res.message;
+      }
+    });
+
+    if (res.success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res.message)),
+      );
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted) setState(() => _saved = false);
+      });
+    }
   }
 
   @override
@@ -71,15 +152,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final innerFieldBg = isDark ? const Color(0xff070a12) : const Color(0xfff8fafc);
     final textPrimary = isDark ? Colors.white : const Color(0xff0f172a);
     final textMuted = isDark ? const Color(0xff94a3b8) : const Color(0xff64748b);
+    final user = _profile ?? AuthService.instance.currentUser;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Neural Identity Hub', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('Workspace Profile', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
-            tooltip: 'Copy ID',
+            tooltip: 'Copy User ID',
             icon: const Icon(Icons.copy_rounded, size: 19),
-            onPressed: _copyKey,
+            onPressed: _copyUserId,
+          ),
+          IconButton(
+            tooltip: 'Refresh Profile',
+            icon: const Icon(Icons.refresh_rounded, size: 20),
+            onPressed: _loadProfileAndPrefs,
           ),
           if (widget.onThemeToggle != null)
             IconButton(
@@ -89,542 +176,435 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
-            children: [
-          // ── 1. Cyber Identity Hero Card ──
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              gradient: const LinearGradient(
-                colors: [Color(0xff3737a7), Color(0xff4f52ea)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xff4f52ea).withValues(alpha: 0.35),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      body: _loading && user == null
+          ? const NexusLoadingState(message: 'Loading workspace profile...')
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
                   children: [
-                    // Avatar Archetype Circle
-                    Stack(
-                      children: [
-                        Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: Center(
-                            child: Text(
-                              _archetypes[_selectedArchetype]['icon'] as String,
-                              style: const TextStyle(fontSize: 32),
-                            ),
-                          ),
+                    const NexusConnectivityBanner(),
+                    if (AuthService.instance.isOfflineOrUnauthenticated == false &&
+                        user != null &&
+                        !user.isEmailVerified) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.amber.withValues(alpha: 0.4)),
                         ),
-                        Positioned(
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            decoration: BoxDecoration(
-                              color: const Color(0xff10b981),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Text(
-                                  'CLEARANCE: LEVEL 5',
-                                  style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xff10b981).withValues(alpha: 0.3),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Text(
-                                  '99.8% SYNC',
-                                  style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _nameController.text,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Text(
-                            _titleController.text,
-                            style: const TextStyle(color: Color(0xffc7d7fe), fontSize: 11),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // Click to copy Key
-                InkWell(
-                  onTap: _copyKey,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('🆔 NEXUS-USR-9842-X7',
-                            style: TextStyle(color: Colors.white, fontSize: 11, fontFamily: 'monospace')),
-                        Text('Tap to copy', style: TextStyle(color: Color(0xffc7d7fe), fontSize: 10)),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Archetype Selector
-          const Text('Select Persona Archetype', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 42,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _archetypes.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, idx) {
-                final isSelected = _selectedArchetype == idx;
-                final a = _archetypes[idx];
-                return InkWell(
-                  onTap: () => setState(() => _selectedArchetype = idx),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected ? (a['color'] as Color).withValues(alpha: 0.15) : cardBg,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isSelected ? (a['color'] as Color) : cardBorder,
-                        width: isSelected ? 1.5 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Text(a['icon'] as String, style: const TextStyle(fontSize: 16)),
-                        const SizedBox(width: 6),
-                        Text(
-                          a['label'] as String,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            color: isSelected ? (a['color'] as Color) : textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 22),
-
-          // ── 2. Cognitive Telemetry Progress Gauges ──
-          Text('Cognitive Telemetry', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary)),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _gaugeItem('Autonomous Swarms', '88% Active', 0.88, const Color(0xff4f52ea), isDark, cardBg, cardBorder, textMuted),
-              const SizedBox(width: 10),
-              _gaugeItem('Neural Workflows', '76% Optimal', 0.76, const Color(0xff9333ea), isDark, cardBg, cardBorder, textMuted),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _gaugeItem('Vector Memory', '14.8M Tokens', 0.94, const Color(0xff06b6d4), isDark, cardBg, cardBorder, textMuted),
-              const SizedBox(width: 10),
-              _gaugeItem('Crypto Files', '100% Encrypted', 1.0, const Color(0xff10b981), isDark, cardBg, cardBorder, textMuted),
-            ],
-          ),
-          const SizedBox(height: 22),
-
-          // ── 3. 30-Day Activity Heatmap Grid & Dynamic Streak ──
-          ValueListenableBuilder<StreakData>(
-            valueListenable: StreakService.streakNotifier,
-            builder: (context, streak, _) {
-              return Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: cardBorder, width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-                      blurRadius: isDark ? 10 : 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
                           children: [
-                            Text('📈 Neural Activity Pulse',
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textPrimary)),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Best: ${streak.bestStreak}d • ${streak.isActiveToday ? "Active Today" : "Check-in pending"}',
-                              style: TextStyle(fontSize: 10.5, color: textMuted),
+                            const Text(
+                              'Email address is not verified yet.',
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pushNamed(AppRoutes.verifyEmail),
+                              child: const Text('Verify Now'),
                             ),
                           ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xff10b981).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xff10b981).withValues(alpha: 0.4)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+
+                    // Identity Hero Card backed by real UserProfile
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xff3737a7), Color(0xff4f52ea)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '🔥 ${streak.currentStreak}-Day Streak',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xff10b981),
+                              Container(
+                                width: 64,
+                                height: 64,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 2),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    _archetypes[_selectedArchetype]['icon'] as String,
+                                    style: const TextStyle(fontSize: 30),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 4,
+                                      children: [
+                                        _heroBadge('ROLE: ${(user?.role ?? 'GUEST').toUpperCase()}'),
+                                        _heroBadge(
+                                          user?.twoFactorEnabled == true ? '2FA ENABLED' : '2FA OFF',
+                                          accent: user?.twoFactorEnabled == true,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      user?.name.isNotEmpty == true ? user!.name : 'Not Signed In',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    Text(
+                                      user?.orgName ?? 'NEXUS Organization',
+                                      style: const TextStyle(color: Color(0xffc7d7fe), fontSize: 12),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 10,
-                        mainAxisSpacing: 5,
-                        crossAxisSpacing: 5,
-                        childAspectRatio: 1.2,
-                      ),
-                      itemCount: streak.past30Days.length,
-                      itemBuilder: (context, i) {
-                        final point = streak.past30Days[i];
-                        final isToday = i == streak.past30Days.length - 1;
-                        Color cellColor;
-                        if (isToday) {
-                          cellColor = const Color(0xff10b981);
-                        } else if (point.isActive) {
-                          cellColor = point.activityCount > 20 ? _blue : const Color(0xff6366f1);
-                        } else {
-                          cellColor = isDark ? const Color(0xff1e293b) : const Color(0xffe2e8f0);
-                        }
-
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: cellColor,
-                            borderRadius: BorderRadius.circular(6),
-                            border: isToday
-                                ? Border.all(color: Colors.white, width: 1.2)
-                                : null,
-                          ),
-                          child: Center(
-                            child: Text(
-                              '${point.date.day}',
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: (point.isActive || isToday)
-                                    ? Colors.white
-                                    : const Color(0xff64748b),
+                          if (user != null && user.id.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            InkWell(
+                              onTap: _copyUserId,
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.22),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        'ID: ${user.id}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontFamily: 'monospace',
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Text(
+                                      'Tap to copy',
+                                      style: TextStyle(color: Color(0xffc7d7fe), fontSize: 10.5),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Live Workspace Resource Counts from PostgreSQL
+                    Text(
+                      'Your Workspace Footprint',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _countTile('Conversations', '${user?.conversationsCount ?? 0}', cardBg, cardBorder, textMuted),
+                        const SizedBox(width: 10),
+                        _countTile('Agents', '${user?.agentsCount ?? 0}', cardBg, cardBorder, textMuted),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _countTile('Workflows', '${user?.workflowsCount ?? 0}', cardBg, cardBorder, textMuted),
+                        const SizedBox(width: 10),
+                        _countTile('Uploaded Files', '${user?.filesCount ?? 0}', cardBg, cardBorder, textMuted),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+
+                    // 30-Day Activity Streak Heatmap (Local Habit Tracker)
+                    ValueListenableBuilder<StreakData>(
+                      valueListenable: StreakService.streakNotifier,
+                      builder: (context, streak, _) {
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: cardBg,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: cardBorder),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      '30-Day Activity Streak (Local)',
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${streak.currentStreak}d (Best ${streak.bestStreak}d)',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xff10b981),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 10,
+                                  mainAxisSpacing: 5,
+                                  crossAxisSpacing: 5,
+                                  childAspectRatio: 1.2,
+                                ),
+                                itemCount: streak.past30Days.length,
+                                itemBuilder: (context, i) {
+                                  final point = streak.past30Days[i];
+                                  final isToday = i == streak.past30Days.length - 1;
+                                  final cellColor = isToday
+                                      ? const Color(0xff10b981)
+                                      : point.isActive
+                                          ? _blue
+                                          : (isDark ? const Color(0xff1e293b) : const Color(0xffe2e8f0));
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      color: cellColor,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        '${point.date.day}',
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                          color: (point.isActive || isToday)
+                                              ? Colors.white
+                                              : const Color(0xff64748b),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
                           ),
                         );
                       },
                     ),
-                  ],
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 22),
+                    const SizedBox(height: 18),
 
-          // ── 4. Personal AI Co-Pilot Customizer ──
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: cardBorder, width: 1.2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-                  blurRadius: isDark ? 10 : 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.smart_toy_rounded, color: _blue, size: 20),
-                    const SizedBox(width: 8),
-                    Text('Personal AI Co-Pilot Configuration', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary)),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _copilotNameController,
-                  style: TextStyle(color: textPrimary, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    labelText: 'Companion Codename',
-                    labelStyle: TextStyle(color: textMuted),
-                    filled: true,
-                    fillColor: innerFieldBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _blue, width: 1.5)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: _copilotTone,
-                  dropdownColor: cardBg,
-                  style: TextStyle(color: textPrimary, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    labelText: 'Communication Tone',
-                    labelStyle: TextStyle(color: textMuted),
-                    filled: true,
-                    fillColor: innerFieldBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _blue, width: 1.5)),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'Technical & Concise', child: Text('Technical & Concise')),
-                    DropdownMenuItem(value: 'Visionary Architect', child: Text('Visionary Architect')),
-                    DropdownMenuItem(value: 'Deep Analytical', child: Text('Deep Analytical')),
-                  ],
-                  onChanged: (v) => setState(() => _copilotTone = v!),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: _copilotModel,
-                  dropdownColor: cardBg,
-                  style: TextStyle(color: textPrimary, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    labelText: 'Default Reasoning Engine',
-                    labelStyle: TextStyle(color: textMuted),
-                    filled: true,
-                    fillColor: innerFieldBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _blue, width: 1.5)),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'GPT-4o', child: Text('GPT-4o (High Speed & Code)')),
-                    DropdownMenuItem(value: 'Claude 3.5 Sonnet', child: Text('Claude 3.5 Sonnet (Analysis)')),
-                    DropdownMenuItem(value: 'Gemini 1.5 Pro', child: Text('Gemini 1.5 Pro (2M Context)')),
-                    DropdownMenuItem(value: 'LLaMA 3.1', child: Text('LLaMA 3.1 (Local / Free)')),
-                  ],
-                  onChanged: (v) => setState(() => _copilotModel = v!),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 22),
+                    // Archetype Selector (local preference)
+                    const Text('Local Companion Archetype', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 42,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _archetypes.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (context, idx) {
+                          final isSelected = _selectedArchetype == idx;
+                          final a = _archetypes[idx];
+                          final c = a['color'] as Color;
+                          return InkWell(
+                            onTap: () => setState(() => _selectedArchetype = idx),
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: isSelected ? c.withValues(alpha: 0.15) : cardBg,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: isSelected ? c : cardBorder, width: isSelected ? 1.5 : 1),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text(a['icon'] as String, style: const TextStyle(fontSize: 16)),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    a['label'] as String,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                      color: isSelected ? c : textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 18),
 
-          // ── 5. Personal Details Form ──
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: cardBorder, width: 1.2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-                  blurRadius: isDark ? 10 : 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Account Information', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary)),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _nameController,
-                  style: TextStyle(color: textPrimary, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    labelText: 'Full Name',
-                    labelStyle: TextStyle(color: textMuted),
-                    filled: true,
-                    fillColor: innerFieldBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _blue, width: 1.5)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _emailController,
-                  style: TextStyle(color: textPrimary, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    labelText: 'Email Address',
-                    labelStyle: TextStyle(color: textMuted),
-                    filled: true,
-                    fillColor: innerFieldBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _blue, width: 1.5)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _titleController,
-                  style: TextStyle(color: textPrimary, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    labelText: 'Title / Designation',
-                    labelStyle: TextStyle(color: textMuted),
-                    filled: true,
-                    fillColor: innerFieldBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _blue, width: 1.5)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _bioController,
-                  maxLines: 2,
-                  style: TextStyle(color: textPrimary, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    labelText: 'Bio Statement',
-                    labelStyle: TextStyle(color: textMuted),
-                    filled: true,
-                    fillColor: innerFieldBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _blue, width: 1.5)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
+                    // Account Form synced to PostgreSQL /api/profile
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: cardBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Account Information',
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary)),
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: _nameController,
+                            decoration: InputDecoration(
+                              labelText: 'Full Name',
+                              filled: true,
+                              fillColor: innerFieldBg,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: InputDecoration(
+                              labelText: 'Email Address',
+                              filled: true,
+                              fillColor: innerFieldBg,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _copilotNameController,
+                            decoration: InputDecoration(
+                              labelText: 'Companion Label (Local)',
+                              filled: true,
+                              fillColor: innerFieldBg,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            initialValue: _copilotTone,
+                            dropdownColor: cardBg,
+                            decoration: InputDecoration(
+                              labelText: 'Preferred Response Style (Local)',
+                              filled: true,
+                              fillColor: innerFieldBg,
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'Technical & Concise', child: Text('Technical & Concise')),
+                              DropdownMenuItem(value: 'Visionary Architect', child: Text('Visionary Architect')),
+                              DropdownMenuItem(value: 'Deep Analytical', child: Text('Deep Analytical')),
+                            ],
+                            onChanged: (v) {
+                              if (v != null) setState(() => _copilotTone = v);
+                            },
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 12.5)),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
 
-          // Save Button
-          FilledButton.icon(
-            onPressed: _saveProfile,
-            icon: const Icon(Icons.save_rounded),
-            label: Text(_saved ? '✓ Changes Saved' : 'Save Changes'),
-            style: FilledButton.styleFrom(
-              backgroundColor: _blue,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    FilledButton.icon(
+                      onPressed: _saving ? null : _saveProfile,
+                      icon: _saving
+                          ? const SizedBox(
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Icon(Icons.save_rounded),
+                      label: Text(_saved ? 'Saved to Workspace' : 'Save Profile'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _blue,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
-      ),
-    ),
-  ),
-);
+    );
   }
 
-  Widget _gaugeItem(String title, String status, double progress, Color color, bool isDark, Color cardBg, Color cardBorder, Color textMuted) {
+  Widget _heroBadge(String text, {bool accent = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: accent
+            ? const Color(0xff10b981).withValues(alpha: 0.35)
+            : Colors.white.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+
+  Widget _countTile(String label, String value, Color cardBg, Color cardBorder, Color textMuted) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: cardBorder, width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: TextStyle(fontSize: 11, color: textMuted)),
+            Text(label, style: TextStyle(fontSize: 11.5, color: textMuted)),
             const SizedBox(height: 4),
-            Text(status, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: color)),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: progress,
-              color: color,
-              backgroundColor: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: _blue),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+extension on AuthService {
+  bool get isOfflineOrUnauthenticated => !isAuthenticated;
 }
