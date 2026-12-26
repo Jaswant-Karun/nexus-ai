@@ -25,6 +25,7 @@ from awse.synthesizer import synthesize_workflow
 from awse.understanding import understand_task
 from awse.validator import validate_workflow_plan
 from local_engine.task_models import TaskModelRegistry, get_task_model_registry
+from memory.engine import LocalMemoryEngine, get_memory_engine
 
 
 class AwseEngine:
@@ -35,9 +36,11 @@ class AwseEngine:
         *,
         coordinator: MultiAgentCoordinator | None = None,
         task_models: TaskModelRegistry | None = None,
+        memory_engine: LocalMemoryEngine | None = None,
     ) -> None:
         self.coordinator = coordinator or MultiAgentCoordinator()
         self.task_models = task_models or get_task_model_registry()
+        self.memory = memory_engine or get_memory_engine()
         self._lock = threading.RLock()
         self._records: dict[str, AwseExecutionRecord] = {}
 
@@ -70,6 +73,18 @@ class AwseEngine:
             matches=matches,
             registered_agents=registered,
         )
+        # Retrieve relevant prior memories scoped to org + user
+        try:
+            mem_hits = self.memory.store.search(
+                query=understanding.normalized_request,
+                organization_id=organization_id,
+                user_id=user_id,
+                top_k=3,
+            ).hits
+            if mem_hits:
+                plan.assumptions.append(f"Retrieved {len(mem_hits)} relevant prior memory record(s).")
+        except Exception:
+            pass
         validation = validate_workflow_plan(
             plan,
             registered_agents=registered,
@@ -169,6 +184,20 @@ class AwseEngine:
         rec.execution_result = exec_out
         rec.explanation.execution_status = final_status
         rec.updated_at = datetime.now(timezone.utc).isoformat()
+        try:
+            self.memory.store.create(
+                organization_id=organization_id,
+                user_id=user_id,
+                content=f"Workflow {rec.workflow_id} ({rec.plan.strategy}) finished with status={final_status} for: {rec.understanding.objective[:160]}",
+                memory_type="workflow",
+                workflow_id=rec.workflow_id,
+                source_type="workflow",
+                source_reference=rec.workflow_id,
+                importance=6,
+                verification_status="system_confirmed",
+            )
+        except Exception:
+            pass
         with self._lock:
             self._records[rec.workflow_id] = rec
         return rec
