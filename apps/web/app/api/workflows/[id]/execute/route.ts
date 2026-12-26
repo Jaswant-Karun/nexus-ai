@@ -29,7 +29,12 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       input?: Record<string, unknown>;
       triggerType?: string;
       wait?: boolean;
+      idempotencyKey?: string;
+      preventDuplicateActive?: boolean;
     };
+
+    const idempotencyKey =
+      req.headers.get("idempotency-key")?.trim() || body.idempotencyKey?.trim() || undefined;
 
     const execution = await startWorkflowExecution({
       workflowId: id,
@@ -38,6 +43,8 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       input: body.input ?? {},
       triggerType: body.triggerType ?? "manual",
       wait: body.wait !== false,
+      idempotencyKey,
+      preventDuplicateActive: body.preventDuplicateActive === true,
     });
 
     const { ipAddress, userAgent } = getClientContext(req);

@@ -1,7 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { processPendingAiJobs } from "@/lib/ai-job-worker";
 import { runDueWorkflowSchedules } from "@/lib/workflow-scheduler";
-import { startWorkflowExecution } from "@/lib/workflow-engine";
+import {
+  cleanupAbandonedWorkflowExecutions,
+  recoverInterruptedWorkflowExecutions,
+  startWorkflowExecution,
+} from "@/lib/workflow-engine";
 import { pruneExpiredMemories } from "@/lib/memory-service";
 
 export type BackgroundJobHandler = (payload: Record<string, unknown>, job: {
@@ -100,6 +104,24 @@ function getHandlerRegistry(): Map<string, BackgroundJobHandler> {
         }
       }
       return { purged: totalPurged };
+    });
+
+    map.set("workflow_recovery_sweep", async (payload) => {
+      const staleAfterMs = typeof payload.staleAfterMs === "number" ? payload.staleAfterMs : 5 * 60_000;
+      const abandonedAfterMs =
+        typeof payload.abandonedAfterMs === "number" ? payload.abandonedAfterMs : 60 * 60_000;
+      const orgId = typeof payload.organizationId === "string" ? payload.organizationId : undefined;
+      const abandoned = await cleanupAbandonedWorkflowExecutions({
+        organizationId: orgId,
+        abandonedAfterMs,
+      });
+      const recovered = await recoverInterruptedWorkflowExecutions({
+        organizationId: orgId,
+        staleAfterMs,
+        resume: payload.resume === true,
+        wait: payload.wait === true,
+      });
+      return { abandoned, recovered };
     });
 
     globalThis._nexusBgJobHandlers = map;

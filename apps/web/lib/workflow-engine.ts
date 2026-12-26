@@ -4,6 +4,7 @@ import { chat as completeWithFallback } from "@/lib/ai/nexus";
 import { answerKnowledgeQuestion, searchKnowledgeDocuments } from "@/lib/document-pipeline";
 import { executeN8nAgent } from "@/lib/n8n";
 import { notifyWorkflowOutcome } from "@/lib/notification-service";
+import { acquireRedisLock, pingRedis } from "@/lib/redis";
 import { executeUnifiedSearch, validateExternalUrl } from "@/lib/search-engine";
 import { assertSafeOutboundUrl } from "@/lib/url-security";
 import {
@@ -654,7 +655,9 @@ async function executeNodeWithPolicies(params: {
       }
       lastError = err instanceof Error ? err.message : String(err);
       if (attempt <= maxRetries) {
-        const delayMs = backoffBase * 2 ** (attempt - 1);
+        const expDelay = Math.min(30_000, backoffBase * 2 ** (attempt - 1));
+        const jitter = Math.floor(Math.random() * Math.min(250, Math.max(25, expDelay * 0.1)));
+        const delayMs = expDelay + jitter;
         await appendLog(
           executionId,
           "WARN",
@@ -779,15 +782,24 @@ async function runExecutionWaves(executionId: string) {
 
   try {
     let pausedNodeId: string | null = null;
+    let manualPaused = false;
     let fatalError: string | null = null;
     let cancelled = false;
 
     for (let waveIdx = 0; waveIdx < dag.waves.length; waveIdx++) {
       const freshState = await prisma.workflowExecution.findUnique({
         where: { id: executionId },
-        select: { cancelRequested: true, status: true },
+        select: { cancelRequested: true, status: true, metadata: true },
       });
-      if (!freshState || freshState.cancelRequested || freshState.status === "CANCELLED" || controller.signal.aborted) {
+      if (!freshState) {
+        cancelled = true;
+        break;
+      }
+      if (freshState.status === "PAUSED_APPROVAL" && normalizeJsonObject(freshState.metadata).manualPause === true) {
+        manualPaused = true;
+        break;
+      }
+      if (freshState.cancelRequested || freshState.status === "CANCELLED" || controller.signal.aborted) {
         cancelled = true;
         break;
       }
@@ -880,6 +892,22 @@ async function runExecutionWaves(executionId: string) {
     const failedNodes = Array.from(nodeStatuses.values()).filter((s) => s === "FAILED").length;
     const skippedNodes = Array.from(nodeStatuses.values()).filter((s) => s === "SKIPPED").length;
     const durationMs = Date.now() - runStart;
+
+    if (manualPaused) {
+      await prisma.workflowExecution.update({
+        where: { id: executionId },
+        data: {
+          status: "PAUSED_APPROVAL",
+          completedNodes,
+          failedNodes,
+          skippedNodes,
+          tokensUsed: totalTokens,
+          costUsd: Number(totalCost.toFixed(6)),
+          durationMs,
+        },
+      });
+      return;
+    }
 
     if (cancelled) {
       await prisma.workflowNodeExecution.updateMany({
@@ -1046,6 +1074,8 @@ export async function startWorkflowExecution(params: {
   input?: Record<string, unknown>;
   triggerType?: string;
   wait?: boolean;
+  idempotencyKey?: string;
+  preventDuplicateActive?: boolean;
 }) {
   const workflow = await prisma.workflow.findFirst({
     where: { id: params.workflowId, organizationId: params.organizationId },
@@ -1054,61 +1084,105 @@ export async function startWorkflowExecution(params: {
     throw new Error("Workflow not found.");
   }
 
-  const nodes = normalizeDagNodes(workflow.nodes);
-  const edges = normalizeDagEdges(workflow.edges);
-  const dag = validateWorkflowDag(nodes, edges);
-  if (!dag.valid) {
-    throw new Error(dag.errors.join(" "));
+  const cleanIdempotencyKey = params.idempotencyKey?.trim() || undefined;
+  const lockKey = cleanIdempotencyKey
+    ? `wf:idem:${params.organizationId}:${params.workflowId}:${cleanIdempotencyKey}`
+    : `wf:active:${params.organizationId}:${params.workflowId}`;
+
+  const lockAcquired = await acquireRedisLock(lockKey, params.userId, 15);
+  if (lockAcquired) {
+    // Lock acquired (or Redis unavailable, falling back to DB check below)
   }
+    if (cleanIdempotencyKey) {
+      const recentCandidates = await prisma.workflowExecution.findMany({
+        where: {
+          workflowId: workflow.id,
+          organizationId: params.organizationId,
+          startedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+        },
+        orderBy: { startedAt: "desc" },
+        take: 25,
+        select: { id: true, metadata: true },
+      });
+      const existing = recentCandidates.find(
+        (c) => normalizeJsonObject(c.metadata).idempotencyKey === cleanIdempotencyKey,
+      );
+      if (existing) {
+        return getWorkflowExecutionDetail(existing.id, params.organizationId);
+      }
+    }
 
-  const inputPayload = params.input ?? {};
-  const inputCheck = validateAgainstSchema(
-    inputPayload,
-    workflow.inputSchema as WorkflowFieldSchema | null,
-    "input",
-  );
-  if (!inputCheck.valid) {
-    throw new Error(`Input validation failed: ${inputCheck.errors.join(" ")}`);
-  }
+    if (params.preventDuplicateActive) {
+      const activeExisting = await prisma.workflowExecution.findFirst({
+        where: {
+          workflowId: workflow.id,
+          organizationId: params.organizationId,
+          status: { in: ["PENDING", "RUNNING"] },
+        },
+        orderBy: { startedAt: "desc" },
+        select: { id: true },
+      });
+      if (activeExisting) {
+        return getWorkflowExecutionDetail(activeExisting.id, params.organizationId);
+      }
+    }
 
-  const waveMap = new Map<string, number>();
-  dag.waves.forEach((ids, waveIdx) => ids.forEach((id) => waveMap.set(id, waveIdx)));
+    const nodes = normalizeDagNodes(workflow.nodes);
+    const edges = normalizeDagEdges(workflow.edges);
+    const dag = validateWorkflowDag(nodes, edges);
+    if (!dag.valid) {
+      throw new Error(dag.errors.join(" "));
+    }
 
-  const execution = await prisma.workflowExecution.create({
-    data: {
-      workflowId: workflow.id,
-      workflowVersion: workflow.version,
-      organizationId: params.organizationId,
-      triggeredById: params.userId,
-      triggerType: params.triggerType ?? "manual",
-      status: "RUNNING",
-      input: inputPayload as never,
-      totalNodes: nodes.length,
-      nodeExecutions: {
-        create: nodes.map((n) => ({
-          nodeId: n.id,
-          nodeKind: n.kind,
-          label: n.label,
-          wave: waveMap.get(n.id) ?? 0,
-          status: "PENDING",
-        })),
-      },
-      logs: {
-        create: {
-          level: "INFO",
-          event: "execution.started",
-          message: `Started workflow "${workflow.name}" (v${workflow.version}) via ${params.triggerType ?? "manual"} trigger.`,
+    const inputPayload = params.input ?? {};
+    const inputCheck = validateAgainstSchema(
+      inputPayload,
+      workflow.inputSchema as WorkflowFieldSchema | null,
+      "input",
+    );
+    if (!inputCheck.valid) {
+      throw new Error(`Input validation failed: ${inputCheck.errors.join(" ")}`);
+    }
+
+    const waveMap = new Map<string, number>();
+    dag.waves.forEach((ids, waveIdx) => ids.forEach((id) => waveMap.set(id, waveIdx)));
+
+    const execution = await prisma.workflowExecution.create({
+      data: {
+        workflowId: workflow.id,
+        workflowVersion: workflow.version,
+        organizationId: params.organizationId,
+        triggeredById: params.userId,
+        triggerType: params.triggerType ?? "manual",
+        status: "RUNNING",
+        input: inputPayload as never,
+        totalNodes: nodes.length,
+        metadata: (cleanIdempotencyKey ? { idempotencyKey: cleanIdempotencyKey } : undefined) as never,
+        nodeExecutions: {
+          create: nodes.map((n) => ({
+            nodeId: n.id,
+            nodeKind: n.kind,
+            label: n.label,
+            wave: waveMap.get(n.id) ?? 0,
+            status: "PENDING",
+          })),
+        },
+        logs: {
+          create: {
+            level: "INFO",
+            event: "execution.started",
+            message: `Started workflow "${workflow.name}" (v${workflow.version}) via ${params.triggerType ?? "manual"} trigger.`,
+          },
         },
       },
-    },
-  });
-
-  if (params.wait === false) {
-    void runExecutionWaves(execution.id).catch((err) => {
-      console.error("[workflow-engine async]", err);
     });
-    return getWorkflowExecutionDetail(execution.id, params.organizationId);
-  }
+
+    if (params.wait === false) {
+      void runExecutionWaves(execution.id).catch((err) => {
+        console.error("[workflow-engine async]", err);
+      });
+      return getWorkflowExecutionDetail(execution.id, params.organizationId);
+    }
 
   await runExecutionWaves(execution.id);
   return getWorkflowExecutionDetail(execution.id, params.organizationId);
@@ -1295,4 +1369,187 @@ export async function retryWorkflowExecution(
 
   await runExecutionWaves(executionId);
   return getWorkflowExecutionDetail(executionId, organizationId);
+}
+
+export async function pauseWorkflowExecution(executionId: string, organizationId: string) {
+  const exec = await prisma.workflowExecution.findFirst({
+    where: { id: executionId, organizationId },
+  });
+  if (!exec) return null;
+  if (exec.status !== "RUNNING" && exec.status !== "PENDING") {
+    throw new Error(`Cannot pause execution in status ${exec.status}.`);
+  }
+
+  const nextMeta = { ...normalizeJsonObject(exec.metadata), manualPause: true };
+  await prisma.workflowExecution.update({
+    where: { id: executionId },
+    data: {
+      status: "PAUSED_APPROVAL",
+      metadata: nextMeta as never,
+    },
+  });
+  await appendLog(executionId, "INFO", "execution.paused", "Execution paused by operator.");
+  activeControllers.get(executionId)?.abort();
+  return getWorkflowExecutionDetail(executionId, organizationId);
+}
+
+export async function resumeWorkflowExecution(
+  executionId: string,
+  organizationId: string,
+  wait = true,
+) {
+  const exec = await prisma.workflowExecution.findFirst({
+    where: { id: executionId, organizationId },
+  });
+  if (!exec) return null;
+  if (exec.status !== "PAUSED_APPROVAL" && exec.status !== "RUNNING") {
+    throw new Error(`Cannot resume execution in status ${exec.status}.`);
+  }
+
+  const nextMeta = { ...normalizeJsonObject(exec.metadata), manualPause: false };
+  await prisma.workflowNodeExecution.updateMany({
+    where: { executionId, status: "RUNNING" },
+    data: { status: "PENDING" },
+  });
+  await prisma.workflowExecution.update({
+    where: { id: executionId },
+    data: {
+      status: "RUNNING",
+      cancelRequested: false,
+      metadata: nextMeta as never,
+    },
+  });
+  await appendLog(executionId, "INFO", "execution.resumed", "Resuming workflow execution from persisted state.");
+
+  if (!wait) {
+    void runExecutionWaves(executionId).catch((err) => {
+      console.error("[workflow-engine resume]", err);
+    });
+    return getWorkflowExecutionDetail(executionId, organizationId);
+  }
+
+  await runExecutionWaves(executionId);
+  return getWorkflowExecutionDetail(executionId, organizationId);
+}
+
+export async function recoverInterruptedWorkflowExecutions(options?: {
+  organizationId?: string;
+  staleAfterMs?: number;
+  resume?: boolean;
+  wait?: boolean;
+}) {
+  const staleAfterMs = options?.staleAfterMs ?? 5 * 60_000;
+  const cutoff = new Date(Date.now() - staleAfterMs);
+
+  const candidates = await prisma.workflowExecution.findMany({
+    where: {
+      status: { in: ["RUNNING", "PENDING"] },
+      startedAt: { lte: cutoff },
+      ...(options?.organizationId ? { organizationId: options.organizationId } : {}),
+    },
+    select: { id: true, organizationId: true },
+    take: 25,
+  });
+
+  const recoveredIds: string[] = [];
+  for (const c of candidates) {
+    if (activeControllers.has(c.id)) continue;
+
+    await prisma.workflowNodeExecution.updateMany({
+      where: { executionId: c.id, status: "RUNNING" },
+      data: { status: "PENDING", error: "Interrupted by worker restart; reset for safe recovery." },
+    });
+    await appendLog(
+      c.id,
+      "WARN",
+      "execution.recovered",
+      "Recovered interrupted workflow execution after worker restart.",
+    );
+    recoveredIds.push(c.id);
+
+    if (options?.resume) {
+      if (options.wait) {
+        await runExecutionWaves(c.id);
+      } else {
+        void runExecutionWaves(c.id).catch((err) => {
+          console.error("[workflow-engine recovery]", err);
+        });
+      }
+    }
+  }
+
+  return { checked: candidates.length, recoveredIds };
+}
+
+export async function cleanupAbandonedWorkflowExecutions(options?: {
+  organizationId?: string;
+  abandonedAfterMs?: number;
+}) {
+  const abandonedAfterMs = options?.abandonedAfterMs ?? 60 * 60_000;
+  const cutoff = new Date(Date.now() - abandonedAfterMs);
+
+  const abandoned = await prisma.workflowExecution.findMany({
+    where: {
+      status: { in: ["RUNNING", "PENDING"] },
+      startedAt: { lte: cutoff },
+      ...(options?.organizationId ? { organizationId: options.organizationId } : {}),
+    },
+    select: { id: true, startedAt: true },
+    take: 50,
+  });
+
+  let cleaned = 0;
+  for (const exec of abandoned) {
+    if (activeControllers.has(exec.id)) continue;
+    await prisma.workflowNodeExecution.updateMany({
+      where: { executionId: exec.id, status: { in: ["PENDING", "RUNNING"] } },
+      data: {
+        status: "FAILED",
+        error: "Execution abandoned after exceeding maximum lifetime.",
+        completedAt: new Date(),
+      },
+    });
+    await prisma.workflowExecution.update({
+      where: { id: exec.id },
+      data: {
+        status: "FAILED",
+        error: "Execution marked abandoned during cleanup sweep.",
+        completedAt: new Date(),
+        durationMs: Date.now() - exec.startedAt.getTime(),
+      },
+    });
+    await appendLog(
+      exec.id,
+      "ERROR",
+      "execution.abandoned",
+      "Abandoned workflow execution cleaned up.",
+    );
+    cleaned++;
+  }
+
+  return { checked: abandoned.length, cleaned };
+}
+
+export async function getWorkflowQueueHealth(organizationId?: string) {
+  const orgFilter = organizationId ? { organizationId } : {};
+  const staleCutoff = new Date(Date.now() - 5 * 60_000);
+
+  const [runningCount, pendingCount, pausedCount, staleCount, redis] = await Promise.all([
+    prisma.workflowExecution.count({ where: { ...orgFilter, status: "RUNNING" } }),
+    prisma.workflowExecution.count({ where: { ...orgFilter, status: "PENDING" } }),
+    prisma.workflowExecution.count({ where: { ...orgFilter, status: "PAUSED_APPROVAL" } }),
+    prisma.workflowExecution.count({
+      where: { ...orgFilter, status: { in: ["RUNNING", "PENDING"] }, startedAt: { lte: staleCutoff } },
+    }),
+    pingRedis().catch(() => ({ ok: false, configured: false, latencyMs: null })),
+  ]);
+
+  return {
+    activeInMemoryWorkers: activeControllers.size,
+    runningExecutions: runningCount,
+    pendingExecutions: pendingCount,
+    pausedExecutions: pausedCount,
+    staleExecutions: staleCount,
+    redis,
+  };
 }
