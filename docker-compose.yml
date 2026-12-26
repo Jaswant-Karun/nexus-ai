@@ -134,6 +134,10 @@ services:
       - NEXUS_DEFAULT_LOCAL_MODEL=${NEXUS_DEFAULT_LOCAL_MODEL:-nexus-local-llm}
       - NEXUS_LOCAL_INFERENCE_THREADS=${NEXUS_LOCAL_INFERENCE_THREADS:-4}
       - NEXUS_LOCAL_MAX_MEMORY_MB=${NEXUS_LOCAL_MAX_MEMORY_MB:-4096}
+      - NEXUS_LOCAL_MAX_CONTEXT=${NEXUS_LOCAL_MAX_CONTEXT:-2048}
+      - NEXUS_LOCAL_MAX_CONCURRENT_REQUESTS=${NEXUS_LOCAL_MAX_CONCURRENT_REQUESTS:-1}
+    volumes:
+      - ./models:/app/models:rw
     depends_on:
       postgres:
         condition: service_healthy

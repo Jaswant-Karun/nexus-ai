@@ -57,8 +57,7 @@ async def lifespan(app: FastAPI):
     log.info("nexus_ai_service.starting",
              version=settings.app_version,
              environment=settings.environment,
-             openai_configured=bool(settings.openai_api_key),
-             anthropic_configured=bool(settings.anthropic_api_key))
+             default_local_model=settings.default_local_model)
     yield
     log.info("nexus_ai_service.stopped")
 

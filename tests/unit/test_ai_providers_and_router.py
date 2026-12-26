@@ -34,8 +34,8 @@ class TestMilestone2ExternalProviderRemoval(unittest.TestCase):
         self.assertEqual(health.id, "nexus-local")
         self.assertFalse(health.available)
         self.assertEqual(health.status, "unavailable")
-        self.assertEqual(health.last_error_category, "local_model_not_available")
-        self.assertIn("LOCAL_MODEL_NOT_AVAILABLE", health.error or "")
+        self.assertEqual(health.last_error_category, "model_not_installed")
+        self.assertIn("No .gguf models found", health.error or "")
 
     def test_gateway_raises_local_model_not_available_without_fake_response(self) -> None:
         gw = LLMGateway()
