@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Key, Plus, Copy, Check, Trash2, ShieldAlert, Eye, EyeOff } from 'lucide-react';
+import { authFetch } from '@/lib/auth-fetch';
+import { Key, Plus, Copy, Check, Trash2, ShieldAlert, AlertCircle } from 'lucide-react';
 
 const devSubnav = [
   { label: 'Developer Portal', href: '/developer' },
@@ -14,51 +15,84 @@ const devSubnav = [
   { label: 'Developer Logs', href: '/developer/logs' },
 ];
 
+interface TokenRecord {
+  id: string;
+  name: string;
+  prefix: string;
+  scopes: string[];
+  lastUsedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
 export default function DeveloperApiKeysPage() {
-  const [keys, setKeys] = useState([
-    {
-      id: 'key_1',
-      name: 'Production Worker Key',
-      prefix: 'nx_live_99fa****************',
-      rawSecret: 'nx_live_99fa84c20e11894b9aa102848c',
-      created: 'May 12, 2026',
-      lastUsed: '4 mins ago',
-      scope: 'Full Access (Read/Write)'
-    },
-    {
-      id: 'key_2',
-      name: 'Staging CI/CD Pipeline',
-      prefix: 'nx_test_41ca****************',
-      rawSecret: 'nx_test_41ca27b878201a09d37449a11',
-      created: 'April 02, 2026',
-      lastUsed: 'Yesterday',
-      scope: 'Restricted (Agent Dispatch Only)'
-    }
-  ]);
-
+  const [keys, setKeys] = useState<TokenRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [newKeyName, setNewKeyName] = useState('');
+  const [scope, setScope] = useState('agents:execute');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [showSecretId, setShowSecretId] = useState<string | null>(null);
+  const [createdSecret, setCreatedSecret] = useState<string | null>(null);
 
-  const handleGenerate = (e: React.FormEvent) => {
+  const loadKeys = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authFetch('/api/tokens');
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        data?: TokenRecord[];
+        error?: string;
+      };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || `Failed to load API keys (${res.status})`);
+      }
+      setKeys(json.data ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load API keys');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadKeys();
+  }, [loadKeys]);
+
+  const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newKeyName) return;
-    const randomHex = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    const newSecret = `nx_live_${randomHex}`;
-    const newEntry = {
-      id: `key_${Date.now()}`,
-      name: newKeyName,
-      prefix: `nx_live_${randomHex.substring(0, 4)}****************`,
-      rawSecret: newSecret,
-      created: 'Just now',
-      lastUsed: 'Never',
-      scope: 'Full Access (Read/Write)'
-    };
-    setKeys([newEntry, ...keys]);
-    setNewKeyName('');
-    setIsGenerating(false);
-    setShowSecretId(newEntry.id);
+    if (submitting || !newKeyName.trim()) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await authFetch('/api/tokens', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newKeyName.trim(),
+          scopes: scope === 'full_access' ? ['*'] : [scope],
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        data?: TokenRecord & { secret?: string };
+        error?: string;
+      };
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.error || `Failed to create API key (${res.status})`);
+      }
+      setCreatedSecret(json.data.secret ?? null);
+      setNewKeyName('');
+      setIsGenerating(false);
+      await loadKeys();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create API key');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const copyKey = (text: string, id: string) => {
@@ -67,17 +101,34 @@ export default function DeveloperApiKeysPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const deleteKey = (id: string) => {
-    setKeys(keys.filter(k => k.id !== id));
+  const deleteKey = async (id: string) => {
+    if (revokingId) return;
+    setRevokingId(id);
+    setError(null);
+    try {
+      const res = await authFetch(`/api/tokens?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || `Failed to revoke API key (${res.status})`);
+      }
+      await loadKeys();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to revoke API key');
+    } finally {
+      setRevokingId(null);
+    }
   };
 
   return (
     <ModuleLayout
       title="API Keys & Access Tokens"
-      subtitle="Manage cryptographic Bearer tokens for authenticating automated workloads and custom SDK applications"
+      subtitle="Manage cryptographic Bearer tokens stored securely in PostgreSQL for SDKs and automated workloads"
       subnav={devSubnav}
       actions={
         <button
+          type="button"
           onClick={() => setIsGenerating(!isGenerating)}
           className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30"
         >
@@ -86,77 +137,122 @@ export default function DeveloperApiKeysPage() {
       }
     >
       <div className="space-y-6">
-        {/* Security Alert Banner */}
         <div className="p-4 rounded-2xl border border-amber-500/20 bg-amber-500/5 text-amber-300 text-xs flex items-center gap-3">
-          <ShieldAlert className="w-5 h-5 flex-shrink-0" />
-          <span>Keep your private keys confidential. Never commit raw tokens into client-side bundles or public GitHub repositories.</span>
+          <ShieldAlert className="w-4 h-4 shrink-0 text-amber-400" />
+          <span>
+            API tokens are hashed with SHA-256 on creation. Raw secrets are shown only once at creation time.
+          </span>
         </div>
 
-        {/* Generate Modal / Form */}
-        {isGenerating && (
-          <form onSubmit={handleGenerate} className="p-5 rounded-2xl border border-indigo-500/30 bg-indigo-950/20 backdrop-blur space-y-4">
-            <h3 className="text-sm font-semibold text-white">Create New Secret Key</h3>
-            <div className="flex gap-3">
-              <input
-                type="text"
-                required
-                placeholder="Key Name (e.g. Backend Microservice, Slack Bot)"
-                value={newKeyName}
-                onChange={(e) => setNewKeyName(e.target.value)}
-                className="flex-1 bg-slate-900 border border-slate-700 text-xs text-white rounded-xl px-4 py-2 focus:outline-none focus:border-indigo-500"
-              />
+        {error && (
+          <div className="p-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              {error}
+            </span>
+            <button
+              type="button"
+              onClick={() => void loadKeys()}
+              className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 font-semibold"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {createdSecret && (
+          <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 space-y-2">
+            <p className="text-xs font-semibold text-emerald-300">
+              New API key created — copy your secret now:
+            </p>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 font-mono text-xs bg-slate-950 text-emerald-200 px-3 py-2 rounded-xl border border-emerald-500/20 break-all">
+                {createdSecret}
+              </code>
               <button
-                type="submit"
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white rounded-xl transition-all"
+                type="button"
+                onClick={() => copyKey(createdSecret, 'new-secret')}
+                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0"
               >
-                Generate Token
+                {copiedId === 'new-secret' ? 'Copied' : 'Copy'}
               </button>
             </div>
+          </div>
+        )}
+
+        {isGenerating && (
+          <form onSubmit={handleGenerate} className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="text"
+              value={newKeyName}
+              onChange={(e) => setNewKeyName(e.target.value)}
+              placeholder="Key name (e.g. Production Worker)"
+              required
+              className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:border-indigo-500 outline-none"
+            />
+            <select
+              value={scope}
+              onChange={(e) => setScope(e.target.value)}
+              className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:border-indigo-500 outline-none"
+            >
+              <option value="agents:execute">agents:execute</option>
+              <option value="chat:write">chat:write</option>
+              <option value="workflows:run">workflows:run</option>
+              <option value="full_access">Full Access (*)</option>
+            </select>
+            <button
+              type="submit"
+              disabled={submitting || !newKeyName.trim()}
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold"
+            >
+              {submitting ? 'Generating…' : 'Generate Secret'}
+            </button>
           </form>
         )}
 
-        {/* Active Keys */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden">
-          <div className="p-4 border-b border-slate-800 text-sm font-semibold text-white flex items-center gap-2">
-            <Key className="w-4 h-4 text-indigo-400" /> Active Keys ({keys.length})
+        {loading ? (
+          <div className="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">
+            Loading API keys…
           </div>
-          <div className="divide-y divide-slate-800/60">
+        ) : keys.length === 0 ? (
+          <div className="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">
+            No API keys found. Create one above to authenticate external requests.
+          </div>
+        ) : (
+          <div className="space-y-3">
             {keys.map((k) => (
-              <div key={k.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-900/40 transition-colors">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-bold text-white">{k.name}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                      {k.scope}
+              <div
+                key={k.id}
+                className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Key className="w-4 h-4 text-indigo-400" />
+                    <h3 className="text-sm font-bold text-white">{k.name}</h3>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                      {k.scopes.join(', ') || '*'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
-                    <span>{showSecretId === k.id ? k.rawSecret : k.prefix}</span>
-                    <button
-                      onClick={() => setShowSecretId(showSecretId === k.id ? null : k.id)}
-                      className="text-slate-500 hover:text-slate-300 p-1"
-                      title={showSecretId === k.id ? 'Hide Key' : 'Reveal Key'}
-                    >
-                      {showSecretId === k.id ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    </button>
-                    <button
-                      onClick={() => copyKey(k.rawSecret, k.id)}
-                      className="text-slate-500 hover:text-slate-300 p-1"
-                      title="Copy Key"
-                    >
-                      {copiedId === k.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
+                  <p className="font-mono text-xs text-slate-400">{k.prefix}</p>
+                  <p className="text-xs text-slate-500">
+                    Created {new Date(k.createdAt).toLocaleDateString()} •{' '}
+                    {k.lastUsedAt ? `Last used ${new Date(k.lastUsedAt).toLocaleString()}` : 'Never used'}
+                  </p>
                 </div>
-
-                <div className="flex items-center gap-6">
-                  <div className="text-right hidden sm:block">
-                    <div className="text-xs text-slate-400">Created: {k.created}</div>
-                    <div className="text-[11px] text-slate-500">Last used: {k.lastUsed}</div>
-                  </div>
+                <div className="flex items-center gap-2 self-end sm:self-center">
                   <button
-                    onClick={() => deleteKey(k.id)}
-                    className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-all"
+                    type="button"
+                    onClick={() => copyKey(k.prefix, k.id)}
+                    className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                    title="Copy Prefix"
+                  >
+                    {copiedId === k.id ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={revokingId === k.id}
+                    onClick={() => void deleteKey(k.id)}
+                    className="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800 disabled:opacity-50 transition-colors"
                     title="Revoke Key"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -165,7 +261,7 @@ export default function DeveloperApiKeysPage() {
               </div>
             ))}
           </div>
-        </div>
+        )}
       </div>
     </ModuleLayout>
   );

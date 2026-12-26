@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Terminal, Send, Copy, Check, Play, Settings2, Code2 } from 'lucide-react';
+import { authFetch } from '@/lib/auth-fetch';
+import { Copy, Check, Play, AlertCircle } from 'lucide-react';
 
 const devSubnav = [
   { label: 'Developer Portal', href: '/developer' },
@@ -15,38 +16,58 @@ const devSubnav = [
 ];
 
 export default function ApiPlaygroundPage() {
-  const [method, setMethod] = useState<'POST' | 'GET' | 'DELETE'>('POST');
-  const [endpoint, setEndpoint] = useState('/api/v1/agents/dispatch');
-  const [requestBody, setRequestBody] = useState(JSON.stringify({
-    agentId: "agent-researcher-01",
-    task: "Synthesize quarterly AI research trends into a 3-bullet brief.",
-    stream: true,
-    maxTokens: 1024
-  }, null, 2));
-  
+  const [method, setMethod] = useState<'GET' | 'POST' | 'DELETE'>('GET');
+  const [endpoint, setEndpoint] = useState('/api/agents/catalog');
+  const [requestBody, setRequestBody] = useState(
+    JSON.stringify(
+      {
+        agent_type: 'research',
+        task: 'Synthesize quarterly AI research trends into a 3-bullet brief.',
+      },
+      null,
+      2
+    )
+  );
   const [responseStatus, setResponseStatus] = useState<number | null>(null);
-  const [responseOutput, setResponseOutput] = useState<string>('// Click "Run Request" to send a test API payload');
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
+  const [responseOutput, setResponseOutput] = useState<string>('// Click "Run Request" to execute a live API call');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const handleExecute = () => {
+  const handleExecute = async () => {
+    if (isLoading) return;
+    const cleanPath = endpoint.trim();
+    if (!cleanPath.startsWith('/api/')) {
+      setError('Playground only executes internal /api/* routes.');
+      return;
+    }
+
     setIsLoading(true);
-    setTimeout(() => {
-      setResponseStatus(200);
-      setResponseOutput(JSON.stringify({
-        status: "success",
-        timestamp: new Date().toISOString(),
-        executionTimeMs: 142,
-        data: {
-          jobId: "job_998124_exec",
-          agent: "agent-researcher-01",
-          status: "COMPLETED",
-          tokensUsed: { prompt: 48, completion: 210, total: 258 },
-          output: "1. Autonomous multi-modal reasoning models show 38% higher task completion.\n2. Speculative decoding reduces local inference latency by 2.4x.\n3. Enterprise agent orchestrators shift towards deterministic state machine fallback."
-        }
-      }, null, 2));
+    setError(null);
+    const start = performance.now();
+    try {
+      const init: RequestInit = { method };
+      if (method === 'POST') {
+        JSON.parse(requestBody);
+        init.headers = { 'Content-Type': 'application/json' };
+        init.body = requestBody;
+      }
+      const res = await authFetch(cleanPath, init);
+      const elapsed = Math.round(performance.now() - start);
+      const text = await res.text();
+      setResponseStatus(res.status);
+      setLatencyMs(elapsed);
+      try {
+        setResponseOutput(JSON.stringify(JSON.parse(text), null, 2));
+      } catch {
+        setResponseOutput(text);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Request failed');
+    } finally {
       setIsLoading(false);
-    }, 600);
+    }
   };
 
   const copyToClipboard = () => {
@@ -58,86 +79,84 @@ export default function ApiPlaygroundPage() {
   return (
     <ModuleLayout
       title="Interactive API Playground"
-      subtitle="Craft, test, and debug live API payloads with instant response feedback"
+      subtitle="Send live authenticated requests to /api/* routes and inspect real responses"
       subnav={devSubnav}
       actions={
         <button
-          onClick={handleExecute}
+          type="button"
+          onClick={() => void handleExecute()}
           disabled={isLoading}
           className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30"
         >
-          {isLoading ? <span className="animate-spin text-xs">⏳</span> : <Play className="w-3.5 h-3.5 fill-current" />}
-          {isLoading ? 'Sending...' : 'Run Request'}
+          <Play className="w-3.5 h-3.5 fill-current" />
+          {isLoading ? 'Sending…' : 'Run Request'}
         </button>
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Request Panel */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-4 flex flex-col">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Terminal className="w-4 h-4 text-indigo-400" /> Request Configuration
-            </div>
-            <span className="text-[11px] font-mono text-slate-400">Bearer Token: active</span>
-          </div>
+      {error && (
+        <div className="mb-4 p-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          {error}
+        </div>
+      )}
 
-          <div className="flex items-center gap-2">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
+          <div className="flex flex-col sm:flex-row gap-2">
             <select
               value={method}
-              onChange={(e) => setMethod(e.target.value as any)}
-              className="bg-slate-800 border border-slate-700 text-xs font-bold text-indigo-400 rounded-lg px-2.5 py-2 focus:outline-none focus:border-indigo-500"
+              onChange={(e) => setMethod(e.target.value as 'GET' | 'POST' | 'DELETE')}
+              className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white"
             >
-              <option value="POST">POST</option>
               <option value="GET">GET</option>
+              <option value="POST">POST</option>
               <option value="DELETE">DELETE</option>
             </select>
             <input
               type="text"
               value={endpoint}
               onChange={(e) => setEndpoint(e.target.value)}
-              className="flex-1 bg-slate-950 border border-slate-800 text-xs font-mono text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500"
+              placeholder="/api/health"
+              className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white"
             />
           </div>
 
-          <div className="flex-1 flex flex-col space-y-2">
-            <label className="text-xs font-medium text-slate-400 flex items-center justify-between">
-              <span>Payload (JSON)</span>
-              <span className="text-[10px] text-slate-500 font-mono">application/json</span>
-            </label>
-            <textarea
-              rows={14}
-              value={requestBody}
-              onChange={(e) => setRequestBody(e.target.value)}
-              className="w-full flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-            />
-          </div>
+          {method === 'POST' && (
+            <div>
+              <label className="text-xs font-semibold text-slate-300 block mb-2">JSON Payload</label>
+              <textarea
+                rows={10}
+                value={requestBody}
+                onChange={(e) => setRequestBody(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white"
+              />
+            </div>
+          )}
         </div>
 
-        {/* Response Panel */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-4 flex flex-col">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Code2 className="w-4 h-4 text-emerald-400" /> Response Output
-              {responseStatus && (
-                <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  {responseStatus} OK
+        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-semibold text-slate-300">Response</span>
+              {responseStatus !== null && (
+                <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono">
+                  HTTP {responseStatus}
                 </span>
               )}
+              {latencyMs !== null && <span className="text-slate-400">{latencyMs} ms</span>}
             </div>
             <button
+              type="button"
               onClick={copyToClipboard}
-              className="text-slate-400 hover:text-white transition-colors p-1"
-              title="Copy Output"
+              className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
-
-          <div className="flex-1 flex flex-col">
-            <div className="w-full flex-1 min-h-[350px] bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-emerald-300 overflow-x-auto whitespace-pre">
-              {responseOutput}
-            </div>
-          </div>
+          <pre className="whitespace-pre-wrap text-xs font-mono text-slate-200 bg-slate-950 p-4 rounded-xl border border-slate-800 max-h-[380px] overflow-auto">
+            {responseOutput}
+          </pre>
         </div>
       </div>
     </ModuleLayout>
