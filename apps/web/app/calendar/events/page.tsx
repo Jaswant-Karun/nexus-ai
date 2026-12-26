@@ -1,105 +1,126 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useState } from 'react';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { Calendar, Clock, Plus, Bot, User, MapPin, Tag } from 'lucide-react';
+import { authFetch } from '@/lib/auth-fetch';
+import { Calendar, Clock, RefreshCw, AlertCircle } from 'lucide-react';
 
 const calendarSubnav = [
   { label: 'Calendar Overview', href: '/calendar' },
-  { label: 'Upcoming Events', href: '/calendar/events' },
-  { label: 'Scheduled Tasks', href: '/calendar/tasks' },
-  { label: 'Sprint Planner', href: '/calendar/planner' },
-  { label: 'Agent Schedule', href: '/calendar/schedule' },
+  { label: 'Event Log', href: '/calendar/events' },
+  { label: 'AI Task Planner', href: '/calendar/planner' },
+  { label: 'Cron Schedules', href: '/calendar/schedule' },
+  { label: 'Task Queue', href: '/calendar/tasks' },
 ];
 
-const mockEvents = [
-  {
-    id: 'ev-1',
-    title: 'Multi-Agent Consensus & Schema Verification Checkpoint',
-    date: 'Today, 4:00 PM UTC',
-    duration: '45 mins',
-    attendees: ['Jaswant Karun', 'OpenAI Consensus Critic', 'NEXUS Master Orchestrator'],
-    type: 'Agent Sync',
-    location: 'NEXUS Audio Space & Workspace Canvas'
-  },
-  {
-    id: 'ev-2',
-    title: 'Sprint 14 Retrospective & DAG Optimization Review',
-    date: 'Sep 8, 2026, 2:00 PM UTC',
-    duration: '1 hr',
-    attendees: ['Engineering Team', 'DevOps Lead'],
-    type: 'Team Meeting',
-    location: 'Google Meet'
-  },
-  {
-    id: 'ev-3',
-    title: 'Continuous pgvector Embedding Sync & Benchmark',
-    date: 'Sep 12, 2026, 12:00 AM UTC',
-    duration: '30 mins',
-    attendees: ['Data Pipeline Worker (Gemini 1.5 Pro)'],
-    type: 'Automated Job',
-    location: 'Cluster Worker Node #4'
-  }
-];
+interface ScheduleRecord {
+  id: string;
+  workflowName?: string;
+  cronExpression: string;
+  nextRunAt: string | null;
+  enabled: boolean;
+}
 
 export default function CalendarEventsPage() {
+  const [schedules, setSchedules] = useState<ScheduleRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadEvents = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authFetch('/api/workflows/schedules');
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        data?: ScheduleRecord[];
+        error?: string;
+      };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || `Failed to load scheduled events (${res.status})`);
+      }
+      setSchedules(json.data ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load scheduled events');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadEvents();
+  }, [loadEvents]);
+
   return (
     <ModuleLayout
-      title="Upcoming Events & Agent Syncs"
-      subtitle="Scheduled sync meetings, consensus review milestones, and automated calendar triggers"
+      title="Scheduled Pipeline Events"
+      subtitle="Live workflow schedules from PostgreSQL"
       subnav={calendarSubnav}
       actions={
         <button
-          onClick={() => alert("Schedule new event modal")}
-          className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-600/30 flex items-center gap-1.5"
+          type="button"
+          onClick={() => void loadEvents()}
+          className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5"
         >
-          <Plus className="w-3.5 h-3.5" /> Schedule Event
+          <RefreshCw className="w-3.5 h-3.5" /> Refresh
         </button>
       }
     >
-      <div className="space-y-4">
-        {mockEvents.map(ev => (
-          <div
-            key={ev.id}
-            className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      {error && (
+        <div className="mb-4 p-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs flex items-center justify-between gap-3">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            {error}
+          </span>
+          <button
+            type="button"
+            onClick={() => void loadEvents()}
+            className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 font-semibold"
           >
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded ${
-                  ev.type === 'Agent Sync' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' :
-                  ev.type === 'Team Meeting' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                  'bg-violet-500/10 text-violet-400 border border-violet-500/20'
-                }`}>
-                  {ev.type}
+            Retry
+          </button>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">
+          Loading scheduled events…
+        </div>
+      ) : schedules.length === 0 ? (
+        <div className="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">
+          No scheduled workflow events found. Create a schedule in Workflows → Scheduler.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {schedules.map((ev) => (
+            <div
+              key={ev.id}
+              className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3">
+                <Calendar className="w-4 h-4 text-indigo-400 shrink-0" />
+                <div>
+                  <p className="text-sm font-bold text-white">{ev.workflowName ?? ev.id}</p>
+                  <p className="text-xs text-slate-400 font-mono">Cron: {ev.cronExpression}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 text-xs">
+                <span className="text-slate-400 flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  {ev.nextRunAt ? new Date(ev.nextRunAt).toLocaleString() : 'Not scheduled'}
                 </span>
-                <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" /> {ev.date} ({ev.duration})
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                    ev.enabled ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {ev.enabled ? 'Enabled' : 'Paused'}
                 </span>
               </div>
-
-              <h3 className="text-base font-bold text-white">{ev.title}</h3>
-
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-slate-500" /> {ev.location}
-                </span>
-                <span>•</span>
-                <span>{ev.attendees.length} Attendees ({ev.attendees.join(', ')})</span>
-              </div>
             </div>
-
-            <div className="self-end sm:self-center">
-              <button
-                onClick={() => alert(`Opening event room for ${ev.title}`)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all"
-              >
-                Join Event Room
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </ModuleLayout>
   );
 }

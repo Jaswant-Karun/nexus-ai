@@ -1,18 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import ModuleLayout from '@/components/layout/ModuleLayout';
-import { 
-  Database, 
-  Brain, 
-  Search, 
-  Trash2, 
-  Sparkles, 
-  RefreshCw, 
-  CheckCircle2, 
-  ArrowUpRight 
-} from 'lucide-react';
+import { authFetch } from '@/lib/auth-fetch';
+import { Brain, Search, Trash2, RefreshCw, AlertCircle } from 'lucide-react';
 
 const agentsSubnav = [
   { label: 'Agent Fleet', href: '/agents' },
@@ -24,64 +16,92 @@ const agentsSubnav = [
   { label: 'Fleet Settings', href: '/agents/settings' },
 ];
 
-const mockMemories = [
-  {
-    id: 'mem-101',
-    agent: 'NEXUS Master Orchestrator',
-    concept: 'Food Delivery Dispatch State Machine',
-    embeddingPreview: '[0.0124, -0.0481, 0.0892, 0.1245, ... 1536 dim]',
-    tokens: 420,
-    confidence: '99.2%',
-    lastAccessed: '14 minutes ago',
-    source: 'Workflow: Food Delivery System'
-  },
-  {
-    id: 'mem-102',
-    agent: 'Deep Research Agent',
-    concept: 'PostgreSQL pgvector IVFFlat vs HNSW Recall Latency Benchmark',
-    embeddingPreview: '[-0.0381, 0.0921, -0.0118, 0.0441, ... 1536 dim]',
-    tokens: 610,
-    confidence: '98.7%',
-    lastAccessed: '1 hour ago',
-    source: 'Technical Architecture Synthesis'
-  },
-  {
-    id: 'mem-103',
-    agent: 'OpenAI Consensus Critic (Agent 3)',
-    concept: 'Zero-Tolerance Prompt Injection Redaction Rules',
-    embeddingPreview: '[0.0712, 0.0219, -0.0882, 0.0315, ... 1536 dim]',
-    tokens: 380,
-    confidence: '99.6%',
-    lastAccessed: '3 hours ago',
-    source: 'Security Policy Baseline'
-  }
-];
+interface MemoryRecord {
+  id: string;
+  scope: string;
+  title: string;
+  content: string;
+  importance: number;
+  updatedAt: string;
+  source?: string;
+}
 
 export default function AgentMemoryPage() {
-  const [memories, setMemories] = useState(mockMemories);
+  const [memories, setMemories] = useState<MemoryRecord[]>([]);
   const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const filtered = memories.filter(m =>
-    m.concept.toLowerCase().includes(search.toLowerCase()) ||
-    m.agent.toLowerCase().includes(search.toLowerCase())
-  );
+  const loadMemories = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authFetch('/api/memory?limit=50');
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        data?: MemoryRecord[];
+        error?: string;
+      };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || `Failed to load memories (${res.status})`);
+      }
+      setMemories(json.data ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load memories');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const handleDelete = (id: string) => {
-    setMemories(memories.filter(m => m.id !== id));
+  useEffect(() => {
+    void loadMemories();
+  }, [loadMemories]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return memories;
+    return memories.filter(
+      (m) =>
+        m.title.toLowerCase().includes(q) ||
+        m.content.toLowerCase().includes(q) ||
+        m.scope.toLowerCase().includes(q)
+    );
+  }, [memories, search]);
+
+  const handleDelete = async (id: string) => {
+    if (deletingId) return;
+    setDeletingId(id);
+    setError(null);
+    try {
+      const res = await authFetch(`/api/memory?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || `Failed to delete memory (${res.status})`);
+      }
+      await loadMemories();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete memory');
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
     <ModuleLayout
       title="Agent Cognitive & Semantic Memory"
-      subtitle="Inspect, index, and curate long-term vector embeddings and episodic memory buffers across agents"
+      subtitle="Inspect and curate persistent PostgreSQL + Qdrant memory records across agent runs"
       subnav={agentsSubnav}
       actions={
         <div className="flex items-center gap-2">
           <button
-            onClick={() => alert("Memory synchronization triggered across PostgreSQL pgvector clusters.")}
+            type="button"
+            onClick={() => void loadMemories()}
             className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Re-index Vectors
+            <RefreshCw className="w-3.5 h-3.5" /> Refresh
           </button>
           <Link
             href="/knowledge-graph"
@@ -92,66 +112,74 @@ export default function AgentMemoryPage() {
         </div>
       }
     >
-      <div className="space-y-6">
-        {/* Search Bar */}
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <div className="relative w-full max-w-md">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search concepts or semantic embeddings..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-          <span className="text-xs text-slate-400 font-mono">
-            {filtered.length} Vectors Stored
-          </span>
+      <div className="space-y-4">
+        <div className="relative max-w-md">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter stored memories…"
+            className="w-full pl-9 pr-3 py-2 bg-slate-900/70 border border-slate-800 rounded-xl text-xs text-white focus:border-indigo-500 outline-none"
+          />
         </div>
 
-        {/* Memory Cards */}
-        <div className="space-y-3">
-          {filtered.map(mem => (
-            <div
-              key={mem.id}
-              className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        {error && (
+          <div className="p-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              {error}
+            </span>
+            <button
+              type="button"
+              onClick={() => void loadMemories()}
+              className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 font-semibold"
             >
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                    {mem.agent}
-                  </span>
-                  <h4 className="text-sm font-bold text-white">{mem.concept}</h4>
-                </div>
+              Retry
+            </button>
+          </div>
+        )}
 
-                <div className="font-mono text-xs text-slate-500 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800/80 inline-block">
-                  {mem.embeddingPreview}
+        {loading ? (
+          <div className="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">
+            Loading agent memories…
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">
+            No persistent memory records found. Run chats, workflows, or add memories in the Memory Console.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {filtered.map((m) => (
+              <div
+                key={m.id}
+                className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                      {m.scope}
+                    </span>
+                    <h4 className="text-sm font-bold text-white">{m.title}</h4>
+                  </div>
+                  <p className="text-xs text-slate-300 whitespace-pre-wrap">{m.content}</p>
+                  <p className="text-[11px] text-slate-500">
+                    Importance: {(m.importance * 100).toFixed(0)}% • Updated {new Date(m.updatedAt).toLocaleString()}
+                  </p>
                 </div>
-
-                <div className="flex items-center gap-3 pt-1 text-[11px] text-slate-400">
-                  <span>Source: <strong className="text-slate-300 font-medium">{mem.source}</strong></span>
-                  <span>•</span>
-                  <span>{mem.tokens} tokens</span>
-                  <span>•</span>
-                  <span className="text-emerald-400 font-semibold">{mem.confidence} semantic match</span>
-                  <span>•</span>
-                  <span>Accessed {mem.lastAccessed}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 self-end sm:self-center">
                 <button
-                  onClick={() => handleDelete(mem.id)}
-                  className="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition-colors"
-                  title="Purge Vector Memory"
+                  type="button"
+                  disabled={deletingId === m.id}
+                  onClick={() => void handleDelete(m.id)}
+                  className="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800 disabled:opacity-50 self-end sm:self-start"
+                  title="Delete Memory"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </ModuleLayout>
   );
