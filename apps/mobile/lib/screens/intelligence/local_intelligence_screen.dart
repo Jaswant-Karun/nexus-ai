@@ -464,8 +464,7 @@ class _LocalIntelligenceScreenState extends State<LocalIntelligenceScreen> {
       padding: const EdgeInsets.all(16),
       children: deps.isEmpty
           ? const [Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No dependency items returned.')))]
-          : deps.map((raw) {
-              final d = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
+          : deps.map((d) {
               return Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(12),
