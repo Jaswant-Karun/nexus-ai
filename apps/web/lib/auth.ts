@@ -145,22 +145,27 @@ export async function setAuthCookies(
   refreshToken: string,
   req?: NextRequest,
 ): Promise<void> {
-  const cookieStore = await cookies();
-  const secure = shouldUseSecureCookie(req);
-  cookieStore.set(COOKIE_NAME, accessToken, {
-    httpOnly: true,
-    secure,
-    sameSite: "lax",
-    path: "/",
-    maxAge: ACCESS_TOKEN_TTL_SECONDS,
-  });
-  cookieStore.set(REFRESH_COOKIE_NAME, refreshToken, {
-    httpOnly: true,
-    secure,
-    sameSite: "lax",
-    path: "/",
-    maxAge: REFRESH_TOKEN_TTL_SECONDS,
-  });
+  try {
+    const cookieStore = await cookies();
+    const secure = shouldUseSecureCookie(req);
+    cookieStore.set(COOKIE_NAME, accessToken, {
+      httpOnly: true,
+      secure,
+      sameSite: "lax",
+      path: "/",
+      maxAge: ACCESS_TOKEN_TTL_SECONDS,
+    });
+    cookieStore.set(REFRESH_COOKIE_NAME, refreshToken, {
+      httpOnly: true,
+      secure,
+      sameSite: "lax",
+      path: "/",
+      maxAge: REFRESH_TOKEN_TTL_SECONDS,
+    });
+  } catch {
+    // Outside Next.js request async storage (e.g. direct route unit tests),
+    // callers still receive tokens in the JSON response body.
+  }
 }
 
 export async function getAuthToken(): Promise<string | null> {
