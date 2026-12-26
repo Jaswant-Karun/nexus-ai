@@ -104,9 +104,9 @@ export function getPricingAssumptions(): PricingAssumption[] {
     costPer1kInUsd: m.costPer1kIn,
     costPer1kOutUsd: m.costPer1kOut,
     billingNote:
-      m.provider === "ollama"
+      m.provider === "nexus-local"
         ? "Local self-hosted inference ($0.00 API cost; compute overhead excluded)"
-        : "Estimated from configured model catalog per-1K token rates; actual vendor invoices may differ.",
+        : "Estimated from configured model catalog per-1K token rates.",
   }));
 }
 

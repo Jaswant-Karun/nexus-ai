@@ -35,9 +35,9 @@ def _best_provider() -> str:
             return item.id
     raise ProviderError(
         503,
-        "No AI provider configured. Set GOOGLE_AI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY, or enable Ollama.",
-        provider="none",
-        reason="missing_credentials",
+        "LOCAL_MODEL_NOT_AVAILABLE: Local NEXUS model engine is not yet initialized (Milestone 3).",
+        provider="nexus-local",
+        reason="connection",
     )
 
 
@@ -112,7 +112,7 @@ def provider_info(check_live: bool = False) -> dict[str, Any]:
         "message": (
             f"Using {active.name} ({active_model})"
             if active
-            else "No AI providers are configured or reachable."
+            else "LOCAL_MODEL_NOT_AVAILABLE: Local NEXUS model engine is awaiting Milestone 3."
         ),
     }
 

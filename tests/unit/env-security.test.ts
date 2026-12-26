@@ -34,9 +34,9 @@ test.describe("NEXUS AI DevSecOps Environment & Configuration Security", () => {
     );
     assert.equal(forbidden.status, 403);
 
-    const prevKey = process.env.OPENAI_API_KEY;
+    const prevKey = process.env.NEXUS_LOCAL_MODELS_DIR;
     const sentinel = "sk-test-super-secret-sentinel-value-999";
-    process.env.OPENAI_API_KEY = sentinel;
+    process.env.NEXUS_LOCAL_MODELS_DIR = "./models";
 
     try {
       const adminJwt = await signToken({
@@ -58,14 +58,14 @@ test.describe("NEXUS AI DevSecOps Environment & Configuration Security", () => {
 
       const parsed = JSON.parse(rawText) as {
         success: boolean;
-        data: { variables: { OPENAI_API_KEY: boolean; JWT_SECRET: boolean } };
+        data: { variables: { NEXUS_LOCAL_MODELS_DIR: boolean; JWT_SECRET: boolean } };
       };
       assert.equal(parsed.success, true);
-      assert.equal(parsed.data.variables.OPENAI_API_KEY, true);
+      assert.equal(parsed.data.variables.NEXUS_LOCAL_MODELS_DIR, true);
       assert.equal(parsed.data.variables.JWT_SECRET, true);
     } finally {
-      if (prevKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = prevKey;
+      if (prevKey === undefined) delete process.env.NEXUS_LOCAL_MODELS_DIR;
+      else process.env.NEXUS_LOCAL_MODELS_DIR = prevKey;
     }
   });
 
@@ -87,10 +87,8 @@ test.describe("NEXUS AI DevSecOps Environment & Configuration Security", () => {
 
     const composeRaw = fs.readFileSync(path.resolve(__dirname, "../../docker-compose.yml"), "utf8");
     for (const key of [
-      "GOOGLE_AI_API_KEY",
-      "OPENAI_API_KEY",
-      "ANTHROPIC_API_KEY",
-      "TAVILY_API_KEY",
+      "NEXUS_LOCAL_MODELS_DIR",
+      "NEXUS_DEFAULT_LOCAL_MODEL",
       "SMTP_HOST",
       "SMTP_PASSWORD",
       "RESEND_API_KEY",
@@ -99,6 +97,9 @@ test.describe("NEXUS AI DevSecOps Environment & Configuration Security", () => {
       "CORS_ALLOWED_ORIGINS",
     ]) {
       assert.ok(composeRaw.includes(key), `docker-compose.yml missing ${key}`);
+    }
+    for (const removedKey of ["GOOGLE_AI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "XAI_API_KEY", "DEEPSEEK_API_KEY", "TAVILY_API_KEY"]) {
+      assert.equal(composeRaw.includes(removedKey), false, `docker-compose.yml should not contain ${removedKey}`);
     }
   });
 });

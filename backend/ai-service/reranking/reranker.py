@@ -10,45 +10,23 @@ from schemas.reranking import (
 
 
 def rerank_with_cohere(req: RerankRequest) -> RerankResponse:
-    """Use Cohere rerank API (falls back to simple scoring if no key)."""
-    api_key = os.getenv("COHERE_API_KEY", "")
-
-    if api_key:
-        import cohere
-        co   = cohere.Client(api_key)
-        resp = co.rerank(
-            query=req.query,
-            documents=req.documents,
-            top_n=req.top_k,
-            model=req.model,
+    """Local term-overlap reranker (external Cohere API removed in Milestone 2)."""
+    query_terms = set(req.query.lower().split())
+    scored = []
+    for i, doc in enumerate(req.documents):
+        doc_terms = set(doc.lower().split())
+        score = len(query_terms & doc_terms) / (len(query_terms) + 1e-8)
+        scored.append((score, i))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    results = [
+        RankedDocument(
+            index=idx,
+            document=req.documents[idx] if req.return_documents else "",
+            relevance_score=round(score, 4),
+            rank=rank + 1,
         )
-        results = [
-            RankedDocument(
-                index=r.index,
-                document=req.documents[r.index] if req.return_documents else "",
-                relevance_score=r.relevance_score,
-                rank=i + 1,
-            )
-            for i, r in enumerate(resp.results)
-        ]
-    else:
-        # Fallback: rank by query term overlap (TF-IDF style)
-        query_terms = set(req.query.lower().split())
-        scored = []
-        for i, doc in enumerate(req.documents):
-            doc_terms = set(doc.lower().split())
-            score = len(query_terms & doc_terms) / (len(query_terms) + 1e-8)
-            scored.append((score, i))
-        scored.sort(key=lambda x: x[0], reverse=True)
-        results = [
-            RankedDocument(
-                index=idx,
-                document=req.documents[idx] if req.return_documents else "",
-                relevance_score=round(score, 4),
-                rank=rank + 1,
-            )
-            for rank, (score, idx) in enumerate(scored[:req.top_k])
-        ]
+        for rank, (score, idx) in enumerate(scored[:req.top_k])
+    ]
 
     return RerankResponse(query=req.query, results=results,
                           model=req.model, top_k=req.top_k)

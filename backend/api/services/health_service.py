@@ -13,16 +13,21 @@ _LOCAL_OPENER = urllib_request.build_opener(urllib_request.ProxyHandler({}))
 
 def _check_providers() -> dict[str, bool]:
     """
-    Check which AI provider API keys are actually configured.
-    Reads directly from environment variables (loaded from .env / .env.local
-    by the process that starts the API server).
+    Check local AI engine readiness via AI_SERVICE_URL (no external API keys).
     """
+    ai_url = os.getenv("AI_SERVICE_URL", "http://127.0.0.1:8001").rstrip("/")
+    local_ready = False
+    try:
+        import json
+        req = urllib_request.Request(f"{ai_url}/api/v1/models/health?live=false")
+        opener = _LOCAL_OPENER if ("localhost" in ai_url or "127.0.0.1" in ai_url or "ai-service" in ai_url) else urllib_request.build_opener()
+        with opener.open(req, timeout=2) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            local_ready = any(bool(p.get("available")) for p in data.get("providers", []))
+    except Exception:
+        local_ready = False
     return {
-        "openai":    bool(os.getenv("OPENAI_API_KEY",    "").strip()),
-        "anthropic": bool(os.getenv("ANTHROPIC_API_KEY", "").strip()),
-        "google":    bool(os.getenv("GOOGLE_AI_API_KEY", "").strip()),
-        "xai":       bool(os.getenv("XAI_API_KEY",       "").strip()),
-        "deepseek":  bool(os.getenv("DEEPSEEK_API_KEY",  "").strip()),
+        "nexus-local": local_ready,
     }
 
 
@@ -82,17 +87,6 @@ def _check_dependencies() -> list[HealthDependency]:
         deps.append(HealthDependency(name="vector-store", status="ready" if ok else "degraded", latency_ms=latency))
     except Exception:
         deps.append(HealthDependency(name="vector-store", status="degraded", latency_ms=0))
-
-    # ── Local Ollama (optional) ───────────────────────────────────────────────
-    try:
-        ollama_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
-        start      = time.monotonic()
-        req        = urllib_request.Request(f"{ollama_url}/api/tags")
-        with _LOCAL_OPENER.open(req, timeout=2) as resp:
-            ok = 200 <= resp.status < 300
-        deps.append(HealthDependency(name="ollama", status="ready" if ok else "degraded", latency_ms=int((time.monotonic() - start) * 1000)))
-    except Exception:
-        deps.append(HealthDependency(name="ollama", status="degraded", latency_ms=0))
 
     return deps
 

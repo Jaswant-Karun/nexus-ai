@@ -97,7 +97,7 @@ export interface ChatResponse {
 
 // ─── Providers & Models ────────────────────────────────────────────────────────
 
-export type ProviderId = "openai" | "anthropic" | "gemini" | "grok" | "deepseek" | "ollama";
+export type ProviderId = "nexus-local";
 
 export type ModelTier = "flagship" | "fast" | "reasoning" | "local";
 

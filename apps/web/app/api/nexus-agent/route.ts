@@ -304,12 +304,7 @@ export async function POST(req: NextRequest) {
         // 1. Send concise task status immediately (no fake chain-of-thought delays)
         send({ type: "status", status: `Analyzing ${domain.replace("_", " ")} request` });
 
-        // 2. Try explicit cloud model if requested, or Ollama first in auto/local mode
-        const shouldTryOllama =
-          !isOnDeviceMlRequest &&
-          (isAutoModel || isLocalOllamaRequest || registeredModel?.provider === "ollama") &&
-          process.env.OLLAMA_DISABLED !== "true" &&
-          process.env.OLLAMA_DISABLED !== "1";
+        const shouldTryOllama = false;
 
         if (shouldTryOllama) {
           const { available, model: foundModel, baseUrl: activeBaseUrl } = await checkOllama();
@@ -441,7 +436,7 @@ export async function POST(req: NextRequest) {
           const finalTotal = totalTokens || Math.max(1, Math.round(fullResponse.length / 4));
           void trackUsageEvent({
             timestamp: new Date().toISOString(),
-            provider: (providerUsed === "ollama" ? "ollama" : "ollama"),
+            provider: "nexus-local",
             model: modelUsed,
             promptTokens: promptTokensUsed,
             completionTokens: completionTokensUsed || finalTotal,

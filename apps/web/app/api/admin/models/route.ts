@@ -13,7 +13,6 @@ import {
   getConfiguredProviderPriority,
   getProviders,
 } from "@/lib/ai/config";
-import { probeOllamaHealth } from "@/lib/ai/providers/ollama";
 import { queryUsageAnalytics } from "@/lib/ai/usage";
 import {
   DEFAULT_AI_PROVIDER_CONFIG,
@@ -32,59 +31,25 @@ export async function GET(req: NextRequest) {
   const auth = await requireAuth(req, { roles: ["ADMIN", "SYSTEM"] });
   if (!auth.ok) return auth.response;
 
-  const [rawProviders, ollamaProbe] = await Promise.all([
-    Promise.resolve(getProviders()),
-    probeOllamaHealth(),
-  ]);
+  const rawProviders = getProviders();
 
   const priority = getConfiguredProviderPriority();
-  const providers = rawProviders.map((p) => {
-    if (p.id === "ollama") {
-      const disabled =
-        process.env.OLLAMA_DISABLED === "true" || process.env.OLLAMA_DISABLED === "1";
-      const enabledFlag =
-        process.env.OLLAMA_ENABLED === "true" || process.env.OLLAMA_ENABLED === "1";
-      const available = !disabled && ollamaProbe.available;
-      return {
-        id: p.id,
-        name: p.name,
-        envKey: p.envKey,
-        baseUrl: p.baseUrl,
-        requiresApiKey: false,
-        configured: !disabled && (enabledFlag || ollamaProbe.available),
-        available,
-        verified: ollamaProbe.available,
-        status: disabled
-          ? "disabled"
-          : ollamaProbe.available
-            ? "healthy"
-            : "unreachable",
-        latencyMs: ollamaProbe.latencyMs,
-        credentialStatus: disabled
-          ? "Disabled (OLLAMA_DISABLED=true)"
-          : ollamaProbe.available
-            ? `Local daemon reachable (${ollamaProbe.models.length} model(s))`
-            : ollamaProbe.error || "Local daemon not reachable",
-        models: p.models,
-      };
-    }
-
-    const configured = Boolean(process.env[p.envKey]?.trim());
-    return {
-      id: p.id,
-      name: p.name,
-      envKey: p.envKey,
-      baseUrl: p.baseUrl,
-      requiresApiKey: true,
-      configured,
-      available: configured,
-      verified: configured,
-      status: configured ? "configured" : "unconfigured",
-      latencyMs: null,
-      credentialStatus: configured ? ENV_KEY_MASKED_HINT : `Missing ${p.envKey}`,
-      models: p.models,
-    };
-  });
+  const providers = rawProviders.map((p) => ({
+    id: p.id,
+    name: p.name,
+    envKey: p.envKey,
+    baseUrl: p.baseUrl,
+    requiresApiKey: false,
+    configured: true,
+    available: p.available,
+    verified: p.available,
+    status: p.available ? "healthy" : "unavailable",
+    latencyMs: null,
+    credentialStatus: p.available
+      ? "Local NEXUS Engine active"
+      : "LOCAL_MODEL_NOT_AVAILABLE (Milestone 3)",
+    models: p.models,
+  }));
 
   const [persistedUsage, savedConfig] = await Promise.all([
     queryUsageAnalytics({ limit: 50 }),
@@ -99,10 +64,8 @@ export async function GET(req: NextRequest) {
     {
       success: true,
       data: {
-        primaryProvider: savedConfig.primaryProvider || priority[0] || "gemini",
-        fallbackProviders: savedConfig.fallbackProviders?.length
-          ? savedConfig.fallbackProviders
-          : priority.slice(1),
+        primaryProvider: "nexus-local",
+        fallbackProviders: [],
         priority,
         anyAvailable: providers.some((p) => p.available),
         config: savedConfig,

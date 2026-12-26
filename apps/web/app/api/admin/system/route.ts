@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";
-import { probeOllamaHealth } from "@/lib/ai/providers/ollama";
 import { pingRedis } from "@/lib/redis";
 import { processPendingAiJobs } from "@/lib/ai-job-worker";
 import { runDueWorkflowSchedules } from "@/lib/workflow-scheduler";
@@ -74,7 +73,6 @@ export async function GET(req: NextRequest) {
     qdrantProbe,
     redisProbe,
     n8nProbe,
-    ollamaProbe,
     storageAgg,
     knowledgeDocs,
     indexedDocs,
@@ -92,7 +90,6 @@ export async function GET(req: NextRequest) {
     ),
     pingRedis(),
     probeHttpService("n8n", "n8n Workflow Engine", `${n8nUrl}/healthz`),
-    probeOllamaHealth(),
     prisma.storageFile.aggregate({
       where: { organizationId: auth.user.orgId, isTrashed: false },
       _count: true,
@@ -139,21 +136,11 @@ export async function GET(req: NextRequest) {
     coreProbe,
     aiProbe,
     qdrantProbe,
-    {
-      id: "ollama",
-      name: "Ollama Local Runtime",
-      target: process.env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434",
-      status: ollamaProbe.available ? "healthy" : "unavailable",
-      latencyMs: ollamaProbe.latencyMs,
-      detail: ollamaProbe.available
-        ? `${ollamaProbe.models.length} local model(s) loaded`
-        : ollamaProbe.error || "Not reachable",
-    },
     n8nProbe,
   ];
 
   const storageBytes = Number(storageAgg._sum.sizeBytes ?? 0);
-  const jobCounts = Object.fromEntries(jobStats.map((j) => [j.status, j._count._all]));
+  const jobCounts = Object.fromEntries(jobStats.map((j) => [j.status, j._count._all] as [string, number]));
 
   return NextResponse.json(
     {

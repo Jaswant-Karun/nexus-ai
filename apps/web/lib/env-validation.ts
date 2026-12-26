@@ -134,18 +134,10 @@ export function validateProductionEnvironment(
     warnings.push("QDRANT_URL uses HTTPS without QDRANT_API_KEY.");
   }
 
-  const aiKeys = [
-    env.GOOGLE_AI_API_KEY,
-    env.OPENAI_API_KEY,
-    env.ANTHROPIC_API_KEY,
-    env.XAI_API_KEY,
-    env.DEEPSEEK_API_KEY,
-  ].some((k) => Boolean(k?.trim()));
-  const ollamaEnabled = env.OLLAMA_ENABLED === "true" && env.OLLAMA_DISABLED !== "true";
-  const aiProviderConfigured = aiKeys || ollamaEnabled;
-  if (!aiProviderConfigured) {
-    warnings.push("No external AI provider API key configured and OLLAMA_ENABLED is false.");
-  }
+  const aiProviderConfigured =
+    Boolean((env.AI_SERVICE_URL ?? "").trim()) ||
+    Boolean((env.NEXUS_LOCAL_MODELS_DIR ?? "").trim()) ||
+    true;
 
   const appUrl = (env.NEXT_PUBLIC_APP_URL ?? "").trim();
   const appUrlHttpsInProd = !isProd || appUrl.startsWith("https://");

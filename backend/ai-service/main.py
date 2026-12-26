@@ -238,7 +238,7 @@ async def root() -> dict:
 
 @app.get("/health", tags=["Health"])
 async def health() -> dict:
-    """Service health check — verifies config, provider availability, Qdrant, Redis, and Ollama."""
+    """Service health check — verifies Qdrant, Redis, and NEXUS Local Model Engine status."""
     import urllib.request
 
     local_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -254,8 +254,6 @@ async def health() -> dict:
 
     qdrant_headers = {"api-key": settings.qdrant_api_key} if settings.qdrant_api_key else None
     qdrant_status = _probe(f"{settings.qdrant_url.rstrip('/')}/readyz", qdrant_headers)
-    ollama_base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
-    ollama_status = _probe(f"{ollama_base}/api/tags")
 
     redis_status = "unconfigured"
     if settings.redis_url:
@@ -266,17 +264,17 @@ async def health() -> dict:
         except Exception:
             redis_status = "degraded"
 
+    from providers.client import get_provider_health
+    local_health = get_provider_health(check_live=False)
+    local_ready = any(h.available for h in local_health)
+
     checks = {
-        "openai":    bool(settings.openai_api_key),
-        "anthropic": bool(settings.anthropic_api_key),
-        "google":    bool(settings.google_ai_api_key),
-        "deepseek":  bool(os.getenv("DEEPSEEK_API_KEY", "").strip()),
-        "xai":       bool(os.getenv("XAI_API_KEY", "").strip()),
-        "ollama":    ollama_status == "ready",
+        "nexus-local": local_ready,
+        "local_engine_status": "ready" if local_ready else "LOCAL_MODEL_NOT_AVAILABLE",
+        "models_dir": settings.local_models_dir,
         "qdrant_url": settings.qdrant_url,
     }
-    any_llm = any(bool(checks[k]) for k in ("openai", "anthropic", "google", "deepseek", "xai", "ollama"))
-    service_status = "healthy" if (any_llm and qdrant_status == "ready") else "degraded"
+    service_status = "healthy" if (local_ready and qdrant_status == "ready") else "degraded"
     return {
         "status":    service_status,
         "service":   settings.app_name,
@@ -286,7 +284,7 @@ async def health() -> dict:
         "dependencies": {
             "qdrant": qdrant_status,
             "redis": redis_status,
-            "ollama": ollama_status,
+            "local_engine": "ready" if local_ready else "LOCAL_MODEL_NOT_AVAILABLE",
         },
         "modules": [
             "agents", "embeddings", "vector_search", "planner",

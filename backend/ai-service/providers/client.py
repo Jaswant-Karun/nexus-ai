@@ -165,9 +165,9 @@ class LLMGateway:
         if not resolved:
             raise ProviderError(
                 503,
-                "No AI providers are configured or reachable. Configure GOOGLE_AI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY, or start Ollama.",
-                provider="none",
-                reason="missing_credentials",
+                "LOCAL_MODEL_NOT_AVAILABLE: Local NEXUS model engine is not yet initialized (Milestone 3).",
+                provider="nexus-local",
+                reason="connection",
             )
         return resolved
 

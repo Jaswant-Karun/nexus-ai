@@ -25,35 +25,29 @@ import { getAvailableModels, getConfiguredProviderPriority, getModel } from "./c
 // and respects AI_PRIMARY_PROVIDER / AI_FALLBACK_PROVIDERS overrides.
 
 const ROUTE_MAP: Record<TaskCategory, { primary: string; fallbacks: string[] }> = {
-  // Ultra-capable code synthesis with multi-model fallbacks
   coding: {
-    primary: "gemini-2.5-pro",
-    fallbacks: ["claude-sonnet", "gpt-5", "deepseek-reasoner", "llama3.2"],
+    primary: "nexus-local-llm",
+    fallbacks: [],
   },
-  // Real-time & fast web information
   realtime: {
-    primary: "gemini-2.5-flash",
-    fallbacks: ["gemini-2.5-pro", "grok", "gpt-5", "llama3.2"],
+    primary: "nexus-local-llm",
+    fallbacks: [],
   },
-  // Massive 1M+ context window
   longcontext: {
-    primary: "gemini-2.5-pro",
-    fallbacks: ["claude-sonnet", "claude-opus", "gpt-5", "llama3.2"],
+    primary: "nexus-local-llm",
+    fallbacks: [],
   },
-  // Deep multi-step analytical reasoning
   reasoning: {
-    primary: "gemini-2.5-pro",
-    fallbacks: ["deepseek-reasoner", "claude-sonnet", "gpt-5", "llama3.2"],
+    primary: "nexus-local-llm",
+    fallbacks: [],
   },
-  // Creative writing & synthesis
   creative: {
-    primary: "gemini-2.5-pro",
-    fallbacks: ["claude-opus", "gpt-5", "claude-sonnet", "llama3.2"],
+    primary: "nexus-local-llm",
+    fallbacks: [],
   },
-  // Ultra-fast, cost-efficient default
   general: {
-    primary: "gemini-2.5-flash",
-    fallbacks: ["gpt-5-mini", "deepseek-chat", "claude-sonnet", "llama3.2"],
+    primary: "nexus-local-llm",
+    fallbacks: [],
   },
 };
 
@@ -149,7 +143,7 @@ function filterToAvailable(modelIds: string[]): { ids: string[]; availableCount:
     filtered = [...filtered].sort((a, b) => {
       const ma = getModel(a);
       const mb = getModel(b);
-      return (rank.get(ma?.provider ?? "ollama") ?? 99) - (rank.get(mb?.provider ?? "ollama") ?? 99);
+      return (rank.get(ma?.provider ?? "nexus-local") ?? 99) - (rank.get(mb?.provider ?? "nexus-local") ?? 99);
     });
   }
 

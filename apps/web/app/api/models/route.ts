@@ -12,7 +12,6 @@ import {
   getConfiguredProviderPriority,
   getProviders,
 } from "@/lib/ai/config";
-import { probeOllamaHealth } from "@/lib/ai/providers/ollama";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,68 +21,27 @@ let _modelsCache: { expiresAt: number; payload: Record<string, unknown> } | null
 let _modelsInFlight: Promise<Record<string, unknown>> | null = null;
 
 async function buildModelsPayload(): Promise<Record<string, unknown>> {
-  const [rawProviders, ollamaProbe] = await Promise.all([
-    Promise.resolve(getProviders()),
-    probeOllamaHealth(),
-  ]);
+  const rawProviders = getProviders();
 
   const priority = getConfiguredProviderPriority();
-  const providers = rawProviders.map((provider) => {
-    if (provider.id !== "ollama") {
-      return {
-        ...provider,
-        verified: provider.available,
-        status: provider.available ? "configured" : "unconfigured",
-      };
-    }
-
-    const enabled =
-      process.env.OLLAMA_DISABLED !== "true" && process.env.OLLAMA_DISABLED !== "1";
-    const verifiedAvailable = enabled && ollamaProbe.available;
-    const discoveredModels =
-      verifiedAvailable && ollamaProbe.models.length > 0
-        ? ollamaProbe.models.map((name) => ({
-            id: name,
-            name: `Ollama (${name})`,
-            provider: "ollama" as const,
-            apiModel: name,
-            contextWindow: 128_000,
-            costPer1kIn: 0,
-            costPer1kOut: 0,
-            capabilities: ["chat", "local", "json"],
-            tier: "local" as const,
-            supportsJson: true,
-            supportsStreaming: true,
-          }))
-        : provider.models;
-
-    return {
-      ...provider,
-      available: verifiedAvailable,
-      verified: ollamaProbe.available,
-      latencyMs: ollamaProbe.latencyMs,
-      status: !enabled
-        ? "disabled"
-        : ollamaProbe.available
-          ? "healthy"
-          : "unreachable",
-      models: discoveredModels,
-    };
-  });
+  const providers = rawProviders.map((provider) => ({
+    ...provider,
+    verified: provider.available,
+    status: provider.available ? "healthy" : "LOCAL_MODEL_NOT_AVAILABLE",
+  }));
 
   const allModels = providers.flatMap((p) => p.models);
   const availableIds = new Set(
     providers.filter((p) => p.available).map((p) => p.id),
   );
-  const activePriority = priority.filter((id) => availableIds.has(id));
   const anyAvailable = availableIds.size > 0;
 
   return {
     auto: true,
     anyAvailable,
-    primaryProvider: activePriority[0] ?? priority[0] ?? "gemini",
+    primaryProvider: "nexus-local",
     priority,
-    fallbackOrder: priority.slice(1),
+    fallbackOrder: [],
     providers,
     allModels: allModels.length > 0 ? allModels : getAllModels(),
   };
