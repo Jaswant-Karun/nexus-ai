@@ -49,7 +49,7 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6333/readyz >/dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -93,7 +93,7 @@ services:
       - PORT=8000
       - NODE_ENV=${NODE_ENV:-production}
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-nexus_ai}
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - REDIS_URL=${DOCKER_REDIS_URL:-redis://redis:6379}
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_API_KEY=${QDRANT_API_KEY:-}
       - WEB_API_URL=http://web:3000
@@ -102,10 +102,12 @@ services:
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:8080}
       - JWT_SECRET=${JWT_SECRET:-}
       - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - GOOGLE_AI_MODEL=${GOOGLE_AI_MODEL:-gemini-2.5-flash}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - XAI_API_KEY=${XAI_API_KEY:-}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - AI_PROVIDER_PRIORITY=${AI_PROVIDER_PRIORITY:-gemini,openai,anthropic,grok,deepseek,ollama}
       - SEARCH_PROVIDER=${SEARCH_PROVIDER:-auto}
       - TAVILY_API_KEY=${TAVILY_API_KEY:-}
       - SERPER_API_KEY=${SERPER_API_KEY:-}
@@ -134,15 +136,17 @@ services:
       - AI_SERVICE_PORT=8001
       - ENVIRONMENT=${NODE_ENV:-production}
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-nexus_ai}
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - REDIS_URL=${DOCKER_REDIS_URL:-redis://redis:6379}
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_API_KEY=${QDRANT_API_KEY:-}
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000,http://localhost:8080}
       - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - GOOGLE_AI_MODEL=${GOOGLE_AI_MODEL:-gemini-2.5-flash}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - XAI_API_KEY=${XAI_API_KEY:-}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - AI_PROVIDER_PRIORITY=${AI_PROVIDER_PRIORITY:-gemini,openai,anthropic,grok,deepseek,ollama}
       - COHERE_API_KEY=${COHERE_API_KEY:-}
       - OLLAMA_ENABLED=${OLLAMA_ENABLED:-false}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
@@ -170,7 +174,7 @@ services:
       - CORE_API_URL=http://backend:8000
       - AI_SERVICE_URL=http://ai-service:8001
       - WEB_API_URL=http://web:3000
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - REDIS_URL=${DOCKER_REDIS_URL:-redis://redis:6379}
       - JWT_SECRET=${JWT_SECRET:-}
       - GATEWAY_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001}
       - GATEWAY_RATE_LIMIT_REQUESTS=${GATEWAY_RATE_LIMIT_REQUESTS:-120}
@@ -204,7 +208,7 @@ services:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-nexus_ai}
       - PG_POOL_MAX=${PG_POOL_MAX:-20}
       - PG_SSL=${PG_SSL:-false}
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - REDIS_URL=${DOCKER_REDIS_URL:-redis://redis:6379}
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_API_KEY=${QDRANT_API_KEY:-}
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook
@@ -219,10 +223,12 @@ services:
       - PRISMA_AUTO_BASELINE=${PRISMA_AUTO_BASELINE:-true}
       - DISABLE_BG_JOB_WORKER=1
       - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - GOOGLE_AI_MODEL=${GOOGLE_AI_MODEL:-gemini-2.5-flash}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - XAI_API_KEY=${XAI_API_KEY:-}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - AI_PROVIDER_PRIORITY=${AI_PROVIDER_PRIORITY:-gemini,openai,anthropic,grok,deepseek,ollama}
       - SEARCH_PROVIDER=${SEARCH_PROVIDER:-auto}
       - TAVILY_API_KEY=${TAVILY_API_KEY:-}
       - SERPER_API_KEY=${SERPER_API_KEY:-}
@@ -270,7 +276,7 @@ services:
     environment:
       - NODE_ENV=production
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-nexus_ai}
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - REDIS_URL=${DOCKER_REDIS_URL:-redis://redis:6379}
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_API_KEY=${QDRANT_API_KEY:-}
       - AI_SERVICE_URL=http://ai-service:8001

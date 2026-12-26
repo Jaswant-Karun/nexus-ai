@@ -25,7 +25,13 @@ class Settings(BaseSettings):
     openai_api_key:    str = ""
     anthropic_api_key: str = ""
     google_ai_api_key: str = ""
+    google_ai_model:   str = "gemini-2.5-flash"
+    xai_api_key:       str = ""
+    deepseek_api_key:  str = ""
     cohere_api_key:    str = ""
+    ollama_enabled:    str = "false"
+    ollama_base_url:   str = "http://127.0.0.1:11434"
+    ai_provider_priority: str = ""
 
     # ── Default models ───────────────────────────────────────────
     default_llm_model:       str = "gpt-4o"
@@ -58,14 +64,26 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     st = Settings()
-    if st.openai_api_key:
+    if st.openai_api_key and not os.getenv("OPENAI_API_KEY"):
         os.environ["OPENAI_API_KEY"] = st.openai_api_key
-    if st.anthropic_api_key:
+    if st.anthropic_api_key and not os.getenv("ANTHROPIC_API_KEY"):
         os.environ["ANTHROPIC_API_KEY"] = st.anthropic_api_key
-    if st.google_ai_api_key:
+    if st.google_ai_api_key and not os.getenv("GOOGLE_AI_API_KEY"):
         os.environ["GOOGLE_AI_API_KEY"] = st.google_ai_api_key
-    if st.cohere_api_key:
+    if st.google_ai_model and not os.getenv("GOOGLE_AI_MODEL"):
+        os.environ["GOOGLE_AI_MODEL"] = st.google_ai_model
+    if st.xai_api_key and not os.getenv("XAI_API_KEY"):
+        os.environ["XAI_API_KEY"] = st.xai_api_key
+    if st.deepseek_api_key and not os.getenv("DEEPSEEK_API_KEY"):
+        os.environ["DEEPSEEK_API_KEY"] = st.deepseek_api_key
+    if st.cohere_api_key and not os.getenv("COHERE_API_KEY"):
         os.environ["COHERE_API_KEY"] = st.cohere_api_key
+    if st.ollama_enabled and not os.getenv("OLLAMA_ENABLED"):
+        os.environ["OLLAMA_ENABLED"] = st.ollama_enabled
+    if st.ollama_base_url and not os.getenv("OLLAMA_BASE_URL"):
+        os.environ["OLLAMA_BASE_URL"] = st.ollama_base_url
+    if st.ai_provider_priority and not os.getenv("AI_PROVIDER_PRIORITY"):
+        os.environ["AI_PROVIDER_PRIORITY"] = st.ai_provider_priority
     return st
 
 

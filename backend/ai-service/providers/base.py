@@ -137,6 +137,10 @@ class ProviderHealth:
     models: list[str] = field(default_factory=list)
     latency_ms: float | None = None
     error: str | None = None
+    reachable: bool = False
+    default_model: str = ""
+    last_checked_at: str | None = None
+    last_error_category: str | None = None
 
 
 class BaseLLMProvider(ABC):

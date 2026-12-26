@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from datetime import datetime, timezone
 from typing import Any, Iterator
 
 import httpx
@@ -88,16 +89,101 @@ class OpenAICompatibleAdapter(BaseLLMProvider):
     def health_check(self, check_live: bool = False) -> ProviderHealth:
         configured = self.is_available(check_live=False)
         model_ids = [m.id for m in list_models() if m.provider == self.id]
-        return ProviderHealth(
-            id=self.id,
-            name=self.name,
-            configured=configured,
-            available=configured,
-            status="healthy" if configured else "unconfigured",
-            base_url=self._base_url(),
-            models=model_ids,
-            error=None if configured else f"Missing {self._env_key}",
-        )
+        default_model = model_ids[0] if model_ids else ""
+        checked_at = datetime.now(timezone.utc).isoformat()
+        if not configured:
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=False,
+                available=False,
+                status="unconfigured",
+                base_url=self._base_url(),
+                models=model_ids,
+                error=f"Missing {self._env_key}",
+                reachable=False,
+                default_model=default_model,
+                last_checked_at=checked_at,
+                last_error_category="missing_credentials",
+            )
+        if not check_live:
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=True,
+                available=True,
+                status="healthy",
+                base_url=self._base_url(),
+                models=model_ids,
+                reachable=True,
+                default_model=default_model,
+                last_checked_at=checked_at,
+            )
+        started = time.perf_counter()
+        try:
+            with _build_client(5.0) as client:
+                res = client.get(f"{self._base_url()}/models", headers=self._headers())
+            latency = round((time.perf_counter() - started) * 1000, 2)
+            if res.status_code < 400:
+                return ProviderHealth(
+                    id=self.id,
+                    name=self.name,
+                    configured=True,
+                    available=True,
+                    status="healthy",
+                    base_url=self._base_url(),
+                    models=model_ids,
+                    latency_ms=latency,
+                    reachable=True,
+                    default_model=default_model,
+                    last_checked_at=checked_at,
+                )
+            err = ProviderError(res.status_code, _extract_error_message(res), provider=self.id)
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=True,
+                available=False,
+                status="unavailable" if err.reason == "auth_error" else "degraded",
+                base_url=self._base_url(),
+                models=model_ids,
+                latency_ms=latency,
+                error=err.message,
+                reachable=False,
+                default_model=default_model,
+                last_checked_at=checked_at,
+                last_error_category=err.reason,
+            )
+        except httpx.TimeoutException as exc:
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=True,
+                available=False,
+                status="degraded",
+                base_url=self._base_url(),
+                models=model_ids,
+                error=f"{self.name} health check timed out",
+                reachable=False,
+                default_model=default_model,
+                last_checked_at=checked_at,
+                last_error_category="timeout",
+            )
+        except httpx.HTTPError as exc:
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=True,
+                available=False,
+                status="unavailable",
+                base_url=self._base_url(),
+                models=model_ids,
+                error=f"{self.name} unreachable",
+                reachable=False,
+                default_model=default_model,
+                last_checked_at=checked_at,
+                last_error_category="connection",
+            )
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json"}
@@ -325,21 +411,114 @@ class GeminiAdapter(BaseLLMProvider):
         return PROVIDER_SPECS["gemini"].default_base_url
 
     def is_available(self, check_live: bool = False) -> bool:
-        return bool(self._api_key())
+        if not self._api_key():
+            return False
+        if check_live:
+            return self.health_check(check_live=True).available
+        return True
 
     def health_check(self, check_live: bool = False) -> ProviderHealth:
-        configured = self.is_available()
+        configured = bool(self._api_key())
         model_ids = [m.id for m in list_models() if m.provider == self.id]
-        return ProviderHealth(
-            id=self.id,
-            name=self.name,
-            configured=configured,
-            available=configured,
-            status="healthy" if configured else "unconfigured",
-            base_url=self._base_url(),
-            models=model_ids,
-            error=None if configured else "Missing GOOGLE_AI_API_KEY",
-        )
+        default_model = os.getenv("GOOGLE_AI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        checked_at = datetime.now(timezone.utc).isoformat()
+        if not configured:
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=False,
+                available=False,
+                status="unconfigured",
+                base_url=self._base_url(),
+                models=model_ids,
+                error="Missing GOOGLE_AI_API_KEY",
+                reachable=False,
+                default_model=default_model,
+                last_checked_at=checked_at,
+                last_error_category="missing_credentials",
+            )
+        if not check_live:
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=True,
+                available=True,
+                status="healthy",
+                base_url=self._base_url(),
+                models=model_ids,
+                reachable=True,
+                default_model=default_model,
+                last_checked_at=checked_at,
+            )
+
+        started = time.perf_counter()
+        try:
+            with _build_client(5.0) as client:
+                res = client.get(
+                    f"{self._base_url()}/models",
+                    headers={"x-goog-api-key": self._api_key()},
+                )
+            latency = round((time.perf_counter() - started) * 1000, 2)
+            if res.status_code < 400:
+                return ProviderHealth(
+                    id=self.id,
+                    name=self.name,
+                    configured=True,
+                    available=True,
+                    status="healthy",
+                    base_url=self._base_url(),
+                    models=model_ids,
+                    latency_ms=latency,
+                    reachable=True,
+                    default_model=default_model,
+                    last_checked_at=checked_at,
+                )
+            err = ProviderError(res.status_code, _extract_error_message(res), provider=self.id)
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=True,
+                available=False,
+                status="unavailable" if err.reason == "auth_error" else "degraded",
+                base_url=self._base_url(),
+                models=model_ids,
+                latency_ms=latency,
+                error=err.message,
+                reachable=False,
+                default_model=default_model,
+                last_checked_at=checked_at,
+                last_error_category=err.reason,
+            )
+        except httpx.TimeoutException:
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=True,
+                available=False,
+                status="degraded",
+                base_url=self._base_url(),
+                models=model_ids,
+                error="Gemini health check timed out",
+                reachable=False,
+                default_model=default_model,
+                last_checked_at=checked_at,
+                last_error_category="timeout",
+            )
+        except httpx.HTTPError:
+            return ProviderHealth(
+                id=self.id,
+                name=self.name,
+                configured=True,
+                available=False,
+                status="unavailable",
+                base_url=self._base_url(),
+                models=model_ids,
+                error="Gemini API unreachable",
+                reachable=False,
+                default_model=default_model,
+                last_checked_at=checked_at,
+                last_error_category="connection",
+            )
 
     @staticmethod
     def _build_payload(req: ChatRequestPayload) -> dict[str, Any]:
@@ -388,8 +567,7 @@ class GeminiAdapter(BaseLLMProvider):
             with _build_client(_default_timeout_s(req)) as client:
                 res = client.post(
                     url,
-                    params={"key": api_key},
-                    headers={"Content-Type": "application/json"},
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                     json=self._build_payload(req),
                 )
         except httpx.TimeoutException as exc:
@@ -443,8 +621,8 @@ class GeminiAdapter(BaseLLMProvider):
                 with client.stream(
                     "POST",
                     url,
-                    params={"alt": "sse", "key": api_key},
-                    headers={"Content-Type": "application/json"},
+                    params={"alt": "sse"},
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                     json=self._build_payload(req),
                 ) as res:
                     if res.status_code >= 400:
@@ -507,8 +685,7 @@ class GeminiAdapter(BaseLLMProvider):
             with _build_client(30.0) as client:
                 res = client.post(
                     url,
-                    params={"key": api_key},
-                    headers={"Content-Type": "application/json"},
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                     json={"requests": requests_payload},
                 )
         except httpx.TimeoutException as exc:
