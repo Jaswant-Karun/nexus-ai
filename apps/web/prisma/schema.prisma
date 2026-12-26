@@ -108,12 +108,13 @@ enum ReportStatus {
 // ─── Core platform models ─────────────────────────────────────────────────────
 
 model Organization {
-  id        String   @id @default(cuid())
-  name      String
-  slug      String   @unique
-  plan      String   @default("FREE")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  plan        String   @default("FREE")
+  preferences Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   users          User[]
   agents         Agent[]
@@ -156,6 +157,7 @@ model User {
   failedLoginCount Int          @default(0)
   lockedUntil      DateTime?
   lastLoginAt      DateTime?
+  preferences      Json?
   organizationId   String
   organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdAt        DateTime     @default(now())

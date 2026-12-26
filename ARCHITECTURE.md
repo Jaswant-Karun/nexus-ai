@@ -1,85 +1,140 @@
-# NEXUS AI — Enterprise Architecture & System Design
+# NEXUS AI — System Architecture
 
-NEXUS AI is built as a modular monorepo combining a high-performance **Next.js 15 App Router** frontend, a scalable **FastAPI** AI microservices gateway, a **PostgreSQL (Prisma ORM)** data layer, and a **13-Agent Python Mesh**.
+NEXUS AI is a multi-tier monorepo combining a **Next.js 15 App Router** web platform (`apps/web`), a **Flutter** cross-platform client (`apps/mobile`), **Python FastAPI** microservices (`backend/api`, `backend/ai-service`, `backend/gateway`), **14 specialist agents** (`agents/`), **PostgreSQL 16 + Prisma 7**, **Redis 7**, and **Qdrant**.
 
 ---
 
-## 🏛 System Topology
+## 1. Overall Platform Architecture
 
 ```mermaid
 flowchart TB
-    subgraph ClientLayer["🖥 User Experience Layer"]
-        Web["Next.js 15 Web Application"]
-        Canvas["Visual Workflow Canvas"]
-        FleetUI["Agent Fleet & Monitor"]
-        DocInt["Document RAG & Storage Hub"]
+    subgraph Clients["Client Layer"]
+        Web["Next.js 15 Web App (apps/web :3000)"]
+        Mobile["Flutter Mobile & Web App (apps/mobile)"]
     end
 
-    subgraph GatewayLayer["⚡ API Gateway & Security"]
-        Middleware["JWT Authentication & RBAC Middleware"]
-        Router["Nexus Auto Intelligent Router"]
-        Fallback["Resilient Multi-Provider Fallback Engine"]
+    subgraph Edge["BFF & Gateway Layer"]
+        NextAPI["Next.js API Routes (/api/*) + JWT/RBAC Middleware"]
+        Gateway["FastAPI Edge Gateway (backend/gateway :8080)"]
     end
 
-    subgraph ServiceLayer["🧠 Intelligence & Agent Layer"]
-        subgraph AgentsFleet["13 Autonomous Agent Fleet"]
-            A1["Analytics Agent"]
-            A2["Code Synthesizer"]
-            A3["Consensus Critic"]
-            A4["Knowledge Agent"]
-            A5["Memory Agent"]
-            A6["Task Planner"]
-            A7["Reasoning Agent"]
-            A8["Recommendation Agent"]
-            A9["Report Agent"]
-            A10["Research Agent"]
-            A11["Search Agent"]
-            A12["Summarizer Agent"]
-            A13["Validator Agent"]
-        end
-        LocalLLM["Local Llama 3.2 via Ollama"]
-        CloudLLM["Google Gemini 2.5 Flash / Pro (Native REST)"]
+    subgraph Services["Backend & AI Services"]
+        CoreAPI["Core Platform API / AWSE (backend/api :8000)"]
+        AIService["AI Microservice / 14 Agents (backend/ai-service :8001)"]
+        BgWorker["Background Job & Schedule Worker"]
     end
 
-    subgraph DataLayer["💾 Persistence & State"]
-        Postgres[(PostgreSQL 16 Database)]
-        VectorStore[(Vector Store & Document Embeddings)]
-        LocalStorage[(Encrypted Local Storage Engine)]
+    subgraph Data["Persistence & Vector Stores"]
+        Postgres[("PostgreSQL 16 (48 Prisma Models)")]
+        Redis[("Redis 7 (Rate Limits, Locks, Cache)")]
+        Qdrant[("Qdrant (Document & Memory Vectors)")]
+        N8N["n8n Webhooks (Optional :5678)"]
     end
 
-    Web --> Middleware
-    Canvas --> Middleware
-    FleetUI --> Middleware
-    DocInt --> Middleware
+    subgraph Providers["Model & Search Providers"]
+        LLM["Gemini / OpenAI / Anthropic / xAI / DeepSeek / Ollama"]
+        Search["Tavily / Serper / Brave / SearXNG"]
+    end
 
-    Middleware --> Router
-    Router --> Fallback
-    Fallback --> CloudLLM
-    Fallback --> LocalLLM
+    Web --> NextAPI
+    Mobile --> NextAPI
+    Mobile --> Gateway
+    NextAPI --> CoreAPI
+    NextAPI --> AIService
+    NextAPI --> BgWorker
+    Gateway --> CoreAPI
+    Gateway --> AIService
 
-    Router --> AgentsFleet
-    AgentsFleet --> Postgres
-    AgentsFleet --> VectorStore
-    AgentsFleet --> LocalStorage
+    NextAPI --> Postgres
+    NextAPI --> Redis
+    NextAPI --> Qdrant
+    NextAPI --> N8N
+    CoreAPI --> LLM
+    CoreAPI --> Search
+    AIService --> LLM
+    AIService --> Qdrant
 ```
 
 ---
 
-## 🧩 Architectural Pillars
+## 2. AWSE Execution Pipeline (Adaptive Workflow Synthesis Engine)
 
-### 1. Resilient Multi-Model Mesh
-- Eliminates single-vendor vulnerability.
-- If primary LLM providers face rate limits, billing exhaustion, or outages, requests automatically cascade across secondary verified models (Google Gemini 2.5 Flash/Pro, Gemini Flash Latest) without dropping the user's connection.
+```mermaid
+flowchart LR
+    P["1. User Problem"] --> U["2. Problem Understanding (Objective, Constraints, Outcomes)"]
+    U --> C["3. Domain & Complexity Classifier"]
+    C --> S["4. Dynamic Agent & Tool Selection"]
+    S --> DAG["5. Task-Specific Workflow DAG"]
+    DAG --> W["6. Wave Execution (Parallel + Sequential)"]
+    W --> RAG["7. RAG + External Research Evidence"]
+    RAG --> QC["8. Critic & Validator Quality Control"]
+    QC -->|Needs Revision (bounded)| W
+    QC -->|Passed| R["9. Explainability + Final Report + PDF"]
+```
 
-### 2. Autonomous Task Decomposition
-- The **Task Planner** deconstructs complex user prompts into directed acyclic graphs (DAGs).
-- Specialized sub-agents (Analytics, Code, Critic, Validation) execute parallel tasks with shared working memory.
+---
 
-### 3. Dual-Tier Memory Architecture
-- **Working Session Memory**: Ephemeral sliding-window context tracking recent user turns and tool outputs.
-- **Persistent Semantic Memory**: Vectorized long-term store enabling recall of enterprise facts, documentation, and user preferences across sessions.
+## 3. Multi-Agent Collaboration
 
-### 4. Enterprise Multi-Tenancy & Compliance
-- Full organization isolation (Organization ID scoped on every model query).
-- Role-Based Access Control (`ADMIN`, `MEMBER`, `GUEST`).
-- Token attribution tracking per request, user, and agent for transparent cost allocation.
+```mermaid
+flowchart TD
+    Orch["AWSE Orchestrator (backend/api)"] --> Plan["Planner Agent"]
+    Plan --> G1["Parallel Research Wave"]
+    subgraph G1["Parallel Wave"]
+        Res["Research Agent"]
+        Know["Knowledge Agent"]
+        Search["Search Agent"]
+        Mem["Memory Agent"]
+    end
+    G1 --> Synth["Reasoning / Analytics / Code / Recommendation / Summarizer"]
+    Synth --> Critic["Critic Agent (Claims, Contradictions, Gaps)"]
+    Critic --> Val["Validator Agent (Schema, Citations, Completion)"]
+    Val --> Rep["Report Agent (Structured Solution Report)"]
+```
+
+---
+
+## 4. Document Intelligence & RAG Pipeline
+
+```mermaid
+flowchart LR
+    Up["File Upload (/api/storage/upload, /api/knowledge)"] --> Val["Type, Size & Threat Scan"]
+    Val --> Ext["Text Extraction + OCR Fallback"]
+    Ext --> Chk["Chunking & Metadata"]
+    Chk --> Emb["Unified Embedding Provider"]
+    Emb --> Qd[("Qdrant Vector Upsert")]
+    Chk --> Pg[("PostgreSQL KnowledgeDocument & KnowledgeChunk")]
+    Q["User Query (/api/knowledge/qa)"] --> Ret["Hybrid Vector + Lexical Retrieval"]
+    Qd --> Ret
+    Pg --> Ret
+    Ret --> Ans["Grounded Answer with Citations"]
+```
+
+---
+
+## 5. Durable Workflow Engine
+
+```mermaid
+stateDiagram-v2
+    [*] --> RUNNING: startWorkflowExecution (Idempotency-Key + Redis Lock)
+    RUNNING --> PAUSED_APPROVAL: Approval Gate / pauseWorkflowExecution
+    PAUSED_APPROVAL --> RUNNING: approve / resumeWorkflowExecution
+    RUNNING --> COMPLETED: All Active Waves Complete + Notification
+    RUNNING --> FAILED: Fatal Node Error / Abandoned Cleanup
+    RUNNING --> CANCELLED: cancelWorkflowExecution
+    RUNNING --> RUNNING: Worker Restart Recovery (reset stale RUNNING nodes -> PENDING)
+    FAILED --> RUNNING: retryWorkflowExecution
+```
+
+---
+
+## 6. Cloud & On-Device Inference (Flutter Snapdragon Hybrid Architecture)
+
+```mermaid
+flowchart TD
+    Input["Mobile Prompt (SnapdragonLabScreen)"] --> Shield["On-Device Privacy Shield (PII Scrubbing)"]
+    Shield --> Probe["Capability Probe (QNN/Hexagon Libs vs CPU Fallback)"]
+    Probe -->|Offline / Local Reference| Local["On-Device CPU Reference Engine (LocalMlEngine)"]
+    Probe -->|QNN Verified on Snapdragon| NPU["On-Device NPU Runtime (Requires Hardware QNN Libs)"]
+    Probe -->|Complex / Multi-Agent / Online| Cloud["Cloud AWSE & Multi-Model Router (/api/chat, /api/orchestration)"]
+```

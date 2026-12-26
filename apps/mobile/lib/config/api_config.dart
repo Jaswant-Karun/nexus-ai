@@ -305,6 +305,8 @@ class ApiConfig {
   static String get knowledgeQaUrl => '$webApiBaseUrl/api/knowledge/qa';
   static String get knowledgeJobsUrl => '$webApiBaseUrl/api/knowledge/jobs';
   static String get profileUrl => '$webApiBaseUrl/api/profile';
+  static String get userSettingsUrl => '$webApiBaseUrl/api/settings/user';
+  static String get organizationSettingsUrl => '$webApiBaseUrl/api/settings/organization';
   static String get notificationsUrl => '$webApiBaseUrl/api/notifications';
   static String get notificationsPreferencesUrl => '$webApiBaseUrl/api/notifications/preferences';
   static String get notificationsPushTokenUrl => '$webApiBaseUrl/api/notifications/push-token';

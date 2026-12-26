@@ -114,7 +114,7 @@ async function sendViaSmtp(input: SendMailInput, from: string): Promise<SendMail
   const host = process.env.SMTP_HOST?.trim() || "";
   const port = Number.parseInt(process.env.SMTP_PORT || "587", 10);
   const user = process.env.SMTP_USER?.trim() || "";
-  const pass = process.env.SMTP_PASS?.trim() || "";
+  const pass = (process.env.SMTP_PASSWORD || process.env.SMTP_PASS)?.trim() || "";
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
 
   let socket: net.Socket | tls.TLSSocket = secure

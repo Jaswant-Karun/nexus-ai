@@ -55,6 +55,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _loadError = null;
     });
 
+    await PreferencesService.instance.syncFromBackend();
     final notif = await PreferencesService.instance.getNotificationsEnabled();
     final hwAccel = await PreferencesService.instance.getHardwareAccelEnabled();
     final bioEnabled = await BiometricService.isBiometricsEnabled();

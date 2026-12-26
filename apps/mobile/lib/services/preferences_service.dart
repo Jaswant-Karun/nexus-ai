@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/api_config.dart';
 import '../theme/app_theme.dart';
+import 'api_service.dart';
+import 'auth_service.dart';
 
 class PreferencesService {
   PreferencesService._();
@@ -55,6 +58,9 @@ class PreferencesService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_keyThemeMode, mode.name);
     } catch (_) {}
+    if (AuthService.instance.isAuthenticated) {
+      await saveRemoteUserSettings(ui: {'theme': mode.name}).catchError((_) {});
+    }
   }
 
   Future<String> getDefaultModel() async {
@@ -71,6 +77,67 @@ class PreferencesService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_keyDefaultModel, modelId);
     } catch (_) {}
+    if (AuthService.instance.isAuthenticated) {
+      await saveRemoteUserSettings(ai: {'defaultChatModel': modelId}).catchError((_) {});
+    }
+  }
+
+  Future<Map<String, dynamic>?> syncFromBackend() async {
+    if (!AuthService.instance.isAuthenticated) return null;
+    try {
+      final res = await ApiService.instance.get(ApiConfig.userSettingsUrl);
+      if (res is Map<String, dynamic> && res['data'] is Map<String, dynamic>) {
+        final data = res['data'] as Map<String, dynamic>;
+        final prefs = await SharedPreferences.getInstance();
+        final ai = data['ai'];
+        if (ai is Map<String, dynamic> && ai['defaultChatModel'] is String) {
+          await prefs.setString(_keyDefaultModel, ai['defaultChatModel'] as String);
+        }
+        final ui = data['ui'];
+        if (ui is Map<String, dynamic> && ui['theme'] is String) {
+          final t = ui['theme'] as String;
+          await prefs.setString(_keyThemeMode, t);
+          if (t == 'light') {
+            themeNotifier.value = ThemeMode.light;
+          } else if (t == 'system') {
+            themeNotifier.value = ThemeMode.system;
+          } else {
+            themeNotifier.value = ThemeMode.dark;
+          }
+        }
+        return data;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> saveRemoteUserSettings({
+    Map<String, dynamic>? ai,
+    Map<String, dynamic>? ui,
+    Map<String, dynamic>? general,
+  }) async {
+    if (!AuthService.instance.isAuthenticated) return;
+    await ApiService.instance.patch(
+      ApiConfig.userSettingsUrl,
+      body: {
+        if (ai != null) 'ai': ai,
+        if (ui != null) 'ui': ui,
+        if (general != null) 'general': general,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>?> fetchOrganizationSettings() async {
+    if (!AuthService.instance.isAuthenticated) return null;
+    final res = await ApiService.instance.get(ApiConfig.organizationSettingsUrl);
+    if (res is Map<String, dynamic> && res['data'] is Map<String, dynamic>) {
+      return res['data'] as Map<String, dynamic>;
+    }
+    return null;
+  }
+
+  Future<void> saveOrganizationSettings(Map<String, dynamic> patch) async {
+    await ApiService.instance.patch(ApiConfig.organizationSettingsUrl, body: patch);
   }
 
   Future<bool> getBoolPref(String key, {bool fallback = true}) async {

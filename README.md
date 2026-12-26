@@ -1,115 +1,40 @@
 <div align="center">
 
 # ⚡ NEXUS AI
-### **Autonomous Enterprise Multi-Agent Intelligence & Resilient Multi-Model Orchestration Platform**
+### **Adaptive Multi-Agent Decision Intelligence & Resilient Multi-Model Orchestration Platform**
 
 [![Next.js 15](https://img.shields.io/badge/Next.js-15.1-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=for-the-badge&logo=postgresql)](https://www.postgresql.org/)
-[![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.5_Flash-4285F4?style=for-the-badge&logo=google)](https://ai.google.dev/)
 [![Prisma ORM](https://img.shields.io/badge/Prisma-7.9-2D3748?style=for-the-badge&logo=prisma)](https://www.prisma.io/)
-[![Multi-Agent](https://img.shields.io/badge/Agents-13_Autonomous_Fleet-7C3AED?style=for-the-badge)](#-13-specialized-autonomous-agents)
-
-<p align="center">
-  <b>NEXUS AI</b> is an enterprise-grade adaptive intelligence platform designed to eliminate model lock-in, vendor downtime, and agent isolation. Powered by an <b>autonomous 13-agent collaborative fleet</b>, an <b>intelligent self-healing multi-model router</b> (Google Gemini 2.5, OpenAI GPT-4o, Anthropic Claude 3.5, and Local Llama 3.2), and a <b>semantic RAG knowledge graph</b>.
-</p>
+[![Flutter](https://img.shields.io/badge/Flutter-Mobile_%26_Web-02569B?style=for-the-badge&logo=flutter)](https://flutter.dev/)
+[![Multi-Agent](https://img.shields.io/badge/Agents-14_Autonomous_Fleet-7C3AED?style=for-the-badge)](#-multi-agent-fleet)
 
 </div>
 
----
-
-## 🎯 The Problem & Why Existing AI Platforms Fail
-
-1. **Brittle Single-Model Dependencies**: When OpenAI or Anthropic hits rate limits (HTTP 429), balance exhaustion (HTTP 400), or outages, existing platforms crash and halt customer workflows.
-2. **Generic "Chat Wrapper" Trap**: Most AI projects are basic wrappers over an API without real autonomous multi-agent task decomposition, self-verification, or persistent memory.
-3. **Lack of Hybrid Edge + Cloud Flexibility**: Enterprises cannot run sensitive workloads purely on the public cloud or lack local offline capabilities.
-4. **No Unified Governance & Auditability**: Teams lack visibility into token cost attribution, latency metrics, and agent audit trails.
+**NEXUS AI** is a full-stack adaptive multi-agent platform (`apps/web`, `apps/mobile`, `backend/api`, `backend/ai-service`, `backend/gateway`, `agents/`) built to transform complex user problems into synthesized workflow DAGs, coordinated multi-agent execution, grounded RAG/knowledge-graph evidence, Critic/Validator quality control, and exportable PDF reports.
 
 ---
 
-## 🚀 The NEXUS AI Solution
+## 📚 Technical Documentation Index
 
-NEXUS AI solves this with a unified, self-healing architecture:
-
-```mermaid
-graph TD
-    Client["🌐 Next.js 15 Web Application & Canvas"] --> Gateway["⚡ Nexus API Gateway & Middleware"]
-    Gateway --> Router["🧠 Nexus Auto Router & Self-Healing Fallback"]
-    
-    subgraph "Intelligent Multi-Model Mesh"
-        Router --> Gemini["✨ Google Gemini 2.5 Flash / Pro (Active)"]
-        Router --> OpenAI["🤖 OpenAI GPT-4o / GPT-5 (Configured)"]
-        Router --> Anthropic["⚡ Claude 3.5 Sonnet / Opus (Configured)"]
-        Router --> Local["💻 Local Llama 3.2 via Ollama (Edge Inference)"]
-    end
-    
-    subgraph "13 Autonomous Agent Fleet"
-        Router --> AgentsFleet["Multi-Agent Mesh: Planner | Code | Critic | Analytics | Research..."]
-    end
-    
-    subgraph "Enterprise Data & Storage"
-        AgentsFleet --> Postgres["🐘 PostgreSQL (Users, Orgs, Chats, Workflows)"]
-        AgentsFleet --> RAG["📚 Semantic Knowledge Graph & Vector RAG"]
-        AgentsFleet --> Storage["📁 Secure Storage & File Intelligence (OCR)"]
-    end
-```
+| Document | Scope |
+| :--- | :--- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Overall platform, AWSE, Multi-Agent, RAG, Workflow Engine, and Hybrid Cloud/On-Device diagrams |
+| [API_REFERENCE.md](API_REFERENCE.md) | Next.js BFF (`/api/*`), Core API (`8000`), AI Service (`8001`), and Gateway (`8080`) endpoints |
+| [docs/TECHNICAL_REFERENCE.md](docs/TECHNICAL_REFERENCE.md) | Complete 24-section technical guide (setup, DB, security, Flutter, env vars, troubleshooting, limitations) |
+| [docs/Presentation/snapdragon-demo-runbook.md](docs/Presentation/snapdragon-demo-runbook.md) | Repeatable live demonstration script for Snapdragon® AI Lab Build & Present Challenge |
+| [docs/AI/snapdragon-hybrid-architecture.md](docs/AI/snapdragon-hybrid-architecture.md) | Verified on-device vs. cloud hybrid AI architecture & hardware honesty |
 
 ---
 
-## 🌟 Key Platform Features
-
-### 1. 🔄 Self-Healing Multi-Model Orchestration
-- **Instant Task Classification**: Automatically routes prompts to the best model based on heuristic semantic analysis (Coding, Reasoning, Long-Context, Realtime, Creative, General).
-- **Zero-Downtime Fallback**: If a primary provider is out of credits or rate-limited, NEXUS seamlessly retries across secondary providers (e.g. Gemini 2.5 Flash) without dropping the user's connection.
-- **Hybrid Local + Cloud**: Runs on local Llama 3.2 neural weights with automatic cloud fallback when edge devices lack local LLM daemons.
-
-### 2. 🤖 13 Specialized Autonomous Agents
-All 13 agents operate independently or in task-graph chains:
-| # | Agent | Role | Capabilities |
-|---|---|---|---|
-| 1 | **Analytics Agent** | Business Intelligence & Metrics | Revenue, Churn, NPS, cohort retention analysis |
-| 2 | **Code Synthesizer** | Full-Stack Engineering | TypeScript, Python, SQL generation with memoization & typing |
-| 3 | **Consensus Critic** | Verification & Hallucination Gate | Multi-criteria safety, clarity, accuracy, and completeness scoring |
-| 4 | **Knowledge Agent** | RAG Document Synthesizer | Contextual retrieval and citation-backed answering |
-| 5 | **Memory Agent** | Dual-Tier Memory Engine | Working session context + long-term semantic persistence |
-| 6 | **Task Planner** | DAG Decomposition | Deconstructs goals into execution plans with step dependencies |
-| 7 | **Reasoning Agent** | Chain-of-Thought Solver | Architectural trade-offs, logic puzzles, complexity analysis |
-| 8 | **Recommendation Agent** | Semantic Item Matcher | Cosine similarity ranking & personalized recommendations |
-| 9 | **Report Agent** | Executive Summarization | Markdown report builder with KPIs, tables, and action items |
-| 10 | **Research Agent** | Literature & Web Synthesis | Multi-angle research briefs with structured sections |
-| 11 | **Hybrid Search Agent** | Vector + Lexical Search | Combined BM25 and dense retrieval across knowledge stores |
-| 12 | **Summarizer Agent** | Content Distillation | Bullet, paragraph, or key-takeaways condensation |
-| 13 | **Validator Agent** | Fact & Tech Stack Verification | Constraint validation, factual cross-checking, and assertions |
-
-### 3. 🎨 Interactive Visual Workflow Canvas
-- Drag-and-drop node graph builder for chaining agents, APIs, and data transformers.
-- Live execution triggers, step-by-step progress tracking, and output previews.
-
-### 4. 📚 Semantic RAG Knowledge Graph & File Intelligence
-- Upload PDF, DOCX, TXT, and Markdown files.
-- Automated OCR, chunking, and semantic vector indexing.
-- Search documents with contextual citation highlights.
-
----
-
-## 🔑 Pre-Seeded Hackathon Demo Accounts
-
-The database comes pre-seeded with realistic production enterprise data:
-
-| Account Type | Email | Password | Role | Access |
-|---|---|---|---|---|
-| **Administrator** | `admin@nexus.ai` | `Admin@nexus123!` | Global Admin | Full access to Fleet, Settings, Audits, Analytics, Workflows |
-| **Team Member** | `member@nexus.ai` | `Member@nexus123!` | Member | Chat, Agent Workspace, Knowledge Base, Storage |
-
----
-
-## 🛠 Quickstart Guide
+## 🛠 Fresh Clone Setup Guide
 
 ### Prerequisites
-- **Node.js** >= 18 (Node 22 recommended)
-- **pnpm** >= 9.0
-- **Python** >= 3.11 (virtual environment in `.venv`)
-- **PostgreSQL** running on `localhost:5432`
+- **Node.js** `>= 22` and **pnpm** `9.x`
+- **Python** `>= 3.11`
+- **Docker Desktop** (for PostgreSQL 16, Redis 7, Qdrant v1.13.6, n8n, and containerized services)
+- **Flutter SDK** `>= 3.x` (for `apps/mobile`)
 
 ### 1. Clone & Install Dependencies
 ```bash
@@ -118,58 +43,97 @@ cd nexus-ai
 pnpm install
 ```
 
-### 2. Environment Setup
-The repository includes a ready `.env` configuration. Ensure `GOOGLE_AI_API_KEY` is set:
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` at the repository root and set your secrets and at least one AI provider key:
 ```bash
-# In .env or apps/web/.env.local
-GOOGLE_AI_API_KEY=your_gemini_key_here
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/nexus_ai
+cp .env.example .env
+```
+Key variables to set in `.env`:
+- `JWT_SECRET` (32+ random characters)
+- `GOOGLE_AI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY` (required for live LLM inference)
+- Optional: `TAVILY_API_KEY` / `SERPER_API_KEY` (external search), `SMTP_*` / `RESEND_API_KEY` (email verification & password reset)
+
+### 3. Option A — Full Docker Compose Stack (Recommended)
+```bash
+docker compose up -d --build
+```
+Services started:
+- **Web App (`nexus-web`):** `http://localhost:3000`
+- **Core API / AWSE (`nexus-backend`):** `http://localhost:8000`
+- **AI Service (`nexus-ai-service`):** `http://localhost:8001`
+- **API Gateway (`nexus-gateway`):** `http://localhost:8080`
+- **PostgreSQL (`nexus-postgres`):** `localhost:5432`
+- **Redis (`nexus-redis`):** `localhost:6379`
+- **Qdrant (`nexus-qdrant`):** `http://localhost:6333`
+- **n8n (`nexus-n8n`):** `http://localhost:5678`
+
+Seed demo accounts inside PostgreSQL if starting from an empty database:
+```bash
+docker compose exec web pnpm --filter @nexus-ai/web db:seed
 ```
 
-### 3. Initialize & Seed Database
+### 4. Option B — Local Development Mode
+Start infrastructure containers:
 ```bash
-cd apps/web
-pnpm db:push
-pnpm db:seed
+docker compose up -d postgres redis qdrant
+```
+Generate Prisma client, run migrations, and seed:
+```bash
+pnpm --filter @nexus-ai/web db:generate
+pnpm --filter @nexus-ai/web db:migrate:deploy
+pnpm --filter @nexus-ai/web db:seed
+```
+Install Python dependencies (from repo root) and launch services in separate terminals:
+```bash
+python -m pip install -r backend/api/requirements.txt -r backend/ai-service/requirements.txt -r backend/gateway/requirements.txt
+
+# Terminal 1 — Next.js Web
+pnpm --filter @nexus-ai/web dev
+
+# Terminal 2 — Core Platform API (AWSE)
+cd backend/api && python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+# Terminal 3 — AI Service (14 Agents)
+pnpm ai:dev
 ```
 
-### 4. Run the 13 Autonomous Agents Test Suite
-Verify that all 13 AI agents are executing live via the universal LLM client:
+### 5. Flutter Mobile App (`apps/mobile`)
 ```bash
-python test_agents.py
+cd apps/mobile
+flutter pub get
+flutter run -d chrome   # or connected Android emulator / device
 ```
-
-### 5. Launch the Platform
-```bash
-# In apps/web (or from repo root with pnpm dev)
-pnpm dev
-```
-Open **[http://localhost:3000](http://localhost:3000)** in your browser and sign in with `admin@nexus.ai` / `Admin@nexus123!`.
+- Android emulator automatically defaults to `10.0.2.2:3000`; Web/desktop defaults to `localhost:3000`. Custom staging/production URLs can be set via `--dart-define` or **Settings → Server Connection** in the app.
 
 ---
 
-## 🧪 Automated Test Suite Verification
+## 🔑 Seeded Demo Accounts
+> Created by `apps/web/prisma/seed.ts`:
 
-Run the comprehensive test suite verifying the multi-agent mesh:
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Administrator** | `admin@nexus.ai` | `Admin@nexus123!` |
+| **Team Member** | `member@nexus.ai` | `Member@nexus123!` |
+
+---
+
+## 🧪 Running Tests & Quality Checks
+
 ```bash
-# Live Agent verification
-python test_agents.py
-
-# Web application TypeScript validation
+# Web TypeScript check
 pnpm --filter @nexus-ai/web typecheck
-pnpm --filter @nexus-ai/admin typecheck
+
+# Web & integration unit tests (Node test runner + tsx)
+pnpm --filter @nexus-ai/web exec tsx --test --test-concurrency=1 ../../tests/unit/*.test.ts
+
+# Python API & AWSE tests
+pnpm test:python
+
+# Flutter static analysis & tests
+cd apps/mobile && flutter analyze && flutter test
 ```
-
----
-
-## 🏆 Why NEXUS AI Stands Out as a Winning Project
-
-1. **Live, Non-Trivial AI Execution**: Not a mock prototype. 13 real Python agents interact with live LLMs, execute vector similarity, and produce verified outputs.
-2. **Defensive, Resilient Architecture**: No "failed fetch" or "quota exceeded" crashes during judging. The self-healing router protects every request.
-3. **Comprehensive Enterprise Scope**: Complete auth (JWT/bcrypt), organization multi-tenancy, persistent database storage, workflow automation, and real-time streaming SSE.
-4. **Visually Stunning & Modern**: Built with Next.js 15, Tailwind CSS, Lucide icons, Framer Motion animations, and dark-mode glassmorphic aesthetics.
 
 ---
 
 ## 📄 License
-MIT License © 2026 Jaswant Karun. Built for high-impact enterprise autonomy.
+MIT License © 2026 Jaswant Karun.

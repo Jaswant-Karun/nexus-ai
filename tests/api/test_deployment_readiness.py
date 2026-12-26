@@ -18,6 +18,11 @@ class DeploymentReadinessPythonTests(unittest.TestCase):
         prev_cwd = os.getcwd()
         prev_cors = os.environ.get("CORS_ALLOWED_ORIGINS")
         os.environ["CORS_ALLOWED_ORIGINS"] = "https://app.nexus.example"
+        saved_modules = {
+            k: sys.modules.pop(k)
+            for k in list(sys.modules)
+            if k == "routers" or k.startswith("routers.") or k == "services" or k.startswith("services.") or k == "config"
+        }
         sys.path.insert(0, str(AI_SERVICE_DIR))
         try:
             os.chdir(str(AI_SERVICE_DIR))
@@ -40,6 +45,10 @@ class DeploymentReadinessPythonTests(unittest.TestCase):
             self.assertIn("qdrant", body["dependencies"])
         finally:
             os.chdir(prev_cwd)
+            for k in list(sys.modules):
+                if k == "routers" or k.startswith("routers.") or k == "services" or k.startswith("services.") or k == "config":
+                    sys.modules.pop(k, None)
+            sys.modules.update(saved_modules)
             if prev_cors is None:
                 os.environ.pop("CORS_ALLOWED_ORIGINS", None)
             else:
