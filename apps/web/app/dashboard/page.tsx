@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { AppNavbar } from "@/components/layout/AppNavbar";
 import { AppSidebar } from "@/components/sidebar/AppSidebar";
 import { NavIcon } from "@/components/navigation/NavIcon";
@@ -9,11 +10,19 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { APP_NAV } from "@/constants/navigation";
 import {
-  ActivityTrendChart,
   DateRangeToolbar,
   DeltaBadge,
-  ProviderMixPanel,
 } from "@/components/analytics/AnalyticsCharts";
+
+const ActivityTrendChart = dynamic(
+  () => import("@/components/analytics/AnalyticsCharts").then((m) => m.ActivityTrendChart),
+  { ssr: false, loading: () => <div className="h-56 rounded-2xl bg-white/[0.03] animate-pulse" /> },
+);
+
+const ProviderMixPanel = dynamic(
+  () => import("@/components/analytics/AnalyticsCharts").then((m) => m.ProviderMixPanel),
+  { ssr: false, loading: () => <div className="h-56 rounded-2xl bg-white/[0.03] animate-pulse" /> },
+);
 import {
   formatCompact,
   formatLatency,

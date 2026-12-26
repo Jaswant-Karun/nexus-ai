@@ -36,6 +36,7 @@ class ApiService {
 
   final http.Client _client;
   final Random _rng = Random();
+  final Map<String, Future<dynamic>> _inFlightGets = {};
   String? _overrideAuthToken;
 
   void setAuthToken(String? token) {
@@ -83,6 +84,29 @@ class ApiService {
   }
 
   Future<dynamic> get(
+    String url, {
+    Duration timeout = const Duration(seconds: 12),
+    int maxRetries = 2,
+    bool retryOnUnauthorized = true,
+  }) {
+    final tokenKey = AuthService.instance.token ?? _overrideAuthToken ?? '';
+    final coalesceKey = '$url|$tokenKey';
+    final existing = _inFlightGets[coalesceKey];
+    if (existing != null) return existing;
+
+    final future = _executeGet(
+      url,
+      timeout: timeout,
+      maxRetries: maxRetries,
+      retryOnUnauthorized: retryOnUnauthorized,
+    ).whenComplete(() {
+      _inFlightGets.remove(coalesceKey);
+    });
+    _inFlightGets[coalesceKey] = future;
+    return future;
+  }
+
+  Future<dynamic> _executeGet(
     String url, {
     Duration timeout = const Duration(seconds: 12),
     int maxRetries = 2,

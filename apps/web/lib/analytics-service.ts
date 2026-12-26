@@ -420,7 +420,63 @@ async function probeUpstreamAiTelemetry(): Promise<{ available: boolean; note?: 
   }
 }
 
+const ANALYTICS_CACHE_TTL_MS = 10_000;
+const MAX_ANALYTICS_CACHE_ENTRIES = 200;
+const analyticsCache = new Map<string, { expiresAt: number; data: PlatformAnalyticsReport }>();
+const analyticsInFlight = new Map<string, Promise<PlatformAnalyticsReport>>();
+
+export function invalidateAnalyticsCache(organizationId?: string): void {
+  if (!organizationId) {
+    analyticsCache.clear();
+    return;
+  }
+  for (const key of analyticsCache.keys()) {
+    if (key.startsWith(`${organizationId}::`)) {
+      analyticsCache.delete(key);
+    }
+  }
+}
+
 export async function getPlatformAnalytics(params: {
+  organizationId: string;
+  range?: string | null;
+  from?: string | null;
+  to?: string | null;
+  scope?: "organization" | "cluster";
+  bypassCache?: boolean;
+}): Promise<PlatformAnalyticsReport> {
+  const scope = params.scope === "cluster" ? "cluster" : "organization";
+  const cacheKey = `${params.organizationId}::${scope}::${params.range ?? "30d"}::${params.from ?? ""}::${params.to ?? ""}`;
+
+  if (!params.bypassCache && process.env.DISABLE_ANALYTICS_CACHE !== "1") {
+    const cached = analyticsCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
+    const existingInFlight = analyticsInFlight.get(cacheKey);
+    if (existingInFlight) {
+      return existingInFlight;
+    }
+  }
+
+  const computePromise = computePlatformAnalytics(params).then((report) => {
+    if (analyticsCache.size >= MAX_ANALYTICS_CACHE_ENTRIES) {
+      const oldestKey = analyticsCache.keys().next().value;
+      if (oldestKey) analyticsCache.delete(oldestKey);
+    }
+    analyticsCache.set(cacheKey, { expiresAt: Date.now() + ANALYTICS_CACHE_TTL_MS, data: report });
+    return report;
+  });
+
+  analyticsInFlight.set(cacheKey, computePromise);
+  try {
+    return await computePromise;
+  } finally {
+    analyticsInFlight.delete(cacheKey);
+  }
+}
+
+async function computePlatformAnalytics(params: {
   organizationId: string;
   range?: string | null;
   from?: string | null;

@@ -17,7 +17,11 @@ import { probeOllamaHealth } from "@/lib/ai/providers/ollama";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+const MODELS_CACHE_TTL_MS = 15_000;
+let _modelsCache: { expiresAt: number; payload: Record<string, unknown> } | null = null;
+let _modelsInFlight: Promise<Record<string, unknown>> | null = null;
+
+async function buildModelsPayload(): Promise<Record<string, unknown>> {
   const [rawProviders, ollamaProbe] = await Promise.all([
     Promise.resolve(getProviders()),
     probeOllamaHealth(),
@@ -74,21 +78,44 @@ export async function GET() {
   const activePriority = priority.filter((id) => availableIds.has(id));
   const anyAvailable = availableIds.size > 0;
 
-  return NextResponse.json(
-    {
-      auto: true,
-      anyAvailable,
-      primaryProvider: activePriority[0] ?? priority[0] ?? "gemini",
-      priority,
-      fallbackOrder: priority.slice(1),
-      providers,
-      allModels: allModels.length > 0 ? allModels : getAllModels(),
-    },
-    {
+  return {
+    auto: true,
+    anyAvailable,
+    primaryProvider: activePriority[0] ?? priority[0] ?? "gemini",
+    priority,
+    fallbackOrder: priority.slice(1),
+    providers,
+    allModels: allModels.length > 0 ? allModels : getAllModels(),
+  };
+}
+
+export async function GET() {
+  const now = Date.now();
+  if (_modelsCache && _modelsCache.expiresAt > now) {
+    return NextResponse.json(_modelsCache.payload, {
       headers: {
         "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "no-store",
+        "Cache-Control": "public, max-age=15, stale-while-revalidate=30",
       },
+    });
+  }
+
+  if (!_modelsInFlight) {
+    _modelsInFlight = buildModelsPayload()
+      .then((payload) => {
+        _modelsCache = { expiresAt: Date.now() + MODELS_CACHE_TTL_MS, payload };
+        return payload;
+      })
+      .finally(() => {
+        _modelsInFlight = null;
+      });
+  }
+
+  const payload = await _modelsInFlight;
+  return NextResponse.json(payload, {
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Cache-Control": "public, max-age=15, stale-while-revalidate=30",
     },
-  );
+  });
 }
