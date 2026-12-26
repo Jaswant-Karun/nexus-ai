@@ -60,8 +60,9 @@ export function ModuleLayout({
                 <Link
                   key={item.id}
                   href={item.href}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                    "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 min-h-[36px] text-xs font-semibold transition-colors",
                     isActive
                       ? "bg-brand-600 text-white"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-dark-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
@@ -106,8 +107,9 @@ export function ModuleLayout({
                     <Link
                       key={tab.href}
                       href={tab.href}
+                      aria-current={isCurrent ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap",
+                        "flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-xl text-xs font-semibold transition-colors whitespace-nowrap",
                         isCurrent
                           ? "bg-brand-600 text-white shadow-sm"
                           : "text-slate-600 hover:text-slate-950 hover:bg-slate-100 dark:text-dark-300 dark:hover:text-white dark:hover:bg-white/[0.06]",
@@ -133,7 +135,7 @@ export function ModuleLayout({
             )}
           </header>
 
-          <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+          <main id="main-content" className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
             {children}
           </main>
         </div>

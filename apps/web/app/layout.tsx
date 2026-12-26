@@ -70,6 +70,12 @@ export default function RootLayout({
         <meta name="theme-color" content="#4f52ea" />
       </head>
       <body className="font-sans transition-colors duration-200">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <ThemeProvider>
           <AuthSessionProvider>
             <ToastProvider>

@@ -19,6 +19,10 @@ import { RetrievalResult, searchIndexedKnowledge } from "@/services/rag.service"
 
 const SAMPLE_PROBLEMS = [
   {
+    label: "Healthcare Clinics (Sample Demo)",
+    text: "Analyze the feasibility of launching a low-cost AI-powered healthcare appointment platform for small clinics. Identify the required architecture, technology stack, risks, privacy requirements, estimated development roadmap and recommended implementation strategy.",
+  },
+  {
     label: "Smart Irrigation (IoT)",
     text: "I want to develop a low-cost smart irrigation system for small farmers operating under intermittent 2G rural connectivity.",
   },
