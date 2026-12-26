@@ -474,4 +474,52 @@ class AiService {
 
   Future<Map<String, dynamic>> retryAwseExecution(String executionId) =>
       _controlAwseExecution(executionId, 'retry');
+
+  Future<Map<String, dynamic>> _getLocalIntelligenceEndpoint(String path) async {
+    await ApiConfig.init();
+    final webUrl = '${ApiConfig.webApiBaseUrl}/api/ai$path';
+    final directUrl = '${ApiConfig.aiServiceBaseUrl}$path';
+    ApiException? lastErr;
+    for (final url in [webUrl, directUrl]) {
+      try {
+        final data = await ApiService.instance.get(
+          url,
+          timeout: const Duration(seconds: 8),
+        );
+        if (data is Map<String, dynamic>) {
+          return data;
+        }
+      } on ApiException catch (err) {
+        lastErr = err;
+        if (err.statusCode == 401 || err.statusCode == 403) {
+          throw AiServiceException(err.message, statusCode: err.statusCode);
+        }
+      } catch (_) {}
+    }
+    throw AiServiceException(
+      lastErr?.message ?? 'Local intelligence endpoint unavailable ($path).',
+      statusCode: lastErr?.statusCode ?? 503,
+    );
+  }
+
+  Future<Map<String, dynamic>> getLocalModelsHealth() =>
+      _getLocalIntelligenceEndpoint('/api/v1/models/health?live=false');
+
+  Future<Map<String, dynamic>> getSpecializedModels() =>
+      _getLocalIntelligenceEndpoint('/api/v1/models/specialized');
+
+  Future<Map<String, dynamic>> getAgentsBusHealth() =>
+      _getLocalIntelligenceEndpoint('/api/v1/agents/health');
+
+  Future<Map<String, dynamic>> getAwseHealth() =>
+      _getLocalIntelligenceEndpoint('/api/v1/awse/health');
+
+  Future<Map<String, dynamic>> getKnowledgeEngineHealth() =>
+      _getLocalIntelligenceEndpoint('/api/v1/knowledge/health');
+
+  Future<Map<String, dynamic>> getMemoryEngineHealth() =>
+      _getLocalIntelligenceEndpoint('/api/v1/memory/health');
+
+  Future<Map<String, dynamic>> getApiDependencyStatus() =>
+      _getLocalIntelligenceEndpoint('/api/v1/memory/dependencies');
 }

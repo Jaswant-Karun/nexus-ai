@@ -310,6 +310,8 @@ export default function ProblemUnderstandingPage() {
       badge="AWSE Core"
       subnav={[
         { label: "AWSE Synthesis", href: "/problem-understanding" },
+        { label: "Local Intelligence", href: "/intelligence-center" },
+        { label: "Agent Bus", href: "/intelligence-center/communication" },
         { label: "Workflows Hub", href: "/workflows" },
         { label: "Run History", href: "/workflows/history" },
         { label: "AI Chat", href: "/chat" },

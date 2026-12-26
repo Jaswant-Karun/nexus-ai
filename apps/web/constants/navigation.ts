@@ -1,5 +1,6 @@
 export const APP_NAV = [
   { id: "dashboard", label: "Dashboard", href: "/dashboard", icon: "📊" },
+  { id: "intelligence-center", label: "Local Intelligence", href: "/intelligence-center", icon: "🧠" },
   { id: "agents", label: "AI Agents", href: "/agents", icon: "🤖" },
   { id: "chat", label: "AI Chat", href: "/chat", icon: "💬" },
   { id: "problem-understanding", label: "Problem Understanding", href: "/problem-understanding", icon: "🧭" },

@@ -4,6 +4,7 @@ import '../../theme/app_theme.dart';
 import '../admin/admin_console_screen.dart';
 import '../agents/agent_list.dart';
 import '../analytics/analytics_dashboard.dart';
+import '../intelligence/local_intelligence_screen.dart';
 import '../chatbot/chat_screen_page.dart';
 import '../guide/how_to_use_screen.dart';
 import '../knowledge/knowledge_screen.dart';
@@ -694,15 +695,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 10),
         Row(
           children: [
-            _actionBtn(context, Icons.travel_explore_rounded, 'Web Search & Research', const Color(0xff38bdf8), () {
+            _actionBtn(context, Icons.memory_rounded, 'Local Intelligence', const Color(0xff4f52ea), () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SearchResearchScreen()),
+                MaterialPageRoute(builder: (_) => const LocalIntelligenceScreen()),
               );
             }),
             const SizedBox(width: 10),
-            _actionBtn(context, Icons.insights_rounded, 'Live Analytics', const Color(0xfff59e0b), () {
+            _actionBtn(context, Icons.travel_explore_rounded, 'Web Search & Research', const Color(0xff38bdf8), () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AnalyticsDashboardScreen()),
+                MaterialPageRoute(builder: (_) => const SearchResearchScreen()),
               );
             }),
           ],
@@ -710,16 +711,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 10),
         Row(
           children: [
+            _actionBtn(context, Icons.insights_rounded, 'Live Analytics', const Color(0xfff59e0b), () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AnalyticsDashboardScreen()),
+              );
+            }),
+            const SizedBox(width: 10),
             _actionBtn(context, Icons.assessment_rounded, 'Intelligence Reports', const Color(0xff14b8a6), () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const ReportListScreen()),
               );
             }),
-            const SizedBox(width: 10),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
             _actionBtn(context, Icons.settings_rounded, 'Platform Config', const Color(0xff64748b), () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SettingsScreen()),
               );
+            }),
+            const SizedBox(width: 10),
+            _actionBtn(context, Icons.hub_outlined, 'Agent Workflows', const Color(0xff6366f1), () {
+              setState(() => _selectedIndex = 3);
             }),
           ],
         ),

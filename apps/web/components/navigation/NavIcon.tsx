@@ -8,6 +8,7 @@ import {
   Calendar,
   Code2,
   Compass,
+  Cpu,
   Database,
   FileText,
   FolderKanban,
@@ -28,6 +29,8 @@ export function NavIcon({ id, className = "h-4 w-4" }: { id: string; className?:
   switch (id) {
     case "dashboard":
       return <LayoutDashboard className={className} aria-hidden="true" />;
+    case "intelligence-center":
+      return <Cpu className={className} aria-hidden="true" />;
     case "agents":
       return <Bot className={className} aria-hidden="true" />;
     case "chat":
