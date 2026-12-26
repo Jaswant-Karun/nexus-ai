@@ -34,6 +34,7 @@ from config import settings
 from providers.base             import ProviderError
 from routers.inference        import router as inference_router
 from routers.agents           import router as agents_router
+from routers.awse             import router as awse_router
 from routers.embeddings       import router as embeddings_router
 from routers.explainability   import router as explainability_router
 from routers.models           import router as models_router
@@ -208,6 +209,7 @@ API = "/api/v1"
 
 app.include_router(inference_router,          prefix=API)
 app.include_router(agents_router,             prefix=API)
+app.include_router(awse_router,               prefix=API)
 app.include_router(models_router,             prefix=API)
 app.include_router(embeddings_router,         prefix=API)
 app.include_router(explainability_router,     prefix=API)

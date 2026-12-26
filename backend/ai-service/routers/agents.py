@@ -16,10 +16,18 @@ from pydantic import BaseModel, Field
 router = APIRouter(prefix="/agents", tags=["Agents"])
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 _AGENTS_DIR = _PROJECT_ROOT / "agents"
 if str(_AGENTS_DIR) not in sys.path:
     sys.path.insert(0, str(_AGENTS_DIR))
 
+import agents as _agents_pkg  # noqa: E402
+if str(_AGENTS_DIR) not in _agents_pkg.__path__:
+    _agents_pkg.__path__.append(str(_AGENTS_DIR))
+
+from agents.communication.coordinator import MultiAgentCoordinator, WorkflowStepSpec  # noqa: E402
+from agents.communication.exceptions import CommunicationError  # noqa: E402
 from shared.contracts import AgentConfigPatch, AgentInput  # noqa: E402
 from shared.llm_client import provider_info  # noqa: E402
 from shared.registry import (  # noqa: E402
@@ -259,6 +267,80 @@ def agent_logs(
             )
     flattened.sort(key=lambda x: str(x.get("timestamp", "")), reverse=True)
     return {"total": len(flattened[:limit]), "logs": flattened[:limit]}
+
+
+_COORDINATOR = MultiAgentCoordinator()
+
+
+class WorkflowCoordinateStep(BaseModel):
+    step_id: str = Field(min_length=1, max_length=64)
+    agent_id: str = Field(min_length=1, max_length=64)
+    task: str = Field(min_length=1, max_length=10_000)
+    depends_on: list[str] = Field(default_factory=list)
+
+
+class WorkflowCoordinateRequest(BaseModel):
+    workflow_id: str = Field(min_length=1, max_length=128)
+    user_problem: str = Field(min_length=1, max_length=25_000)
+    strategy: str = Field(default="hybrid", pattern="^(sequential|parallel|conditional|hybrid)$")
+    steps: list[WorkflowCoordinateStep] = Field(min_length=1, max_length=20)
+
+
+@router.get("/health", summary="Get internal agent communication engine and registry health")
+def get_agents_health() -> dict[str, Any]:
+    agents = _COORDINATOR.discover_agents()
+    return {
+        "status": "healthy",
+        "registered_count": len(agents),
+        "enabled_count": sum(1 for a in agents if a["enabled"]),
+        "agents": agents,
+        "dead_letters_count": len(_COORDINATOR.bus.get_dead_letters()),
+    }
+
+
+@router.get("/workflows/{workflow_id}/trace", summary="Get sanitized internal communication trace for a workflow")
+def get_workflow_trace(
+    workflow_id: str,
+    limit: int = Query(default=200, ge=1, le=500),
+) -> dict[str, Any]:
+    events = _COORDINATOR.bus.get_history(workflow_id=workflow_id, limit=limit)
+    return {"workflow_id": workflow_id, "count": len(events), "trace": events}
+
+
+@router.get("/workflows/{workflow_id}/messages", summary="Get internal agent messages for a workflow")
+def get_workflow_messages(
+    workflow_id: str,
+    limit: int = Query(default=200, ge=1, le=500),
+) -> dict[str, Any]:
+    events = _COORDINATOR.bus.get_history(workflow_id=workflow_id, limit=limit)
+    return {"workflow_id": workflow_id, "count": len(events), "messages": events}
+
+
+@router.post("/workflows/coordinate", summary="Execute a multi-agent DAG over NEXUS internal communication bus")
+def coordinate_workflow(
+    req: WorkflowCoordinateRequest,
+    x_org_id: str = Header(default="default", alias="x-org-id"),
+    x_user_id: str = Header(default="system", alias="x-user-id"),
+) -> dict[str, Any]:
+    try:
+        return _COORDINATOR.execute_workflow(
+            workflow_id=req.workflow_id,
+            organization_id=x_org_id,
+            user_id=x_user_id,
+            user_problem=req.user_problem,
+            strategy=req.strategy,  # type: ignore[arg-type]
+            steps=[
+                WorkflowStepSpec(
+                    step_id=s.step_id,
+                    agent_id=s.agent_id,
+                    task=s.task,
+                    depends_on=s.depends_on,
+                )
+                for s in req.steps
+            ],
+        )
+    except CommunicationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"code": exc.code, "message": exc.message}) from exc
 
 
 @router.get("/{agent_type}", summary="Inspect single registered agent spec, metrics, and recent runs")
