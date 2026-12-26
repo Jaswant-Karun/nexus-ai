@@ -4,7 +4,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextRequest } from "next/server";
 import { validateProductionEnvironment } from "../../apps/web/lib/env-validation";
-import { signToken } from "../../apps/web/lib/auth";
 
 if (!process.env.JWT_SECRET) {
   process.env.JWT_SECRET = "nexus-test-jwt-secret-key-min-32-chars!!";
@@ -15,6 +14,7 @@ if (!process.env.DATABASE_URL) {
 
 test.describe("NEXUS AI DevSecOps Environment & Configuration Security", () => {
   test("protects /api/health/config with admin RBAC and never leaks secret values", async () => {
+    const { signToken } = await import("../../apps/web/lib/auth");
     const { GET } = await import("../../apps/web/app/api/health/config/route");
 
     const unauth = await GET(new NextRequest("http://localhost:3000/api/health/config"));

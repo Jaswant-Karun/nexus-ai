@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
     {
       success: true,
       data: {
-        environment: envReport.nodeEnv,
+        environment: envReport.environment,
         valid: envReport.valid,
         errors: envReport.errors,
         warnings: envReport.warnings,
