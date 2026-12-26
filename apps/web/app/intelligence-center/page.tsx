@@ -24,12 +24,16 @@ import {
 import { intelligenceSubnav } from "./_subnav";
 
 interface SpecializedModelInfo {
-  name: string;
+  id?: string;
+  name?: string;
   task?: string;
   version?: string;
   loaded?: boolean;
+  installed?: boolean;
   available?: boolean;
   algorithm?: string;
+  size_kb?: number;
+  inference_latency_ms?: number;
   metrics?: Record<string, number | string>;
   onnx_exported?: boolean;
 }
@@ -83,13 +87,11 @@ interface MemoryHealthPayload {
 }
 
 interface DependencyPayload {
+  offline_core_ready?: boolean;
+  external_ai_apis?: string;
   external_ai_required?: boolean;
-  offline_ready_core?: boolean;
-  summary?: {
-    local_ready?: number;
-    optional?: number;
-    unavailable_offline?: number;
-  };
+  local_capabilities?: Record<string, boolean | number | string>;
+  optional_external_integrations?: Record<string, boolean | string>;
 }
 
 async function fetchJson<T>(url: string): Promise<T | null> {
@@ -228,7 +230,9 @@ export default function LocalIntelligenceCenterPage() {
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
             </div>
             <p className="mt-2 text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {deps?.external_ai_required === false ? "0 Required" : "Local-First"}
+              {deps?.external_ai_apis === "removed" || deps?.external_ai_required === false
+                ? "0 Required"
+                : "Local-First"}
             </p>
             <p className="mt-1 text-[11px] text-slate-500 dark:text-dark-400">
               No Gemini, OpenAI, or Ollama key needed
@@ -381,33 +385,41 @@ export default function LocalIntelligenceCenterPage() {
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {specializedModels.map((m) => (
+              {specializedModels.map((m) => {
+                const displayName = m.name ?? m.id ?? "Specialized Model";
+                const isReady = Boolean(m.loaded || m.installed || m.available);
+                return (
                 <div
-                  key={m.name}
+                  key={m.id ?? displayName}
                   className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/[0.07] dark:bg-white/[0.02]"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{m.name}</h3>
-                      <p className="text-[11px] text-slate-500 dark:text-dark-400">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-white">{displayName}</h3>
+                      <p className="truncate text-[11px] text-slate-500 dark:text-dark-400">
                         {m.task ?? m.algorithm ?? "Specialized Task Model"}
                       </p>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        m.loaded || m.available
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        isReady
                           ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
                           : "bg-slate-500/15 text-slate-600 dark:text-dark-300"
                       }`}
                     >
-                      {m.loaded ? "Loaded" : m.available ? "Ready" : "Registered"}
+                      {m.loaded ? "Loaded" : isReady ? "Ready" : "Registered"}
                     </span>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-600 dark:text-dark-300">
-                    {m.version && <span className="rounded bg-white px-2 py-0.5 dark:bg-white/[0.06]">v{m.version}</span>}
-                    {m.onnx_exported !== undefined && (
+                    {m.version && <span className="rounded bg-white px-2 py-0.5 dark:bg-white/[0.06]">{m.version}</span>}
+                    {typeof m.size_kb === "number" && (
                       <span className="rounded bg-white px-2 py-0.5 dark:bg-white/[0.06]">
-                        ONNX: {m.onnx_exported ? "Yes" : "Sklearn"}
+                        {m.size_kb.toFixed(0)} KB
+                      </span>
+                    )}
+                    {typeof m.inference_latency_ms === "number" && (
+                      <span className="rounded bg-white px-2 py-0.5 dark:bg-white/[0.06]">
+                        {m.inference_latency_ms.toFixed(1)} ms
                       </span>
                     )}
                     {m.metrics &&
@@ -420,7 +432,8 @@ export default function LocalIntelligenceCenterPage() {
                         ))}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

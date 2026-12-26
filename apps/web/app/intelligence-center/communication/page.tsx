@@ -7,8 +7,10 @@ import { authFetch } from "@/lib/auth-fetch";
 import { Activity, Bot, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
 
 interface AgentRecord {
-  agent_type: string;
+  id?: string;
+  agent_type?: string;
   name: string;
+  description?: string;
   role?: string;
   enabled?: boolean;
   version?: string;
@@ -56,20 +58,38 @@ export default function AgentCommunicationMonitorPage() {
   const loadOverview = useCallback(async () => {
     setLoading(true);
     try {
-      const [agRes, wfRes] = await Promise.all([
+      const [agRes, wfRes, execRes] = await Promise.all([
         authFetch("/api/ai/api/v1/agents/health", { credentials: "include", cache: "no-store" }),
         authFetch("/api/ai/api/v1/awse/workflows?limit=20", { credentials: "include", cache: "no-store" }),
+        authFetch("/api/orchestration/executions?limit=20", { credentials: "include", cache: "no-store" }),
       ]);
       if (agRes.ok) {
         setAgentsData((await agRes.json()) as AgentsHealthResponse);
       }
+      const combined: AwseWorkflowSummary[] = [];
       if (wfRes.ok) {
         const wfJson = (await wfRes.json()) as { workflows?: AwseWorkflowSummary[] } | AwseWorkflowSummary[];
         const list = Array.isArray(wfJson) ? wfJson : (wfJson.workflows ?? []);
-        setWorkflows(list);
-        const firstId = list[0]?.workflow_id ?? list[0]?.id ?? "";
-        if (firstId) setSelectedWorkflowId((prev) => prev || firstId);
+        combined.push(...list);
       }
+      if (execRes.ok) {
+        const execJson = (await execRes.json()) as { data?: Array<{ request_id?: string; problem?: string; domain?: string; status?: string }> } | Array<{ request_id?: string; problem?: string; domain?: string; status?: string }>;
+        const execList = Array.isArray(execJson) ? execJson : (execJson.data ?? []);
+        for (const ex of execList) {
+          const eid = ex.request_id ?? "";
+          if (eid && !combined.some((w) => (w.workflow_id ?? w.id) === eid)) {
+            combined.push({
+              workflow_id: eid,
+              problem: ex.problem,
+              domain: ex.domain,
+              status: ex.status,
+            });
+          }
+        }
+      }
+      setWorkflows(combined);
+      const firstId = combined[0]?.workflow_id ?? combined[0]?.id ?? "";
+      if (firstId) setSelectedWorkflowId((prev) => prev || firstId);
     } finally {
       setLoading(false);
     }
@@ -149,14 +169,17 @@ export default function AgentCommunicationMonitorPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(agentsData?.agents ?? []).map((agent) => (
+            {(agentsData?.agents ?? []).map((agent) => {
+              const agentKey = agent.id ?? agent.agent_type ?? agent.name;
+              const agentDesc = agent.description ?? agent.role;
+              return (
               <div
-                key={agent.agent_type}
+                key={agentKey}
                 className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-white/[0.07] dark:bg-white/[0.02]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {agent.name || agent.agent_type}
+                    {agent.name || agentKey}
                   </span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -168,8 +191,8 @@ export default function AgentCommunicationMonitorPage() {
                     {agent.enabled !== false ? "Enabled" : "Disabled"}
                   </span>
                 </div>
-                {agent.role && (
-                  <p className="mt-1 text-xs text-slate-500 dark:text-dark-400">{agent.role}</p>
+                {agentDesc && (
+                  <p className="mt-1 text-xs text-slate-500 dark:text-dark-400">{agentDesc}</p>
                 )}
                 {agent.capabilities && agent.capabilities.length > 0 && (
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -184,7 +207,8 @@ export default function AgentCommunicationMonitorPage() {
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 

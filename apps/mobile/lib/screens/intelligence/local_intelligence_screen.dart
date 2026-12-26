@@ -164,7 +164,8 @@ class _LocalIntelligenceScreenState extends State<LocalIntelligenceScreen> {
     final embeddingOk = _knowledgeHealth?['embedding_available'] == true;
     final memories = _memoryHealth?['total_memories'] ?? 0;
     final entities = _memoryHealth?['total_entities'] ?? 0;
-    final externalRequired = _dependencies?['external_ai_required'] == true;
+    final externalRequired = _dependencies?['external_ai_required'] == true ||
+        (_dependencies?['external_ai_apis'] != null && _dependencies?['external_ai_apis'] != 'removed');
 
     return RefreshIndicator(
       onRefresh: _loadAll,
@@ -372,13 +373,15 @@ class _LocalIntelligenceScreenState extends State<LocalIntelligenceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text((m['name'] ?? 'Model').toString(), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      Text((m['name'] ?? m['id'] ?? 'Model').toString(), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                       Text((m['task'] ?? m['algorithm'] ?? '').toString(), style: const TextStyle(fontSize: 11)),
                     ],
                   ),
                 ),
                 Text(
-                  m['loaded'] == true ? 'Loaded' : (m['available'] == true ? 'Ready' : 'Registered'),
+                  m['loaded'] == true
+                      ? 'Loaded'
+                      : ((m['installed'] == true || m['available'] == true) ? 'Ready' : 'Registered'),
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -406,9 +409,10 @@ class _LocalIntelligenceScreenState extends State<LocalIntelligenceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text((a['name'] ?? a['agent_type'] ?? 'Agent').toString(),
+                      Text((a['name'] ?? a['id'] ?? a['agent_type'] ?? 'Agent').toString(),
                           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                      if (a['role'] != null) Text(a['role'].toString(), style: const TextStyle(fontSize: 11)),
+                      if (a['description'] != null || a['role'] != null)
+                        Text((a['description'] ?? a['role']).toString(), style: const TextStyle(fontSize: 11)),
                     ],
                   ),
                 ),
@@ -422,7 +426,40 @@ class _LocalIntelligenceScreenState extends State<LocalIntelligenceScreen> {
   }
 
   Widget _buildDependenciesTab(Color cardBg, Color cardBorder) {
-    final deps = (_dependencies?['dependencies'] as List?) ?? const [];
+    final rawDeps = (_dependencies?['dependencies'] as List?) ?? const [];
+    final List<Map<String, dynamic>> deps = rawDeps.whereType<Map<String, dynamic>>().toList();
+    if (deps.isEmpty && _dependencies != null) {
+      if (_dependencies!['external_ai_apis'] != null) {
+        deps.add({
+          'feature': 'External AI APIs',
+          'category': 'External AI Inference',
+          'status': _dependencies!['external_ai_apis'].toString(),
+          'local_replacement': '7 CPU-trained task models + Local GGUF interface',
+        });
+      }
+      final localCaps = _dependencies!['local_capabilities'];
+      if (localCaps is Map) {
+        localCaps.forEach((k, v) {
+          deps.add({
+            'feature': k.toString().replaceAll('_', ' '),
+            'category': 'Local Core Capability',
+            'status': v is bool ? (v ? 'local_ready' : 'unavailable') : 'local_ready ($v)',
+            'local_replacement': 'Self-contained local service',
+          });
+        });
+      }
+      final optExt = _dependencies!['optional_external_integrations'];
+      if (optExt is Map) {
+        optExt.forEach((k, v) {
+          deps.add({
+            'feature': k.toString().replaceAll('_', ' '),
+            'category': 'Optional Integration',
+            'status': v is bool ? (v ? 'configured' : 'not_configured') : v.toString(),
+            'local_replacement': 'Optional delivery channel',
+          });
+        });
+      }
+    }
     return ListView(
       padding: const EdgeInsets.all(16),
       children: deps.isEmpty

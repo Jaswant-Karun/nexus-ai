@@ -16,15 +16,60 @@ interface DependencyItem {
 }
 
 interface DependenciesResponse {
+  offline_core_ready?: boolean;
+  external_ai_apis?: string;
   external_ai_required?: boolean;
-  offline_ready_core?: boolean;
-  summary?: Record<string, number>;
+  local_capabilities?: Record<string, boolean | number | string>;
+  optional_external_integrations?: Record<string, boolean | string>;
   dependencies?: DependencyItem[];
+}
+
+function normalizeDependencies(data: DependenciesResponse | null): DependencyItem[] {
+  if (!data) return [];
+  if (Array.isArray(data.dependencies) && data.dependencies.length > 0) {
+    return data.dependencies;
+  }
+  const rows: DependencyItem[] = [];
+  if (data.external_ai_apis) {
+    rows.push({
+      feature: "External AI APIs (Gemini, OpenAI, Anthropic, Ollama)",
+      category: "External AI Inference",
+      status: String(data.external_ai_apis),
+      mandatory: false,
+      local_replacement: "7 CPU-trained task models + Local GGUF Engine interface",
+    });
+  }
+  if (data.local_capabilities) {
+    for (const [k, v] of Object.entries(data.local_capabilities)) {
+      rows.push({
+        feature: k.replace(/_/g, " "),
+        category: "Local Core Capability",
+        status: typeof v === "boolean" ? (v ? "local_ready" : "unavailable") : `local_ready (${v})`,
+        mandatory: true,
+        local_replacement: "Self-contained local service",
+      });
+    }
+  }
+  if (data.optional_external_integrations) {
+    for (const [k, v] of Object.entries(data.optional_external_integrations)) {
+      rows.push({
+        feature: k.replace(/_/g, " "),
+        category: "Optional Integration",
+        status: typeof v === "boolean" ? (v ? "configured" : "not_configured") : String(v),
+        mandatory: false,
+        local_replacement:
+          k === "live_web_search"
+            ? "Offline-unavailable; local RAG remains active"
+            : "Optional delivery channel",
+      });
+    }
+  }
+  return rows;
 }
 
 function statusPill(status: string) {
   const s = status.toLowerCase();
-  if (s.includes("ready") || s.includes("local") || s.includes("removed")) {
+  if (s.includes("ready") || s.includes("local") || s.includes("removed") || s === "configured") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
         <CheckCircle2 className="h-3 w-3" /> {status}
@@ -74,7 +119,9 @@ export default function DependencyStatusPage() {
     void loadDeps();
   }, [loadDeps]);
 
-  const items = data?.dependencies ?? [];
+  const items = normalizeDependencies(data);
+  const externalRemoved =
+    data?.external_ai_apis === "removed" || data?.external_ai_required === false;
 
   return (
     <ModuleLayout
@@ -96,28 +143,25 @@ export default function DependencyStatusPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 text-emerald-500" />
+            <ShieldCheck className="h-6 w-6 shrink-0 text-emerald-500" />
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 External AI API Independence:{" "}
-                {data?.external_ai_required === false ? "Verified (0 External AI Keys Required)" : "Checking..."}
+                {loading
+                  ? "Checking..."
+                  : externalRemoved
+                    ? "Verified (0 External AI Keys Required)"
+                    : "Review Dependency Table"}
               </h2>
               <p className="text-xs text-slate-600 dark:text-dark-300">
                 Core intelligence, 7 task models, AWSE, local RAG, and memory operate without cloud AI APIs.
               </p>
             </div>
           </div>
-          {data?.summary && (
-            <div className="flex flex-wrap gap-2 text-xs">
-              {Object.entries(data.summary).map(([k, v]) => (
-                <span
-                  key={k}
-                  className="rounded-lg bg-white/80 px-2.5 py-1 font-semibold text-slate-800 dark:bg-dark-950/70 dark:text-dark-100"
-                >
-                  {k}: {v}
-                </span>
-              ))}
-            </div>
+          {data?.offline_core_ready !== undefined && (
+            <span className="rounded-lg bg-white/80 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:bg-dark-950/70 dark:text-dark-100">
+              Offline Core: {data.offline_core_ready ? "Ready" : "Degraded"}
+            </span>
           )}
         </div>
 
@@ -154,7 +198,9 @@ export default function DependencyStatusPage() {
               ) : (
                 items.map((item, idx) => (
                   <tr key={`${item.feature}-${idx}`} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{item.feature}</td>
+                    <td className="px-4 py-3 font-semibold capitalize text-slate-900 dark:text-white">
+                      {item.feature}
+                    </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-dark-300">{item.category}</td>
                     <td className="px-4 py-3">{statusPill(item.status)}</td>
                     <td className="px-4 py-3 text-slate-600 dark:text-dark-300">
