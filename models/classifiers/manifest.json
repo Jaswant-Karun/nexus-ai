@@ -1,0 +1,163 @@
+{
+  "trained_at": "2026-12-26T12:15:48.312228+00:00",
+  "seed": 42,
+  "total_training_ms": 1608.17,
+  "onnx_conversion_status": "not_converted (skl2onnx not installed; joblib CPU artifacts active)",
+  "datasets": {
+    "intent": {
+      "name": "nexus_intent_v1",
+      "source": "NEXUS Curated Synthetic + Platform Task Corpus",
+      "license": "MIT (NEXUS Project)",
+      "collection_method": "Curated representative prompts across 14 NEXUS intent classes, deduplicated",
+      "limitations": "Synthetic curated corpus; does not replace real production user logs",
+      "examples_count": 84
+    },
+    "domain": {
+      "name": "nexus_domain_multi_v1",
+      "source": "NEXUS Curated Multi-Label Domain Corpus",
+      "license": "MIT (NEXUS Project)",
+      "collection_method": "Multi-label domain annotations across 12 NEXUS domains, deduplicated",
+      "limitations": "Compact curated multi-label set; expand with domain-reviewed examples over time",
+      "examples_count": 36
+    },
+    "complexity": {
+      "name": "nexus_complexity_v1",
+      "source": "NEXUS Curated Complexity Corpus",
+      "license": "MIT (NEXUS Project)",
+      "collection_method": "Annotated across 4 complexity tiers using structural + semantic cues",
+      "limitations": "Includes counter-examples for long simple prompts; expand with real task traces",
+      "examples_count": 24
+    },
+    "agent_selection": {
+      "name": "nexus_agent_selection_v1",
+      "source": "NEXUS Agent Registry Selection Corpus",
+      "license": "MIT (NEXUS Project)",
+      "collection_method": "Annotated over all 13 NEXUS specialist agents",
+      "limitations": "Curated multi-label mapping; AWSE retains final permission & DAG validation",
+      "examples_count": 24
+    },
+    "workflow_planning": {
+      "name": "nexus_workflow_planning_v1",
+      "source": "NEXUS Workflow Template Corpus",
+      "license": "MIT (NEXUS Project)",
+      "collection_method": "Validated workflow pattern labels mapped to deterministic DAG templates",
+      "limitations": "Predicts structural pattern; deterministic DAG builder enforces cycle-free execution",
+      "examples_count": 40
+    },
+    "retrieval_relevance": {
+      "name": "nexus_retrieval_relevance_v1",
+      "source": "NEXUS Retrieval Pairwise Relevance Corpus",
+      "license": "MIT (NEXUS Project)",
+      "collection_method": "Query-passage pairs with binary relevance labels across NEXUS topics",
+      "limitations": "Compact pairwise corpus; supplement with user relevance feedback",
+      "examples_count": 20
+    },
+    "output_quality": {
+      "name": "nexus_output_quality_v1",
+      "source": "NEXUS Output Quality Evaluation Corpus",
+      "license": "MIT (NEXUS Project)",
+      "collection_method": "Annotated outputs across pass, needs_revision, and incomplete tiers",
+      "limitations": "Evaluates structural/evidence signals; does not verify external factual truth",
+      "examples_count": 12
+    }
+  },
+  "models": {
+    "intent_classifier": {
+      "version": "v1.0.0",
+      "algorithm": "TfidfVectorizer(1-2gram) + LogisticRegression",
+      "artifact": "classifiers/intent_classifier_v1.joblib",
+      "size_kb": 223.74,
+      "training_ms": 483.44,
+      "inference_latency_ms": 4.636,
+      "metrics": {
+        "accuracy": 0.3529,
+        "precision_macro": 0.2619,
+        "recall_macro": 0.3929,
+        "f1_macro": 0.2857,
+        "confusion_matrix_size": 14
+      },
+      "test_samples": 17
+    },
+    "domain_classifier": {
+      "version": "v1.0.0",
+      "algorithm": "TfidfVectorizer + OneVsRest(LogisticRegression)",
+      "artifact": "classifiers/domain_classifier_v1.joblib",
+      "size_kb": 88.45,
+      "training_ms": 295.15,
+      "inference_latency_ms": 6.175,
+      "metrics": {
+        "micro_f1": 0.0909,
+        "macro_f1": 0.0417,
+        "precision_micro": 0.5,
+        "recall_micro": 0.05
+      },
+      "test_samples": 8
+    },
+    "complexity_classifier": {
+      "version": "v1.0.0",
+      "algorithm": "StructuralFeatures + TfidfVectorizer + LogisticRegression",
+      "artifact": "classifiers/complexity_classifier_v1.joblib",
+      "size_kb": 9.18,
+      "training_ms": 100.36,
+      "inference_latency_ms": 1.876,
+      "metrics": {
+        "accuracy": 0.6,
+        "f1_macro": 0.5417
+      },
+      "test_samples": 5
+    },
+    "agent_selector": {
+      "version": "v1.0.0",
+      "algorithm": "TfidfVectorizer + OneVsRest(LogisticRegression)",
+      "artifact": "classifiers/agent_selector_v1.joblib",
+      "size_kb": 59.95,
+      "training_ms": 220.2,
+      "inference_latency_ms": 4.855,
+      "metrics": {
+        "micro_f1": 0.25,
+        "macro_f1": 0.1004
+      },
+      "test_samples": 5
+    },
+    "workflow_planner": {
+      "version": "v1.0.0",
+      "algorithm": "TfidfVectorizer + LogisticRegression + Deterministic DAG Validator",
+      "artifact": "classifiers/workflow_planner_v1.joblib",
+      "size_kb": 51.75,
+      "training_ms": 221.04,
+      "inference_latency_ms": 3.26,
+      "metrics": {
+        "accuracy": 0.875,
+        "f1_macro": 0.76,
+        "dag_validity_rate": 1.0
+      },
+      "test_samples": 8
+    },
+    "retrieval_ranker": {
+      "version": "v1.0.0",
+      "algorithm": "BM25+OverlapFeatures + LogisticRegression",
+      "artifact": "rerankers/retrieval_ranker_v1.joblib",
+      "size_kb": 0.58,
+      "training_ms": 14.65,
+      "inference_latency_ms": 0.322,
+      "metrics": {
+        "accuracy": 1.0,
+        "f1": 1.0
+      },
+      "test_samples": 4
+    },
+    "quality_evaluator": {
+      "version": "v1.0.0",
+      "algorithm": "DeterministicEvidenceFeatures + LogisticRegression",
+      "artifact": "classifiers/quality_evaluator_v1.joblib",
+      "size_kb": 0.83,
+      "training_ms": 16.79,
+      "inference_latency_ms": 0.406,
+      "metrics": {
+        "accuracy": 1.0,
+        "f1_macro": 1.0
+      },
+      "test_samples": 3
+    }
+  }
+}

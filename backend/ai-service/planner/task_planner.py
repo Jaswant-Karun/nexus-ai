@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import uuid
 
+from local_engine.task_models import get_task_model_registry
+from providers.base import ProviderError
 from providers.client import complete_json
 from schemas.planner import (
     ExecutionPlan,
@@ -49,16 +51,55 @@ def create_plan(req: PlanRequest) -> PlanResponse:
         f"Max subtasks: {req.max_subtasks}"
     )
 
-    data, resp = complete_json(
-        [
-            {"role": "system", "content": _SYSTEM},
-            {"role": "user", "content": user_msg},
-        ],
-        model=req.model or "auto",
-        temperature=0.2,
-        max_tokens=1600,
-        task_type="planning",
-    )
+    try:
+        data, resp = complete_json(
+            [
+                {"role": "system", "content": _SYSTEM},
+                {"role": "user", "content": user_msg},
+            ],
+            model=req.model or "auto",
+            temperature=0.2,
+            max_tokens=1600,
+            task_type="planning",
+        )
+        model_used = resp.model
+        tokens_used = resp.total_tokens
+    except ProviderError:
+        # Offline / pre-GGUF fallback: use trained NEXUS specialized task models + DAG validation
+        reg = get_task_model_registry()
+        intent_res = reg.predict_intent(req.goal)
+        domain_res = reg.predict_domain(req.goal)
+        comp_res = reg.assess_complexity(req.goal)
+        wf_res = reg.plan_workflow(req.goal)
+        nodes = wf_res["nodes"][: req.max_subtasks]
+        edges = wf_res["edges"]
+        deps_map: dict[str, list[str]] = {n["id"]: [] for n in nodes}
+        for e in edges:
+            if e["target"] in deps_map and e["source"] in deps_map:
+                deps_map[e["target"]].append(e["source"])
+        data = {
+            "strategy": f"NEXUS trained ML planner ({wf_res['pattern']}, complexity={comp_res['complexity']})",
+            "reasoning": (
+                f"Intent={intent_res['intent']} ({intent_res['confidence']}), "
+                f"Domains={domain_res['domains']}, Complexity={comp_res['complexity']}"
+            ),
+            "subtasks": [
+                {
+                    "id": n["id"],
+                    "title": f"Execute {n['agent']} stage",
+                    "description": f"Run {n['agent']} specialist for goal: {req.goal[:120]}",
+                    "priority": "high" if comp_res["complexity"] in {"complex", "expert"} else "medium",
+                    "depends_on": deps_map.get(n["id"], []),
+                    "agent_role": n["agent"],
+                    "estimated_tokens": 0,
+                    "tools_required": [],
+                }
+                for n in nodes
+            ],
+            "execution_order": [n["id"] for n in nodes],
+        }
+        model_used = "nexus-specialized-task-models"
+        tokens_used = 0
 
     if not isinstance(data, dict):
         data = {}
@@ -87,4 +128,4 @@ def create_plan(req: PlanRequest) -> PlanResponse:
         estimated_total_tokens=total_tok,
         reasoning=data.get("reasoning", ""),
     )
-    return PlanResponse(plan=plan, model=resp.model, tokens_used=resp.total_tokens)
+    return PlanResponse(plan=plan, model=model_used, tokens_used=tokens_used)

@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from local_engine.engine import get_local_engine
 from local_engine.exceptions import LocalEngineError
 from local_engine.health import sanitize_health_dict
+from local_engine.task_models import get_task_model_registry
 from providers.client import complete, get_provider_health, list_verified_models
 from providers.registry import get_configured_priority
 from providers.usage import get_usage_tracker
@@ -183,6 +184,34 @@ def stream_local_completion(req: UnifiedCompletionRequest) -> StreamingResponse:
             yield f"data: {json.dumps({'type': 'error', 'code': exc.code, 'error': exc.message})}\n\n"
 
     return StreamingResponse(_event_iter(), media_type="text/event-stream")
+
+
+@router.get("/specialized", summary="Inspect all 7 trained NEXUS specialized intelligence models")
+def get_specialized_models() -> dict[str, Any]:
+    return get_task_model_registry().get_status()
+
+
+@router.post("/specialized/load", summary="Load a trained NEXUS specialized model (Admin only)")
+def load_specialized_model(req: LoadModelRequest, _admin: dict[str, Any] = Depends(_require_admin)) -> dict[str, Any]:
+    try:
+        get_task_model_registry().load_classifier(req.model_id)
+        return {"loaded": True, "model_id": req.model_id}
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/specialized/unload", summary="Unload a trained NEXUS specialized model (Admin only)")
+def unload_specialized_model(req: LoadModelRequest, _admin: dict[str, Any] = Depends(_require_admin)) -> dict[str, Any]:
+    unloaded = get_task_model_registry().unload_classifier(req.model_id)
+    return {"unloaded": unloaded, "model_id": req.model_id}
+
+
+@router.post("/specialized/train", summary="Run bounded CPU training for all 7 NEXUS specialized models (Admin only)")
+def train_specialized_models(_admin: dict[str, Any] = Depends(_require_admin)) -> dict[str, Any]:
+    from training.trainers.train_all import train_and_evaluate_all
+
+    report = train_and_evaluate_all(get_local_engine().config.models_dir)
+    return report
 
 
 @router.get("/{model_id}", summary="Get metadata for a registered local model")
