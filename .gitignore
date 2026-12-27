@@ -30,3 +30,11 @@ __pycache__/
 .venv/
 
 .turbo/
+
+# NEXUS local AI model weights
+models/llm/*.gguf
+models/embeddings/all-MiniLM-L6-v2/onnx/model.onnx
+
+# Local model caches and temporary downloads
+models/**/cache/
+models/**/*.tmp

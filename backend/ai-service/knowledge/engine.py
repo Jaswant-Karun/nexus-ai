@@ -120,8 +120,15 @@ class LocalKnowledgeEngine:
             emb_health = self.embedder.get_health()
             if emb_health.status == "READY" and chunks:
                 vectors = self.embedder.embed([c.content for c in chunks])
-                self.qdrant.upsert_chunks(chunks, vectors)
                 doc.embedding_model = f"{emb_health.model_name}@{emb_health.version}"
+                try:
+                    self.qdrant.upsert_chunks(chunks, vectors)
+                    doc.metadata["qdrant_indexed"] = True
+                except ValueError:
+                    raise
+                except Exception as q_exc:
+                    doc.metadata["qdrant_indexed"] = False
+                    doc.metadata["qdrant_fallback_reason"] = str(q_exc)
             else:
                 doc.embedding_model = "EMBEDDING_MODEL_NOT_AVAILABLE"
 

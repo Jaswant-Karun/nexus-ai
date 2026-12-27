@@ -86,7 +86,9 @@ class TestMilestone7KnowledgeEngine(unittest.TestCase):
             eng.ingest_document(organization_id="org_1", owner_id="u1", filename="../evil.txt", content=b"hi")
 
     def test_10_12_13_dedup_missing_embedder_and_dim_mismatch(self) -> None:
-        eng = LocalKnowledgeEngine()
+        import tempfile
+        missing_emb = LocalEmbeddingEngine(models_dir=Path(tempfile.mkdtemp()))
+        eng = LocalKnowledgeEngine(embedder=missing_emb)
         d1 = eng.ingest_document(organization_id="org_1", owner_id="u1", filename="dup.txt", content=b"Unique content 123")
         d2 = eng.ingest_document(organization_id="org_1", owner_id="u1", filename="dup.txt", content=b"Unique content 123")
         self.assertEqual(d1.document_id, d2.document_id)

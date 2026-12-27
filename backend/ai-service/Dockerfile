@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/ai-service/requirements.txt ./backend/ai-service/requirements.txt
-RUN pip install --no-cache-dir -r ./backend/ai-service/requirements.txt
+RUN pip install --no-cache-dir --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu -r ./backend/ai-service/requirements.txt
 
 COPY agents ./agents
 COPY backend/ai-service ./backend/ai-service
