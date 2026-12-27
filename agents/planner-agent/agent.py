@@ -16,22 +16,20 @@ from shared.contracts import AgentInput, AgentSpec  # noqa: E402
 from shared.registry import get_registered_agent  # noqa: E402
 
 SYSTEM = """You are the NEXUS AI Planner Agent.
-Decompose the goal into ordered subtasks. Return ONLY strictly valid JSON:
+Decompose the goal into 2-4 concise subtasks. Keep descriptions under 15 words. Return ONLY strictly valid JSON:
 {
   "plan_id": "<id>",
   "goal": "<goal>",
-  "strategy": "<strategy>",
-  "reasoning": "<why this structure works>",
+  "strategy": "Sequential|Parallel",
+  "reasoning": "<1 sentence>",
   "subtasks": [
     {
       "id": "t1",
       "title": "<short title>",
-      "description": "<concrete deliverable>",
-      "priority": "high|medium|low|critical",
+      "description": "<concise deliverable>",
+      "priority": "high|medium|low",
       "agent_role": "analytics|code|critic|knowledge|memory|planner|reasoning|recommendation|report|research|search|summarizer|validator",
-      "depends_on": [],
-      "estimated_tokens": 500,
-      "tools": []
+      "depends_on": []
     }
   ],
   "execution_order": ["t1"]

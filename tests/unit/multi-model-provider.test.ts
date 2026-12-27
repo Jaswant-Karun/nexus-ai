@@ -33,41 +33,26 @@ function loadEnvFallback() {
 
 loadEnvFallback();
 
-const ENV_KEYS = [
-  "GOOGLE_AI_API_KEY",
-  "OPENAI_API_KEY",
-  "ANTHROPIC_API_KEY",
-  "XAI_API_KEY",
-  "DEEPSEEK_API_KEY",
-  "OLLAMA_ENABLED",
-  "OLLAMA_DISABLED",
-  "AI_PRIMARY_PROVIDER",
-  "AI_FALLBACK_PROVIDERS",
-] as const;
-
-describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
+describe("Local Model AI Architecture (TypeScript Web Layer)", () => {
   const savedEnv: Record<string, string | undefined> = {};
 
   beforeEach(() => {
-    for (const k of ENV_KEYS) {
-      savedEnv[k] = process.env[k];
-      process.env[k] = "";
-    }
-    process.env.OLLAMA_DISABLED = "true";
-    process.env.OLLAMA_ENABLED = "false";
-    process.env.AI_PRIMARY_PROVIDER = "gemini";
-    process.env.AI_FALLBACK_PROVIDERS = "anthropic,openai,deepseek,grok,ollama";
+    savedEnv.NEXUS_LOCAL_DISABLED = process.env.NEXUS_LOCAL_DISABLED;
+    savedEnv.AI_SERVICE_URL = process.env.AI_SERVICE_URL;
+    delete process.env.NEXUS_LOCAL_DISABLED;
+    process.env.AI_SERVICE_URL = "http://127.0.0.1:8001";
   });
 
   afterEach(() => {
     mock.restoreAll();
-    for (const k of ENV_KEYS) {
-      if (savedEnv[k] === undefined) delete process.env[k];
-      else process.env[k] = savedEnv[k];
-    }
+    if (savedEnv.NEXUS_LOCAL_DISABLED === undefined) delete process.env.NEXUS_LOCAL_DISABLED;
+    else process.env.NEXUS_LOCAL_DISABLED = savedEnv.NEXUS_LOCAL_DISABLED;
+    if (savedEnv.AI_SERVICE_URL === undefined) delete process.env.AI_SERVICE_URL;
+    else process.env.AI_SERVICE_URL = savedEnv.AI_SERVICE_URL;
   });
 
-  it("throws ProviderError 503 when no providers are configured", async () => {
+  it("throws ProviderError 503 when local engine is disabled", async () => {
+    process.env.NEXUS_LOCAL_DISABLED = "true";
     const { chat } = await import("../../apps/web/lib/ai/nexus");
     const { ProviderError } = await import("../../apps/web/lib/ai/errors");
 
@@ -82,7 +67,6 @@ describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
   });
 
   it("throws ProviderError 400 for an unknown explicit model ID", async () => {
-    process.env.GOOGLE_AI_API_KEY = "gem-test-key";
     const { chat } = await import("../../apps/web/lib/ai/nexus");
     const { ProviderError } = await import("../../apps/web/lib/ai/errors");
 
@@ -96,23 +80,19 @@ describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
     );
   });
 
-  it("routes Gemini-only configuration including structured JSON and usage tracking", async () => {
-    process.env.GOOGLE_AI_API_KEY = "gem-only-key";
+  it("routes nexus-local-llm including structured JSON and usage tracking", async () => {
     let capturedBody: Record<string, unknown> | null = null;
 
     mock.method(globalThis, "fetch", async (url: string | URL, init?: RequestInit) => {
-      assert.ok(String(url).includes("generativelanguage.googleapis.com"));
+      assert.ok(String(url).includes("/api/v1/models/complete"));
       capturedBody = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
       return new Response(
         JSON.stringify({
-          candidates: [
-            { content: { parts: [{ text: '{"plan":"ready"}' }] }, finishReason: "STOP" },
-          ],
-          usageMetadata: {
-            promptTokenCount: 18,
-            candidatesTokenCount: 6,
-            totalTokenCount: 24,
-          },
+          content: '{"plan":"ready"}',
+          model: "nexus-local-llm",
+          prompt_tokens: 18,
+          completion_tokens: 6,
+          total_tokens: 24,
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
@@ -122,30 +102,28 @@ describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
     const { getUsageStore } = await import("../../apps/web/lib/ai/usage");
 
     const res = await chat({
-      model: "gemini-2.5-pro",
+      model: "nexus-local-llm",
       responseFormat: "json",
       messages: [{ role: "user", content: "Produce JSON plan" }],
     });
 
-    assert.equal(res.provider, "gemini");
+    assert.equal(res.provider, "nexus-local");
     assert.equal(res.content, '{"plan":"ready"}');
     assert.equal(res.usage.totalTokens, 24);
-    assert.equal(
-      (capturedBody?.generationConfig as Record<string, unknown> | undefined)?.responseMimeType,
-      "application/json",
-    );
-    assert.ok(getUsageStore().getSummary().some((s) => s.provider === "gemini"));
+    assert.equal(capturedBody?.response_format, "json");
+    assert.ok(getUsageStore().getSummary().some((s) => s.provider === "nexus-local"));
   });
 
-  it("routes OpenAI-only configuration cleanly", async () => {
-    process.env.OPENAI_API_KEY = "sk-openai-only";
-
+  it("routes auto model selection to local NEXUS engine cleanly", async () => {
     mock.method(globalThis, "fetch", async (url: string | URL) => {
-      assert.ok(String(url).includes("api.openai.com"));
+      assert.ok(String(url).includes("/api/v1/models/complete"));
       return new Response(
         JSON.stringify({
-          choices: [{ message: { content: "OpenAI OK" }, finish_reason: "stop" }],
-          usage: { prompt_tokens: 10, completion_tokens: 4, total_tokens: 14 },
+          content: "Local Engine OK",
+          model: "nexus-local-llm",
+          prompt_tokens: 10,
+          completion_tokens: 4,
+          total_tokens: 14,
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
@@ -156,75 +134,46 @@ describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
       model: "auto",
       messages: [{ role: "user", content: "Ping" }],
     });
-    assert.equal(res.provider, "openai");
-    assert.equal(res.content, "OpenAI OK");
+    assert.equal(res.provider, "nexus-local");
+    assert.equal(res.content, "Local Engine OK");
   });
 
-  it("falls back automatically across multiple providers and supports SSE streaming fallback", async () => {
-    process.env.GOOGLE_AI_API_KEY = "gem-key-1";
-    process.env.ANTHROPIC_API_KEY = "ant-key-2";
-    process.env.OPENAI_API_KEY = "sk-key-3";
-    const attempted: string[] = [];
-
+  it("supports streaming through nexus-local cleanly", async () => {
     mock.method(globalThis, "fetch", async (url: string | URL) => {
-      const s = String(url);
-      if (s.includes("generativelanguage.googleapis.com")) {
-        attempted.push("gemini");
-        return new Response(JSON.stringify({ error: { message: "Rate limit" } }), { status: 429 });
-      }
-      if (s.includes("api.anthropic.com")) {
-        attempted.push("anthropic");
-        return new Response(JSON.stringify({ error: { message: "Service unavailable" } }), { status: 503 });
-      }
-      if (s.includes("api.openai.com")) {
-        attempted.push("openai");
-        if (s.includes("chat/completions")) {
-          // Return SSE stream when stream requested or JSON when non-stream
-          return new Response(
-            [
-              'data: {"choices":[{"delta":{"content":"Stream "}}]}\n\n',
-              'data: {"choices":[{"delta":{"content":"Fallback!"}}]}\n\n',
-              'data: {"choices":[],"usage":{"prompt_tokens":5,"completion_tokens":4,"total_tokens":9}}\n\n',
-              "data: [DONE]\n\n",
-            ].join(""),
-            { status: 200, headers: { "Content-Type": "text/event-stream" } },
-          );
-        }
-      }
-      return new Response("unexpected", { status: 500 });
+      assert.ok(String(url).includes("/api/v1/models/complete"));
+      return new Response(
+        JSON.stringify({
+          content: "Local Stream OK!",
+          model: "nexus-local-llm",
+          prompt_tokens: 5,
+          completion_tokens: 4,
+          total_tokens: 9,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
     });
 
     const { streamChat } = await import("../../apps/web/lib/ai/nexus");
     const chunks: string[] = [];
-    let fellBack = false;
     let resolvedProvider = "";
 
     for await (const ev of streamChat({
       model: "auto",
-      messages: [{ role: "user", content: "Test fallback stream" }],
+      messages: [{ role: "user", content: "Test local stream" }],
     })) {
       if (ev.type === "delta" && ev.content) chunks.push(ev.content);
       if (ev.type === "done") {
-        fellBack = Boolean(ev.fellBack);
         resolvedProvider = String(ev.provider ?? "");
       }
     }
 
-    assert.equal(chunks.join(""), "Stream Fallback!");
-    assert.equal(resolvedProvider, "openai");
-    assert.equal(fellBack, true);
-    assert.ok(attempted.includes("gemini"));
-    assert.ok(attempted.includes("anthropic"));
-    assert.equal(attempted[attempted.length - 1], "openai");
+    assert.equal(chunks.join(""), "Local Stream OK!");
+    assert.equal(resolvedProvider, "nexus-local");
   });
 
   it("normalizes request timeouts into ProviderError 408", async () => {
-    process.env.OPENAI_API_KEY = "sk-timeout-only";
-    process.env.AI_PRIMARY_PROVIDER = "openai";
-
     mock.method(globalThis, "fetch", async () => {
-      const err = new DOMException("The operation was aborted due to timeout", "TimeoutError");
-      throw err;
+      throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
     });
 
     const { chat } = await import("../../apps/web/lib/ai/nexus");
@@ -233,7 +182,7 @@ describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
     await assert.rejects(
       () =>
         chat({
-          model: "gpt-4o",
+          model: "nexus-local-llm",
           timeoutMs: 250,
           messages: [{ role: "user", content: "Hello" }],
         }),
@@ -241,36 +190,29 @@ describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
     );
   });
 
-  it("verifies /api/models never reports unreachable Ollama as available and /api/admin/models enforces RBAC + hides API keys", async () => {
-    const secretGemini = "AIzaTestSuperSecretShouldNotLeak1234";
-    process.env.GOOGLE_AI_API_KEY = secretGemini;
-    process.env.OLLAMA_DISABLED = "false";
-    process.env.OLLAMA_ENABLED = "true";
-
+  it("verifies /api/models reports local provider without external keys and /api/admin/models enforces RBAC", async () => {
     mock.method(globalThis, "fetch", async () => {
-      throw new Error("ECONNREFUSED 127.0.0.1:11434");
+      throw new Error("ECONNREFUSED 127.0.0.1:8001");
     });
 
     const { GET: getPublicModels } = await import("../../apps/web/app/api/models/route");
     const pubRes = await getPublicModels();
     assert.equal(pubRes.status, 200);
-    const pubText = await pubRes.text();
-    assert.ok(!pubText.includes(secretGemini));
-    const pubJson = JSON.parse(pubText) as {
-      providers: Array<{ id: string; available: boolean }>;
+    const pubJson = (await pubRes.json()) as {
+      providers: Array<{ id: string; requiresApiKey?: boolean }>;
     };
-    const ollamaProv = pubJson.providers.find((p) => p.id === "ollama");
-    assert.equal(ollamaProv?.available, false);
+    const localProv = pubJson.providers.find((p) => p.id === "nexus-local");
+    assert.ok(localProv);
+    assert.equal(localProv.requiresApiKey, false);
+    assert.equal(pubJson.providers.some((p) => p.id === "ollama"), false);
 
     const { GET: getAdminModels } = await import("../../apps/web/app/api/admin/models/route");
     const { signToken } = await import("../../apps/web/lib/auth");
 
-    // Unauthenticated -> 401
     const unauthReq = new NextRequest("http://localhost:3000/api/admin/models");
     const unauthRes = await getAdminModels(unauthReq);
     assert.equal(unauthRes.status, 401);
 
-    // Non-admin member -> 403
     const memberToken = await signToken({
       sub: "user-member-1",
       email: "member@nexus.local",
@@ -284,7 +226,6 @@ describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
     const memberRes = await getAdminModels(memberReq);
     assert.equal(memberRes.status, 403);
 
-    // Admin -> 200 with zero API key strings leaked
     const adminToken = await signToken({
       sub: "user-admin-1",
       email: "admin@nexus.local",
@@ -297,17 +238,5 @@ describe("Multi-Model AI Provider Architecture (TypeScript Web Layer)", () => {
     });
     const adminRes = await getAdminModels(adminReq);
     assert.equal(adminRes.status, 200);
-    const adminText = await adminRes.text();
-    assert.ok(!adminText.includes(secretGemini));
-    const adminJson = JSON.parse(adminText) as {
-      success: boolean;
-      data: { primaryProvider: string; providers: Array<{ id: string; configured: boolean }> };
-    };
-    assert.equal(adminJson.success, true);
-    assert.equal(adminJson.data.primaryProvider, "gemini");
-    assert.equal(
-      adminJson.data.providers.find((p) => p.id === "gemini")?.configured,
-      true,
-    );
   });
 });

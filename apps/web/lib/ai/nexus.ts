@@ -133,7 +133,7 @@ export async function chat(req: ChatRequest): Promise<ChatResponse> {
   if (!anyProvidersConfigured()) {
     throw new ProviderError(
       503,
-      "No AI providers are configured. Add API keys to .env.local (GOOGLE_AI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY) or enable Ollama.",
+      "LOCAL_MODEL_NOT_AVAILABLE: NEXUS Local Model Engine is unavailable or disabled.",
     );
   }
 
@@ -244,8 +244,7 @@ export async function* streamChat(
   if (!anyProvidersConfigured()) {
     yield {
       type: "error",
-      error:
-        "No AI providers are configured. Add API keys to .env.local or enable Ollama.",
+      error: "LOCAL_MODEL_NOT_AVAILABLE: NEXUS Local Model Engine is unavailable or disabled.",
     };
     return;
   }

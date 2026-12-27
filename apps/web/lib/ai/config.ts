@@ -55,8 +55,7 @@ export const PROVIDER_CONFIGS: ProviderConfig[] = [
 ];
 
 function isProviderConfigured(_p: ProviderConfig): boolean {
-  // Local engine availability is verified in Milestone 3 via AI_SERVICE_URL.
-  return false;
+  return process.env.NEXUS_LOCAL_DISABLED !== "true";
 }
 
 export function getProviders(): ProviderInfo[] {

@@ -218,6 +218,55 @@ class TestMilestone5CommunicationEngine(unittest.TestCase):
                 workflow_org_id="org_1",
             )
 
+    def test_agent_result_retry_exhaustion_non_retryable_and_cancel(self) -> None:
+        q = InternalTaskQueue(max_workers=2, max_queue_size=16)
+
+        # 1. AgentResult(success=False) retries and succeeds
+        c_ok = {"n": 0}
+        def _fail_then_ok():
+            c_ok["n"] += 1
+            if c_ok["n"] == 1:
+                return AgentResult(success=False, agent_id="reasoning", task_id="s1", execution_id="e1", errors=["transient"])
+            return AgentResult(success=True, agent_id="reasoning", task_id="s1", execution_id="e1", output={"ok": True})
+        t_ok = q.submit(_fail_then_ok, max_retries=2)
+        d_ok = q.execute_task(t_ok.task_id)
+        self.assertEqual(d_ok.state, "COMPLETED")
+        self.assertEqual(d_ok.retries, 1)
+        self.assertEqual(c_ok["n"], 2)
+
+        # 2. Retry exhaustion
+        c_ex = {"n": 0}
+        def _always_fail():
+            c_ex["n"] += 1
+            return AgentResult(success=False, agent_id="reasoning", task_id="s2", execution_id="e1", errors=["still_failing"])
+        t_ex = q.submit(_always_fail, max_retries=2)
+        d_ex = q.execute_task(t_ex.task_id)
+        self.assertEqual(d_ex.state, "FAILED")
+        self.assertEqual(d_ex.retries, 2)
+        self.assertEqual(c_ex["n"], 3)
+
+        # 3. Non-retryable failure stops immediately
+        c_nr = {"n": 0}
+        def _non_retryable():
+            c_nr["n"] += 1
+            return AgentResult(success=False, agent_id="reasoning", task_id="s3", execution_id="e1", errors=["bad_input"], metadata={"retryable": False})
+        t_nr = q.submit(_non_retryable, max_retries=3)
+        d_nr = q.execute_task(t_nr.task_id)
+        self.assertEqual(d_nr.state, "FAILED")
+        self.assertEqual(d_nr.retries, 0)
+        self.assertEqual(c_nr["n"], 1)
+
+        # 4. Cancellation during retry
+        t_can_holder: dict[str, str] = {}
+        def _cancel_mid_retry():
+            q.cancel(t_can_holder["id"])
+            return AgentResult(success=False, agent_id="reasoning", task_id="s4", execution_id="e1", errors=["interrupted"])
+        t_can = q.submit(_cancel_mid_retry, max_retries=3)
+        t_can_holder["id"] = t_can.task_id
+        d_can = q.execute_task(t_can.task_id)
+        self.assertEqual(d_can.state, "CANCELLED")
+        q.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

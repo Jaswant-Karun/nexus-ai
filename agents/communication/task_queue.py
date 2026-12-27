@@ -101,14 +101,29 @@ class InternalTaskQueue:
                 return qt
             fut = self._pool.submit(qt.fn)
             try:
-                qt.result = fut.result(timeout=qt.timeout_s)
-                qt.state = "COMPLETED"
-                return qt
+                res = fut.result(timeout=qt.timeout_s)
+                qt.result = res
+                is_failed_result = (
+                    hasattr(res, "success") and getattr(res, "success") is False
+                )
+                if not is_failed_result:
+                    qt.state = "COMPLETED"
+                    return qt
+
+                meta = getattr(res, "metadata", None) or {}
+                errs = getattr(res, "errors", None) or []
+                qt.error = str(errs[0]) if errs else "Task returned success=False"
+                if meta.get("retryable") is False:
+                    qt.state = "FAILED"
+                    return qt
             except concurrent.futures.TimeoutError:
                 fut.cancel()
                 qt.error = f"Task timed out after {qt.timeout_s}s"
             except Exception as exc:
                 qt.error = str(exc)
+                if getattr(exc, "retryable", True) is False:
+                    qt.state = "FAILED"
+                    return qt
 
             if attempt >= qt.max_retries:
                 qt.state = "FAILED"

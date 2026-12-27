@@ -52,20 +52,21 @@ class LlamaCppRuntime:
         temperature: float,
         max_tokens: int,
         stream: bool = False,
+        response_format: str = "text",
     ) -> Any:
-        if stream:
-            return instance.create_chat_completion(
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                stream=True,
-            )
-        return instance.create_chat_completion(
-            messages=messages,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            stream=False,
-        )
+        kwargs: dict[str, Any] = {
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "stream": stream,
+        }
+        if response_format == "json" and not stream:
+            kwargs["response_format"] = {"type": "json_object"}
+        try:
+            return instance.create_chat_completion(**kwargs)
+        except TypeError:
+            kwargs.pop("response_format", None)
+            return instance.create_chat_completion(**kwargs)
 
     def iter_stream_text(self, stream_iter: Iterator[dict[str, Any]]) -> Iterator[str]:
         for chunk in stream_iter:

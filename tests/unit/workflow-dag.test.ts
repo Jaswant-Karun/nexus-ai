@@ -294,31 +294,22 @@ describe("NEXUS AI Server-Side DAG Workflow Automation Engine", () => {
     const execRoute = await import("../../apps/web/app/api/workflows/[id]/execute/route");
     const analyticsRoute = await import("../../apps/web/app/api/workflows/analytics/route");
 
-    // Ensure at least one LLM provider key works with stubbed fetch for deterministic agent execution
-    const prevOpenAi = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "sk-test-dag-key";
+    const prevDisabled = process.env.NEXUS_LOCAL_DISABLED;
+    delete process.env.NEXUS_LOCAL_DISABLED;
     const originalFetch = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input.toString();
-      if (url.includes("api.openai.com/v1/chat/completions")) {
+      if (url.includes("/api/v1/models/complete")) {
         return new Response(
           JSON.stringify({
-            id: "chatcmpl-dag",
-            model: "gpt-4o-mini",
-            choices: [
-              {
-                index: 0,
-                message: {
-                  role: "assistant",
-                  content: JSON.stringify({
-                    summary: "ESP32 drip irrigation cuts water usage by 45% for small farms.",
-                    recommendation: "Deploy 2 moisture probes per zone.",
-                  }),
-                },
-                finish_reason: "stop",
-              },
-            ],
-            usage: { prompt_tokens: 45, completion_tokens: 22, total_tokens: 67 },
+            model: "nexus-local-llm",
+            content: JSON.stringify({
+              summary: "ESP32 drip irrigation cuts water usage by 45% for small farms.",
+              recommendation: "Deploy 2 moisture probes per zone.",
+            }),
+            prompt_tokens: 45,
+            completion_tokens: 22,
+            total_tokens: 67,
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         );
@@ -356,7 +347,7 @@ describe("NEXUS AI Server-Side DAG Workflow Automation Engine", () => {
                 label: "Research Synthesizer",
                 config: {
                   agentType: "researcher",
-                  model: "gpt-4o-mini",
+                  model: "nexus-local-llm",
                   responseFormat: "json",
                   prompt: "Synthesize {{input.topic}} using upstream hits.",
                 },
@@ -450,8 +441,8 @@ describe("NEXUS AI Server-Side DAG Workflow Automation Engine", () => {
       assert.ok(analytics.totalTokens >= 67);
     } finally {
       globalThis.fetch = originalFetch;
-      if (prevOpenAi === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = prevOpenAi;
+      if (prevDisabled === undefined) delete process.env.NEXUS_LOCAL_DISABLED;
+      else process.env.NEXUS_LOCAL_DISABLED = prevDisabled;
     }
   });
 

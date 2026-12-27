@@ -254,23 +254,28 @@ describe("NEXUS AI Conversational Workspace", () => {
     );
     const convId = ((await convRes.json()) as { data: { id: string } }).data.id;
 
-    // Mock Gemini SSE stream
+    // Mock local AI service completion endpoint
     let turnCount = 0;
     mock.method(globalThis, "fetch", async (url: string | URL) => {
-      if (String(url).includes("generativelanguage.googleapis.com")) {
+      if (String(url).includes("/api/v1/models/complete")) {
         turnCount += 1;
         const text =
           turnCount === 1
             ? "The gateway listens on port 8080 [architecture-notes.md]."
             : "Regenerated answer confirming port 8080 and 8001.";
-        const sse = [
-          `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] })}\n\n`,
-          `data: ${JSON.stringify({ candidates: [{ finishReason: "STOP" }], usageMetadata: { promptTokenCount: 25, candidatesTokenCount: 12, totalTokenCount: 37 } })}\n\n`,
-        ].join("");
-        return new Response(sse, {
-          status: 200,
-          headers: { "Content-Type": "text/event-stream" },
-        });
+        return new Response(
+          JSON.stringify({
+            content: text,
+            model: "nexus-local-llm",
+            prompt_tokens: 25,
+            completion_tokens: 12,
+            total_tokens: 37,
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
       throw new Error(`Unexpected external fetch: ${String(url)}`);
     });
@@ -332,7 +337,7 @@ describe("NEXUS AI Conversational Workspace", () => {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokenA}` },
         body: JSON.stringify({
           conversationId: convId,
-          model: "gemini-2.5-flash",
+          model: "nexus-local-llm",
           stream: true,
           retryOfMessageId: firstAssistantId,
           messages: [

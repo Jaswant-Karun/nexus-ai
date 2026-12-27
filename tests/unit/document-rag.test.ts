@@ -190,18 +190,14 @@ describe("NEXUS AI Document Intelligence, Background Jobs & Hybrid RAG", () => {
         return new Response(JSON.stringify({ deleted: 1, status: "deleted" }), { status: 200 });
       }
 
-      if (url.includes("generativelanguage.googleapis.com") && url.includes(":generateContent")) {
+      if (url.includes("/api/v1/models/complete")) {
         return new Response(
           JSON.stringify({
-            candidates: [
-              {
-                content: {
-                  parts: [{ text: "Qdrant stores dense 768-dimension Gemini embeddings scoped by organizationId [1]." }],
-                },
-                finishReason: "STOP",
-              },
-            ],
-            usageMetadata: { promptTokenCount: 25, candidatesTokenCount: 15, totalTokenCount: 40 },
+            content: "Qdrant stores dense embeddings scoped by organizationId [1].",
+            model: "nexus-local-llm",
+            prompt_tokens: 25,
+            completion_tokens: 15,
+            total_tokens: 40,
           }),
           { status: 200, headers: { "content-type": "application/json" } },
         );

@@ -113,6 +113,7 @@ describe("NEXUS AI Persistent Analytics & Dashboard", () => {
       await prisma.user.deleteMany({ where: { organizationId: orgId } }).catch(() => undefined);
       await prisma.organization.delete({ where: { id: orgId } }).catch(() => undefined);
     }
+    await prisma.$disconnect().catch(() => undefined);
   });
 
   it("rejects unauthenticated requests cleanly", async () => {
@@ -179,15 +180,18 @@ describe("NEXUS AI Persistent Analytics & Dashboard", () => {
     const { GET: dashboardGet } = await import("../../apps/web/app/api/dashboard/stats/route");
     const { GET: usageGet } = await import("../../apps/web/app/api/ai/usage/route");
 
-    const savedKey = process.env.GOOGLE_AI_API_KEY;
-    process.env.GOOGLE_AI_API_KEY = "test-gemini-analytics-key";
+    const savedDisabled = process.env.NEXUS_LOCAL_DISABLED;
+    delete process.env.NEXUS_LOCAL_DISABLED;
 
     try {
       mock.method(globalThis, "fetch", async () => {
         return new Response(
           JSON.stringify({
-            candidates: [{ content: { parts: [{ text: "Analytics probe response" }] } }],
-            usageMetadata: { promptTokenCount: 1000, candidatesTokenCount: 500, totalTokenCount: 1500 },
+            content: "Analytics probe response",
+            model: "nexus-local-llm",
+            prompt_tokens: 1000,
+            completion_tokens: 500,
+            total_tokens: 1500,
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         );
@@ -195,15 +199,15 @@ describe("NEXUS AI Persistent Analytics & Dashboard", () => {
 
       // Live chat call recorded through nexus.ts -> AiUsageEvent in Postgres
       await chat({
-        model: "gemini-2.5-flash",
+        model: "nexus-local-llm",
         messages: [{ role: "user", content: "Summarize irrigation telemetry" }],
         usageContext: { organizationId: orgA, userId: userA1, source: "chat" },
       });
       await flushUsageWrites();
     } finally {
       mock.restoreAll();
-      if (savedKey === undefined) delete process.env.GOOGLE_AI_API_KEY;
-      else process.env.GOOGLE_AI_API_KEY = savedKey;
+      if (savedDisabled === undefined) delete process.env.NEXUS_LOCAL_DISABLED;
+      else process.env.NEXUS_LOCAL_DISABLED = savedDisabled;
     }
 
     // Add 1 failed event in current 7d window + 1 prior-period event (10 days ago)
@@ -488,7 +492,7 @@ describe("NEXUS AI Persistent Analytics & Dashboard", () => {
     assert.equal(d.documentJobs.completed, 1);
     assert.equal(d.documentJobs.failed, 1);
     assert.equal(d.documentJobs.pending, 1);
-    assert.ok(d.pricingAssumptions.models.length >= 6);
+    assert.ok(d.pricingAssumptions.models.length >= 1);
     assert.ok(d.timeSeries.some((t) => t.aiRequests === 2));
 
     // Verify /api/ai/usage survives restart cleanly too
@@ -505,7 +509,7 @@ describe("NEXUS AI Persistent Analytics & Dashboard", () => {
     // 30d includes all 3 AI events (2 current + 1 from 10 days ago = 2300 tokens)
     assert.equal(usageJson.totals.requests, 3);
     assert.equal(usageJson.totals.totalTokens, 2300);
-    assert.ok(usageJson.pricingAssumptions.length >= 6);
+    assert.ok(usageJson.pricingAssumptions.length >= 1);
 
     // Verify /api/dashboard/stats Bearer support & parity
     const dashRes = await dashboardGet(

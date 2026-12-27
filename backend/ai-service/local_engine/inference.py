@@ -42,7 +42,7 @@ class LocalInferenceRunner:
             require_json=(req.response_format == "json"),
         )
         import os as _os
-        default_cap = "320" if req.response_format == "json" else "192"
+        default_cap = "480" if req.response_format == "json" else "192"
         cpu_gen_cap = int(_os.getenv("NEXUS_LOCAL_MAX_GEN_TOKENS", default_cap))
         max_tokens = max(1, min(req.max_tokens, self._config.max_context, cpu_gen_cap))
 
@@ -51,13 +51,23 @@ class LocalInferenceRunner:
             started = time.perf_counter()
 
             def _exec() -> dict:
-                return self._runtime.create_chat_completion(
-                    instance,
-                    messages=messages,
-                    temperature=req.temperature,
-                    max_tokens=max_tokens,
-                    stream=False,
-                )
+                try:
+                    return self._runtime.create_chat_completion(
+                        instance,
+                        messages=messages,
+                        temperature=req.temperature,
+                        max_tokens=max_tokens,
+                        stream=False,
+                        response_format=req.response_format,
+                    )
+                except TypeError:
+                    return self._runtime.create_chat_completion(
+                        instance,
+                        messages=messages,
+                        temperature=req.temperature,
+                        max_tokens=max_tokens,
+                        stream=False,
+                    )
 
             pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
             future = pool.submit(_exec)

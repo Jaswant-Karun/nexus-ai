@@ -1,4 +1,5 @@
 import type { ChatRequest, ChatResponse, ProviderId, StreamChunk } from "../types";
+import { ProviderError, wrapFetchError } from "../errors";
 import { BaseProvider } from "./base";
 
 function aiServiceUrl(): string {
@@ -12,7 +13,7 @@ export class NexusLocalProvider extends BaseProvider {
   protected baseUrl = "local://nexus-engine";
 
   override get available(): boolean {
-    return false;
+    return process.env.NEXUS_LOCAL_DISABLED !== "true";
   }
 
   async chat(req: ChatRequest, model: string): Promise<ChatResponse> {
@@ -27,17 +28,19 @@ export class NexusLocalProvider extends BaseProvider {
           messages: req.messages,
           temperature: req.temperature ?? 0.4,
           max_tokens: req.maxTokens ?? 2048,
+          ...(req.responseFormat ? { response_format: req.responseFormat } : {}),
         }),
-        signal: AbortSignal.timeout(60000),
+        signal: AbortSignal.timeout(req.timeoutMs ?? 60000),
       });
-    } catch {
-      throw new Error("LOCAL_MODEL_NOT_AVAILABLE: Local NEXUS model engine is unavailable.");
+    } catch (err) {
+      throw wrapFetchError(err);
     }
 
     if (!res.ok) {
       const text = await res.text().catch(() => "");
-      throw new Error(
-        text || "LOCAL_MODEL_NOT_AVAILABLE: Local inference engine is not yet initialized (Milestone 3).",
+      throw new ProviderError(
+        res.status || 503,
+        text || "LOCAL_MODEL_NOT_AVAILABLE: Local NEXUS model engine is unavailable.",
       );
     }
 
