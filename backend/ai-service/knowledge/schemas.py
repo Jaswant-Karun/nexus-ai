@@ -75,6 +75,9 @@ class Citation(BaseModel):
 class GroundedAnswer(BaseModel):
     query: str
     sufficient_evidence: bool
+    answer: str = ""
+    generation_model: str | None = None
+    generation_used: bool = False
     supported_facts: list[str] = Field(default_factory=list)
     inferences: list[str] = Field(default_factory=list)
     missing_information: list[str] = Field(default_factory=list)

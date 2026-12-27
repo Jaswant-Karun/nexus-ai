@@ -56,7 +56,11 @@ class LocalModelLoader:
 
     def load_model(self, model_id: str = "auto") -> tuple[LocalModelSpec, Any, float]:
         with self._lock:
-            spec, path = self._registry.resolve_model_path(model_id)
+            try:
+                spec, path = self._registry.resolve_model_path(model_id)
+            except LocalEngineError:
+                raise
+
             if self._loaded_spec is not None and self._loaded_spec.id == spec.id and self._loaded_instance is not None:
                 return self._loaded_spec, self._loaded_instance, self._load_time_ms or 0.0
 
@@ -64,7 +68,29 @@ class LocalModelLoader:
             if self._loaded_instance is not None:
                 self.unload_model()
 
-            self._resources.ensure_memory_for_model(spec.estimated_ram_mb, model_id=spec.id)
+            try:
+                self._resources.ensure_memory_for_model(spec.estimated_ram_mb, model_id=spec.id)
+            except LocalEngineError as mem_err:
+                cleaned = (model_id or "").strip().lower()
+                if mem_err.code == "MODEL_OUT_OF_MEMORY" and (not cleaned or cleaned in {"auto", "default", "nexus-local-llm"}):
+                    # Try smaller fallback GGUF model if available
+                    smaller = [
+                        m for m in sorted(self._registry.scan_installed(), key=lambda s: s.size_bytes)
+                        if m.id != spec.id
+                    ]
+                    fallback_loaded = None
+                    for cand in smaller:
+                        try:
+                            self._resources.ensure_memory_for_model(cand.estimated_ram_mb, model_id=cand.id)
+                            spec, path = self._registry.resolve_model_path(cand.id)
+                            fallback_loaded = spec
+                            break
+                        except LocalEngineError:
+                            continue
+                    if fallback_loaded is None:
+                        raise
+                else:
+                    raise
             started = time.perf_counter()
             instance = self._runtime.load(
                 path,

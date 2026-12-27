@@ -175,8 +175,15 @@ class LocalKnowledgeEngine:
         emb_health = self.embedder.get_health()
         if emb_health.status == "READY" and chunks:
             vectors = self.embedder.embed([c.content for c in chunks])
-            self.qdrant.upsert_chunks(chunks, vectors)
             doc.embedding_model = f"{emb_health.model_name}@{emb_health.version}"
+            try:
+                self.qdrant.upsert_chunks(chunks, vectors)
+                doc.metadata["qdrant_indexed"] = True
+            except ValueError:
+                raise
+            except Exception as q_exc:
+                doc.metadata["qdrant_indexed"] = False
+                doc.metadata["qdrant_fallback_reason"] = str(q_exc)
         else:
             doc.embedding_model = "EMBEDDING_MODEL_NOT_AVAILABLE"
         doc.chunk_count = len(chunks)
@@ -244,9 +251,11 @@ class LocalKnowledgeEngine:
         organization_id: str,
         top_k: int = 5,
         document_id: str | None = None,
+        use_llm: bool = False,
+        local_engine: Any | None = None,
     ) -> GroundedAnswer:
         res = self.search(query=query, organization_id=organization_id, top_k=top_k, document_id=document_id)
-        return build_grounded_answer(res)
+        return build_grounded_answer(res, use_local_llm=use_llm, local_engine=local_engine)
 
     def statistics(self, *, organization_id: str) -> dict[str, Any]:
         docs = self.list_documents(organization_id=organization_id)

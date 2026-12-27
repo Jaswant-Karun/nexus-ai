@@ -235,11 +235,45 @@ class MultiAgentCoordinator:
                 t0 = time.perf_counter()
                 if executor_fn is not None:
                     return executor_fn(step, ctx)
+
+                # Gather bounded upstream outputs from completed dependencies
+                upstream_notes: list[str] = []
+                for dep_id in step.depends_on:
+                    dep_res = results.get(dep_id)
+                    if dep_res and dep_res.success and isinstance(dep_res.output, dict):
+                        ans_txt = str(dep_res.output.get("answer") or "").strip()
+                        if ans_txt:
+                            upstream_notes.append(f"[{dep_res.agent_id}]: {ans_txt[:500]}")
+
+                retrieved_docs: list[str] = []
+                if step.agent_id in {"knowledge", "research", "reasoning", "report"}:
+                    try:
+                        from knowledge.engine import get_knowledge_engine
+
+                        ke = get_knowledge_engine()
+                        if ke.list_documents(organization_id=organization_id):
+                            g_ans = ke.retrieve_grounded(
+                                query=user_problem,
+                                organization_id=organization_id,
+                                top_k=3,
+                                use_llm=False,
+                            )
+                            if g_ans.sufficient_evidence:
+                                retrieved_docs = list(g_ans.supported_facts[:3])
+                    except Exception:
+                        pass
+
+                combined_ctx = user_problem
+                if upstream_notes:
+                    combined_ctx = f"{user_problem}\n\nUpstream Agent Outputs:\n" + "\n".join(upstream_notes)
+                combined_ctx = combined_ctx[:2400]
+
                 raw = execute_registered_agent(
                     step.agent_id,
                     AgentInput(
                         task=step.task,
-                        context=user_problem,
+                        context=combined_ctx,
+                        documents=retrieved_docs,
                         timeout_seconds=step.timeout_s,
                         max_retries=step.max_retries,
                     ),

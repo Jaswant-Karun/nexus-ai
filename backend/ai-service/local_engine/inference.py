@@ -41,9 +41,12 @@ class LocalInferenceRunner:
             req.messages,
             require_json=(req.response_format == "json"),
         )
-        max_tokens = max(1, min(req.max_tokens, self._config.max_context))
+        import os as _os
+        default_cap = "320" if req.response_format == "json" else "192"
+        cpu_gen_cap = int(_os.getenv("NEXUS_LOCAL_MAX_GEN_TOKENS", default_cap))
+        max_tokens = max(1, min(req.max_tokens, self._config.max_context, cpu_gen_cap))
 
-        with self._limiter.acquire(timeout_s=min(15.0, timeout_s)):
+        with self._limiter.acquire(timeout_s=min(45.0, timeout_s)):
             spec, instance, _ = self._loader.load_model(req.model_id)
             started = time.perf_counter()
 

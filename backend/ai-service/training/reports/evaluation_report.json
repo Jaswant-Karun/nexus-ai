@@ -1,7 +1,7 @@
 {
-  "trained_at": "2026-12-27T06:57:06.271208+00:00",
+  "trained_at": "2026-12-27T07:25:26.196952+00:00",
   "seed": 42,
-  "total_training_ms": 933.48,
+  "total_training_ms": 1215.42,
   "onnx_conversion_status": "not_converted (skl2onnx not installed; joblib CPU artifacts active)",
   "datasets": {
     "intent": {
@@ -67,8 +67,8 @@
       "algorithm": "TfidfVectorizer(1-2gram) + LogisticRegression",
       "artifact": "classifiers/intent_classifier_v1.joblib",
       "size_kb": 223.74,
-      "training_ms": 394.89,
-      "inference_latency_ms": 1.814,
+      "training_ms": 368.78,
+      "inference_latency_ms": 3.903,
       "metrics": {
         "accuracy": 0.3529,
         "precision_macro": 0.2619,
@@ -83,8 +83,8 @@
       "algorithm": "TfidfVectorizer + OneVsRest(LogisticRegression)",
       "artifact": "classifiers/domain_classifier_v1.joblib",
       "size_kb": 88.48,
-      "training_ms": 149.74,
-      "inference_latency_ms": 2.266,
+      "training_ms": 197.54,
+      "inference_latency_ms": 3.545,
       "metrics": {
         "micro_f1": 0.0909,
         "macro_f1": 0.0417,
@@ -98,8 +98,8 @@
       "algorithm": "StructuralFeatures + TfidfVectorizer + LogisticRegression",
       "artifact": "classifiers/complexity_classifier_v1.joblib",
       "size_kb": 9.18,
-      "training_ms": 43.86,
-      "inference_latency_ms": 0.722,
+      "training_ms": 46.95,
+      "inference_latency_ms": 1.315,
       "metrics": {
         "accuracy": 0.6,
         "f1_macro": 0.5417
@@ -111,8 +111,8 @@
       "algorithm": "TfidfVectorizer + OneVsRest(LogisticRegression)",
       "artifact": "classifiers/agent_selector_v1.joblib",
       "size_kb": 59.98,
-      "training_ms": 117.6,
-      "inference_latency_ms": 2.392,
+      "training_ms": 190.14,
+      "inference_latency_ms": 3.74,
       "metrics": {
         "micro_f1": 0.25,
         "macro_f1": 0.1004
@@ -124,8 +124,8 @@
       "algorithm": "TfidfVectorizer + LogisticRegression + Deterministic DAG Validator",
       "artifact": "classifiers/workflow_planner_v1.joblib",
       "size_kb": 51.75,
-      "training_ms": 97.58,
-      "inference_latency_ms": 1.462,
+      "training_ms": 184.42,
+      "inference_latency_ms": 2.939,
       "metrics": {
         "accuracy": 0.875,
         "f1_macro": 0.76,
@@ -138,8 +138,8 @@
       "algorithm": "BM25+OverlapFeatures + LogisticRegression",
       "artifact": "rerankers/retrieval_ranker_v1.joblib",
       "size_kb": 0.58,
-      "training_ms": 10.44,
-      "inference_latency_ms": 0.171,
+      "training_ms": 21.6,
+      "inference_latency_ms": 0.177,
       "metrics": {
         "accuracy": 1.0,
         "f1": 1.0
@@ -151,8 +151,8 @@
       "algorithm": "DeterministicEvidenceFeatures + LogisticRegression",
       "artifact": "classifiers/quality_evaluator_v1.joblib",
       "size_kb": 0.83,
-      "training_ms": 10.12,
-      "inference_latency_ms": 0.291,
+      "training_ms": 23.68,
+      "inference_latency_ms": 0.292,
       "metrics": {
         "accuracy": 1.0,
         "f1_macro": 1.0

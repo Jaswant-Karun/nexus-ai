@@ -79,11 +79,13 @@ class LocalModelRegistry:
 
         cleaned = (model_id or "").strip()
         if not cleaned or cleaned.lower() in {"auto", "default", "nexus-local-llm"}:
-            if self._config.default_model:
-                cleaned = self._config.default_model
+            dm = (self._config.default_model or "").strip()
+            if dm and dm.lower() not in {"auto", "default", "nexus-local-llm"}:
+                cleaned = dm
             else:
-                spec = installed[0]
-                return spec, self._safe_join(spec.filename)
+                # Prefer primary larger instruction model (e.g. 1.5B) over smaller fallback (0.5B)
+                preferred = sorted(installed, key=lambda s: s.size_bytes, reverse=True)[0]
+                return preferred, self._safe_join(preferred.filename)
 
         # Reject path traversal or arbitrary filesystem paths
         if "/" in cleaned or "\\" in cleaned or ".." in cleaned:
