@@ -5,10 +5,15 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     tesseract-ocr \
+    build-essential \
+    cmake \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/ai-service/requirements.txt ./backend/ai-service/requirements.txt
-RUN pip install --no-cache-dir --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu -r ./backend/ai-service/requirements.txt
+RUN CMAKE_ARGS="-DGGML_NATIVE=OFF" pip install --no-cache-dir --no-binary llama-cpp-python -r ./backend/ai-service/requirements.txt \
+    && apt-get purge -y --auto-remove build-essential cmake \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY agents ./agents
 COPY backend/ai-service ./backend/ai-service

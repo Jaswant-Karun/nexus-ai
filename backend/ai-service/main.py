@@ -14,6 +14,7 @@ Docs:
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import time
@@ -257,17 +258,21 @@ async def health() -> dict:
         except Exception:
             return "degraded"
 
-    qdrant_headers = {"api-key": settings.qdrant_api_key} if settings.qdrant_api_key else None
-    qdrant_status = _probe(f"{settings.qdrant_url.rstrip('/')}/readyz", qdrant_headers)
-
-    redis_status = "unconfigured"
-    if settings.redis_url:
+    def _ping_redis() -> str:
+        if not settings.redis_url:
+            return "unconfigured"
         try:
             import redis as redis_lib  # type: ignore[import-untyped]
             r = redis_lib.from_url(settings.redis_url, socket_connect_timeout=2)
-            redis_status = "ready" if r.ping() else "degraded"
+            return "ready" if r.ping() else "degraded"
         except Exception:
-            redis_status = "degraded"
+            return "degraded"
+
+    qdrant_headers = {"api-key": settings.qdrant_api_key} if settings.qdrant_api_key else None
+    qdrant_status, redis_status = await asyncio.gather(
+        asyncio.to_thread(_probe, f"{settings.qdrant_url.rstrip('/')}/readyz", qdrant_headers),
+        asyncio.to_thread(_ping_redis),
+    )
 
     from providers.client import get_provider_health
     local_health = get_provider_health(check_live=False)

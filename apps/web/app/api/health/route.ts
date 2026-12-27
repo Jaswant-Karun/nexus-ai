@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
     probeService(`${qdrantUrl}/readyz`, qdrantHeaders),
     probeService(`${urls.coreApi}/v1/health/ready`),
     probeService(`${urls.aiService}/health`),
-    probeService(`${urls.gateway}/health`),
+    probeService(`${urls.gateway}/health?probe=live`),
   ]);
 
   const providers = getProviders()

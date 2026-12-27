@@ -139,8 +139,15 @@ class LocalEmbeddingEngine:
 
             onnx_path, tok_path = self._onnx_paths()
             tokenizer = Tokenizer.from_file(str(tok_path))
-            tokenizer.enable_truncation(max_length=256)
-            tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+            if hasattr(tokenizer, "enable_truncation"):
+                tokenizer.enable_truncation(max_length=256)
+                tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+            else:
+                from tokenizers import Padding, Truncation  # type: ignore[import-untyped]
+
+                tokenizer.truncation = Truncation(max_length=256)
+                tokenizer.padding = Padding(pad_id=0, pad_token="[PAD]")
+                tokenizer = tokenizer.compile()
 
             opts = ort.SessionOptions()
             opts.intra_op_num_threads = int(os.getenv("NEXUS_LOCAL_INFERENCE_THREADS", "4"))

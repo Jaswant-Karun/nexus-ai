@@ -739,12 +739,21 @@ async def root(request: Request) -> dict[str, Any]:
 
 
 @app.get("/health", tags=["Health"])
-async def health_check(request: Request) -> dict[str, Any]:
+async def health_check(request: Request, probe: str | None = None) -> dict[str, Any]:
     request_id = getattr(request.state, "request_id", "")
+    if probe == "live":
+        return {
+            "success": True,
+            "service": "nexus-gateway",
+            "status": "alive",
+            "request_id": request_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
     core_probe, ai_probe, web_probe = await asyncio.gather(
         _probe_service("core-api", f"{settings.core_api_url}/v1/health"),
         _probe_service("ai-service", f"{settings.ai_service_url}/health"),
-        _probe_service("web-api", f"{settings.web_api_url}/api/health"),
+        _probe_service("web-api", f"{settings.web_api_url}/api/health?probe=live"),
     )
 
     services = {
