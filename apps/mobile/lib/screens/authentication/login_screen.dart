@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../config/api_config.dart';
 import '../../config/routes.dart';
 import '../../services/auth_service.dart';
 import '../../services/biometric_service.dart';
@@ -22,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   bool _isLoggingIn = false;
   bool _biometricSupported = false;
   String? _loginError;
+  String _serverUrlPreview = ApiConfig.webApiBaseUrl;
 
   // Sign Up controllers
   final _signupNameController = TextEditingController();
@@ -39,6 +41,21 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
     _initBiometrics();
+    _loadServerUrl();
+  }
+
+  Future<void> _loadServerUrl() async {
+    await ApiConfig.init();
+    if (!mounted) return;
+    setState(() => _serverUrlPreview = ApiConfig.webApiBaseUrl);
+  }
+
+  Future<void> _openServerSettings() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ApiSettingsScreen()),
+    );
+    if (!mounted) return;
+    setState(() => _serverUrlPreview = ApiConfig.webApiBaseUrl);
   }
 
   Future<void> _initBiometrics() async {
@@ -274,9 +291,44 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                     child: AnimatedBuilder(
                       animation: _tabController,
                       builder: (context, _) {
-                        return _tabController.index == 0
-                            ? _buildSignInTab()
-                            : _buildSignUpTab();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: _openServerSettings,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                margin: const EdgeInsets.only(bottom: 14),
+                                decoration: BoxDecoration(
+                                  color: _blue.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: _blue.withValues(alpha: 0.25)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.dns_rounded, size: 15, color: _blue),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        'Server: $_serverUrlPreview',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 11.5, color: textMuted, fontWeight: FontWeight.w500),
+                                      ),
+                                    ),
+                                    const Text(
+                                      'Change',
+                                      style: TextStyle(fontSize: 11.5, color: _blue, fontWeight: FontWeight.bold),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            _tabController.index == 0
+                                ? _buildSignInTab()
+                                : _buildSignUpTab(),
+                          ],
+                        );
                       },
                     ),
                   ),
@@ -371,9 +423,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         ],
         const SizedBox(height: 10),
         TextButton.icon(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ApiSettingsScreen()),
-          ),
+          onPressed: _openServerSettings,
           icon: const Icon(Icons.dns_outlined, size: 16),
           label: const Text('Server & Environment Settings', style: TextStyle(fontSize: 12)),
         ),
@@ -451,6 +501,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           child: _isSigningUp
               ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
               : const Text('Create Nexus Account', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+        ),
+        const SizedBox(height: 10),
+        TextButton.icon(
+          onPressed: _openServerSettings,
+          icon: const Icon(Icons.dns_outlined, size: 16),
+          label: const Text('Server & Environment Settings', style: TextStyle(fontSize: 12)),
         ),
       ],
     );

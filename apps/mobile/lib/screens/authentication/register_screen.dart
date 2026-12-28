@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../config/api_config.dart';
 import '../../config/routes.dart';
 import '../../services/auth_service.dart';
+import '../settings/api_settings.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -192,6 +194,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           : const Text('Create Account', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const ApiSettingsScreen()),
+                      ),
+                      icon: Icon(Icons.dns_outlined, size: 16, color: ApiConfig.webApiBaseUrl.isNotEmpty ? _blue : null),
+                      label: Text('Server: ${ApiConfig.webApiBaseUrl}', style: const TextStyle(fontSize: 12)),
+                    ),
                     TextButton(
                       onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.login),
                       child: const Text('Already have an account? Sign in'),

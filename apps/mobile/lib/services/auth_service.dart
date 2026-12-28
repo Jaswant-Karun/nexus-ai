@@ -299,6 +299,22 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  Map<String, dynamic> _tryDecodeJson(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {}
+    return <String, dynamic>{};
+  }
+
+  String _formatReachabilityMessage(String endpointUrl, Object err) {
+    final host = ApiConfig.currentHost;
+    if (host == ApiConfig.defaultEmulatorIp) {
+      return 'Unable to reach $endpointUrl. "10.0.2.2" only works inside an Android Emulator—on a physical phone, open Server Settings and enter your PC Wi-Fi IP or use USB ADB reverse with "localhost".';
+    }
+    return 'Unable to reach NEXUS AI server at $endpointUrl ($err). Check your Server Settings and ensure port 3000 is reachable.';
+  }
+
   Future<AuthResult> signIn(String email, String password) async {
     try {
       await ApiConfig.init();
@@ -308,9 +324,9 @@ class AuthService extends ChangeNotifier {
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'email': email.trim(), 'password': password}),
           )
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 10));
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final data = _tryDecodeJson(response.body);
 
       if (data['requires2fa'] == true && data['challengeToken'] != null) {
         return AuthResult(
@@ -335,13 +351,13 @@ class AuthService extends ChangeNotifier {
 
       return AuthResult(
         success: false,
-        message: (data['error'] ?? 'Invalid email or password.').toString(),
+        message: (data['error'] ?? 'Sign in failed (HTTP ${response.statusCode}).').toString(),
       );
-    } catch (_) {
-      ConnectivityService.instance.markOffline('Authentication server unreachable');
-      return const AuthResult(
+    } catch (e) {
+      ConnectivityService.instance.markOffline('Authentication server unreachable: $e');
+      return AuthResult(
         success: false,
-        message: 'Unable to reach NEXUS AI authentication server. Check your server host in Settings.',
+        message: _formatReachabilityMessage(ApiConfig.loginUrl, e),
       );
     }
   }
@@ -365,9 +381,9 @@ class AuthService extends ChangeNotifier {
               if (orgName.trim().isNotEmpty) 'orgName': orgName.trim(),
             }),
           )
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 10));
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final data = _tryDecodeJson(response.body);
       if (response.statusCode >= 200 && response.statusCode < 300 && data['success'] == true) {
         ConnectivityService.instance.markOnline();
         final token = data['token']?.toString() ?? '';
@@ -386,13 +402,13 @@ class AuthService extends ChangeNotifier {
 
       return AuthResult(
         success: false,
-        message: (data['error'] ?? 'Registration failed.').toString(),
+        message: (data['error'] ?? 'Registration failed (HTTP ${response.statusCode}).').toString(),
       );
     } catch (e) {
       ConnectivityService.instance.markOffline('Network error during registration: $e');
       return AuthResult(
         success: false,
-        message: 'Network error reaching ${ApiConfig.registerUrl} while creating account.',
+        message: _formatReachabilityMessage(ApiConfig.registerUrl, e),
       );
     }
   }

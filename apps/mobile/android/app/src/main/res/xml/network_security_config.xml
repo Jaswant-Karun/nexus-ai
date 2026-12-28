@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Production release builds enforce HTTPS by default -->
-    <base-config cleartextTrafficPermitted="false" />
-    <!-- Cleartext HTTP permitted ONLY for local development and Android emulator loopback -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">localhost</domain>
-        <domain includeSubdomains="false">127.0.0.1</domain>
-        <domain includeSubdomains="false">10.0.2.2</domain>
-    </domain-config>
+    <!-- Allow cleartext HTTP so physical phones can reach self-hosted Docker LAN IPs,
+         USB ADB reverse (localhost), and Android emulator (10.0.2.2); domain hosts still use HTTPS in ApiConfig. -->
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

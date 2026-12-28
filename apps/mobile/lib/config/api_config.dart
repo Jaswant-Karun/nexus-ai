@@ -8,6 +8,7 @@ class ApiConfig {
   const ApiConfig._();
 
   static const String _prefKeyHost = 'nexus_custom_server_host';
+  static const String _prefKeyDevUrl = 'nexus_dev_base_url';
   static const String _prefKeyEnv = 'nexus_target_environment';
   static const String _prefKeyStagingUrl = 'nexus_staging_base_url';
   static const String _prefKeyProductionUrl = 'nexus_production_base_url';
@@ -25,6 +26,7 @@ class ApiConfig {
 
   static NexusEnvironment _environment = EnvironmentConfig.compileTimeEnvironment;
   static String _activeHost = defaultLocalhost;
+  static String _devBaseUrl = '';
   static String _stagingBaseUrl = EnvironmentConfig.stagingBaseUrlDefine;
   static String _productionBaseUrl = EnvironmentConfig.productionBaseUrlDefine;
   static bool _initialized = false;
@@ -37,6 +39,11 @@ class ApiConfig {
       final savedEnv = prefs.getString(_prefKeyEnv);
       if (savedEnv != null && savedEnv.isNotEmpty) {
         _environment = EnvironmentConfig.parseEnvironment(savedEnv);
+      }
+
+      final savedDevUrl = prefs.getString(_prefKeyDevUrl);
+      if (savedDevUrl != null && savedDevUrl.trim().isNotEmpty) {
+        _devBaseUrl = _normalizeBaseUrl(savedDevUrl);
       }
 
       final savedStaging = prefs.getString(_prefKeyStagingUrl);
@@ -64,6 +71,7 @@ class ApiConfig {
 
   static NexusEnvironment get currentEnvironment => _environment;
   static String get currentHost => _activeHost;
+  static String get devBaseUrl => _devBaseUrl;
   static String get stagingBaseUrl => _stagingBaseUrl;
   static String get productionBaseUrl => _productionBaseUrl;
 
@@ -76,49 +84,69 @@ class ApiConfig {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefKeyEnv, env.name);
       if (customBaseUrl != null && customBaseUrl.trim().isNotEmpty) {
-        final normalized = _normalizeBaseUrl(customBaseUrl);
+        final raw = customBaseUrl.trim();
         if (env == NexusEnvironment.staging) {
+          final normalized = _normalizeBaseUrl(raw);
           _stagingBaseUrl = normalized;
           await prefs.setString(_prefKeyStagingUrl, normalized);
         } else if (env == NexusEnvironment.production) {
+          final normalized = _normalizeBaseUrl(raw);
           _productionBaseUrl = normalized;
           await prefs.setString(_prefKeyProductionUrl, normalized);
         } else {
-          await setHost(normalized);
+          await setHost(raw);
         }
       }
     } catch (_) {}
   }
 
-  /// Sets and persists a custom server host or domain (e.g. "localhost", "10.0.2.2", "api.nexus.example.com").
+  /// Sets and persists a custom server host, host:port, or full base URL.
   static Future<void> setHost(String host) async {
     final trimmed = host.trim();
     if (trimmed.isEmpty) return;
 
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      final uri = Uri.tryParse(trimmed);
+    final hasScheme = trimmed.startsWith('http://') || trimmed.startsWith('https://');
+    final hasExplicitPort = !hasScheme && RegExp(r'^[^/:]+:\d+$').hasMatch(trimmed);
+
+    if (hasScheme || hasExplicitPort) {
+      final normalized = _normalizeBaseUrl(trimmed);
+      final uri = Uri.tryParse(normalized);
       if (uri != null && uri.host.isNotEmpty) {
         if (_environment == NexusEnvironment.staging) {
-          _stagingBaseUrl = _normalizeBaseUrl(trimmed);
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setString(_prefKeyStagingUrl, _stagingBaseUrl);
+          _stagingBaseUrl = normalized;
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString(_prefKeyStagingUrl, _stagingBaseUrl);
+          } catch (_) {}
           return;
         }
         if (_environment == NexusEnvironment.production) {
-          _productionBaseUrl = _normalizeBaseUrl(trimmed);
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setString(_prefKeyProductionUrl, _productionBaseUrl);
+          _productionBaseUrl = normalized;
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString(_prefKeyProductionUrl, _productionBaseUrl);
+          } catch (_) {}
           return;
         }
+        _devBaseUrl = normalized;
+        _activeHost = uri.host;
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_prefKeyDevUrl, _devBaseUrl);
+          await prefs.setString(_prefKeyHost, _activeHost);
+        } catch (_) {}
+        return;
       }
     }
 
     final cleaned = _cleanHost(trimmed);
     if (cleaned.isEmpty) return;
     _activeHost = cleaned;
+    _devBaseUrl = '';
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefKeyHost, cleaned);
+      await prefs.remove(_prefKeyDevUrl);
     } catch (_) {}
   }
 
@@ -150,6 +178,9 @@ class ApiConfig {
     }
     if (_environment == NexusEnvironment.production && _productionBaseUrl.isNotEmpty) {
       return _productionBaseUrl;
+    }
+    if (_environment == NexusEnvironment.development && _devBaseUrl.isNotEmpty) {
+      return _devBaseUrl;
     }
     return fallback;
   }
@@ -337,9 +368,11 @@ class ApiConfig {
 
   /// Probe connectivity against Web API Gateway, FastAPI Gateway, and Core Backend.
   static Future<Map<String, dynamic>> testConnection([String? candidateHost]) async {
-    final targets = candidateHost != null && candidateHost.trim().isNotEmpty
-        ? [_cleanHost(candidateHost)]
+    final rawInput = candidateHost?.trim() ?? '';
+    final targets = rawInput.isNotEmpty
+        ? [rawInput]
         : ArraySet([
+            if (_devBaseUrl.isNotEmpty && _environment == NexusEnvironment.development) _devBaseUrl,
             _activeHost,
             defaultEmulatorIp,
             defaultLocalhost,
@@ -347,56 +380,44 @@ class ApiConfig {
 
     final stopwatch = Stopwatch()..start();
 
-    for (final host in targets) {
-      final webBase = isDomainHost(host) ? 'https://$host' : 'http://$host:3000';
-      try {
-        final res = await http
-            .get(Uri.parse('$webBase/api/health'))
-            .timeout(const Duration(milliseconds: 2800));
-        if (res.statusCode == 200 || res.statusCode == 503) {
-          stopwatch.stop();
-          if (host != _activeHost) {
-            await setHost(host);
-          }
-          return {
-            'success': res.statusCode == 200,
-            'type': 'web_bff',
-            'host': host,
-            'environment': _environment.name,
-            'latencyMs': stopwatch.elapsedMilliseconds,
-            'message': res.statusCode == 200
-                ? 'Connected to NEXUS Web BFF ($webBase)'
-                : 'NEXUS Web reachable at $webBase (some dependencies degraded)',
-          };
-        }
-      } catch (_) {}
+    for (final entry in targets) {
+      final isExplicitUrl = entry.startsWith('http://') ||
+          entry.startsWith('https://') ||
+          RegExp(r'^[^/:]+:\d+$').hasMatch(entry);
+      final webBase = isExplicitUrl
+          ? _normalizeBaseUrl(entry)
+          : (isDomainHost(entry) ? 'https://$entry' : 'http://$entry:3000');
 
-      final gwBase = isDomainHost(host) ? 'https://$host' : 'http://$host:8080';
-      try {
-        final res = await http
-            .get(Uri.parse('$gwBase/health'))
-            .timeout(const Duration(milliseconds: 2200));
-        if (res.statusCode == 200) {
-          stopwatch.stop();
-          if (host != _activeHost) {
-            await setHost(host);
-          }
-          return {
-            'success': true,
-            'type': 'api_gateway',
-            'host': host,
-            'environment': _environment.name,
-            'latencyMs': stopwatch.elapsedMilliseconds,
-            'message': 'Connected to NEXUS API Gateway ($gwBase)',
-          };
-        }
-      } catch (_) {}
-
-      if (!isDomainHost(host)) {
+      for (final path in ['/api/health?probe=live', '/api/health']) {
         try {
           final res = await http
-              .get(Uri.parse('http://$host:8000/v1/health'))
-              .timeout(const Duration(milliseconds: 1800));
+              .get(Uri.parse('$webBase$path'))
+              .timeout(const Duration(milliseconds: 3500));
+          if (res.statusCode == 200 || res.statusCode == 503) {
+            stopwatch.stop();
+            await setHost(entry);
+            return {
+              'success': res.statusCode == 200,
+              'type': 'web_bff',
+              'host': _activeHost,
+              'baseUrl': webBase,
+              'environment': _environment.name,
+              'latencyMs': stopwatch.elapsedMilliseconds,
+              'message': res.statusCode == 200
+                  ? 'Connected to NEXUS Web BFF ($webBase)'
+                  : 'NEXUS Web reachable at $webBase (some dependencies degraded)',
+            };
+          }
+        } catch (_) {}
+      }
+
+      if (!isExplicitUrl) {
+        final host = _cleanHost(entry);
+        final gwBase = isDomainHost(host) ? 'https://$host' : 'http://$host:8080';
+        try {
+          final res = await http
+              .get(Uri.parse('$gwBase/health?probe=live'))
+              .timeout(const Duration(milliseconds: 2500));
           if (res.statusCode == 200) {
             stopwatch.stop();
             if (host != _activeHost) {
@@ -404,23 +425,51 @@ class ApiConfig {
             }
             return {
               'success': true,
-              'type': 'core_api',
+              'type': 'api_gateway',
               'host': host,
               'environment': _environment.name,
               'latencyMs': stopwatch.elapsedMilliseconds,
-              'message': 'Connected to FastAPI Core API ($host:8000)',
+              'message': 'Connected to NEXUS API Gateway ($gwBase)',
             };
           }
         } catch (_) {}
+
+        if (!isDomainHost(host)) {
+          try {
+            final res = await http
+                .get(Uri.parse('http://$host:8000/v1/health'))
+                .timeout(const Duration(milliseconds: 2000));
+            if (res.statusCode == 200) {
+              stopwatch.stop();
+              if (host != _activeHost) {
+                await setHost(host);
+              }
+              return {
+                'success': true,
+                'type': 'core_api',
+                'host': host,
+                'environment': _environment.name,
+                'latencyMs': stopwatch.elapsedMilliseconds,
+                'message': 'Connected to FastAPI Core API ($host:8000)',
+              };
+            }
+          } catch (_) {}
+        }
       }
     }
 
     stopwatch.stop();
+    final testedUrl = rawInput.isNotEmpty
+        ? (rawInput.startsWith('http://') || rawInput.startsWith('https://')
+            ? rawInput
+            : _normalizeBaseUrl(rawInput))
+        : webApiBaseUrl;
     return {
       'success': false,
       'environment': _environment.name,
       'latencyMs': stopwatch.elapsedMilliseconds,
-      'message': 'Cannot reach NEXUS backend for host $_activeHost (${_environment.name}).',
+      'message':
+          'Cannot reach $testedUrl (${_environment.name}). On a real phone, use your PC Wi-Fi IP (allow port 3000 in firewall) or USB adb reverse with "localhost".',
     };
   }
 

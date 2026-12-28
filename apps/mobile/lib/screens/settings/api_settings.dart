@@ -42,7 +42,7 @@ class _ApiSettingsScreenState extends State<ApiSettingsScreen> {
       case NexusEnvironment.production:
         return ApiConfig.productionBaseUrl.isNotEmpty ? ApiConfig.productionBaseUrl : ApiConfig.currentHost;
       case NexusEnvironment.development:
-        return ApiConfig.currentHost;
+        return ApiConfig.devBaseUrl.isNotEmpty ? ApiConfig.devBaseUrl : ApiConfig.currentHost;
     }
   }
 
@@ -185,7 +185,7 @@ class _ApiSettingsScreenState extends State<ApiSettingsScreen> {
                     Text('Server Host or Base URL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textPrimary)),
                     const SizedBox(height: 4),
                     Text(
-                      'Configure a development loopback host or full staging/production HTTPS URL.',
+                      'On a physical phone over Wi-Fi, enter your PC Wi-Fi IP (e.g. 192.168.1.50 or http://192.168.1.50:3000) or an HTTPS tunnel URL. Emulator uses 10.0.2.2; USB adb reverse uses localhost.',
                       style: TextStyle(fontSize: 11.5, color: textMuted),
                     ),
                     const SizedBox(height: 12),
