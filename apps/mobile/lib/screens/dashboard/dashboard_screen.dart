@@ -15,6 +15,7 @@ import '../notifications/notification_list.dart';
 import '../profile/profile_screen.dart';
 import '../projects/project_list_screen.dart';
 import '../reports/report_list.dart';
+import '../settings/api_settings.dart';
 import '../settings/settings_screen.dart';
 import '../tokens/token_screen.dart';
 import '../workflows/workflow_list.dart';
@@ -46,11 +47,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadDashboardStats();
-    NotificationProvider.instance.refresh();
-    PushNotificationService.instance.startRealtimeStream();
+    if (!AuthService.instance.isOfflineMode) {
+      NotificationProvider.instance.refresh();
+      PushNotificationService.instance.startRealtimeStream();
+    }
   }
 
   Future<void> _loadDashboardStats() async {
+    if (AuthService.instance.isOfflineMode) {
+      if (!mounted) return;
+      setState(() {
+        _loadingStats = false;
+        _stats = null;
+        _statsError = null;
+      });
+      return;
+    }
     setState(() {
       _loadingStats = true;
       _statsError = null;
@@ -525,6 +537,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _metrics(BuildContext context) {
+    if (AuthService.instance.isOfflineMode && _stats == null) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: _blue.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _blue.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.offline_bolt_rounded, size: 18, color: _blue),
+                SizedBox(width: 8),
+                Text(
+                  'Standalone On-Device Mode Active',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'On-device chat (ML-Core), PII redaction, hardware NPU probe, and offline preferences run directly on your phone without a laptop. Multi-agent AWSE, Qdrant RAG, and PostgreSQL sync require a connected server.',
+              style: TextStyle(fontSize: 11.5),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                  onPressed: () => setState(() => _selectedIndex = 1),
+                  icon: const Icon(Icons.smart_toy_rounded, size: 16),
+                  label: const Text('Open On-Device Chat', style: TextStyle(fontSize: 12)),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const ApiSettingsScreen()),
+                  ),
+                  icon: const Icon(Icons.dns_outlined, size: 16),
+                  label: const Text('Connect Server', style: TextStyle(fontSize: 12)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
     if (_loadingStats && _stats == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 20),

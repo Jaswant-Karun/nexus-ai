@@ -31,4 +31,21 @@ void main() {
     expect(profile.role, equals('MEMBER'));
     expect(profile.twoFactorEnabled, isTrue);
   });
+
+  test('AuthService supports standalone on-device mode without fake server auth', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AuthService.instance.enterOfflineMode(name: 'Phone Tester');
+    expect(AuthService.instance.isOfflineMode, isTrue);
+    expect(AuthService.instance.isAuthenticated, isFalse);
+    expect(AuthService.instance.hasWorkspaceAccess, isTrue);
+    expect(AuthService.instance.currentUser?.name, 'Phone Tester');
+
+    final restored = await AuthService.instance.restoreSession();
+    expect(restored, isTrue);
+    expect(AuthService.instance.isOfflineMode, isTrue);
+
+    await AuthService.instance.signOut();
+    expect(AuthService.instance.isOfflineMode, isFalse);
+    expect(AuthService.instance.currentUser, isNull);
+  });
 }

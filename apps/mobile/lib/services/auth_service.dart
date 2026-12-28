@@ -132,6 +132,7 @@ class AuthService extends ChangeNotifier {
   static const String _keyAccessToken = 'access_token';
   static const String _keyRefreshToken = 'refresh_token';
   static const String _keyUserProfile = 'user_profile';
+  static const String _keyOfflineMode = 'offline_mode';
 
   final http.Client _client;
   final SecureStorageService _storage = SecureStorageService.instance;
@@ -139,10 +140,13 @@ class AuthService extends ChangeNotifier {
   String? _accessToken;
   String? _refreshToken;
   UserProfile? _currentUser;
+  bool _isOfflineMode = false;
   Completer<bool>? _refreshCompleter;
   int _refreshCallsCount = 0;
 
   bool get isAuthenticated => _accessToken != null && _currentUser != null;
+  bool get isOfflineMode => _isOfflineMode && _accessToken == null;
+  bool get hasWorkspaceAccess => isAuthenticated || isOfflineMode;
   String? get token => _accessToken;
   String? get refreshToken => _refreshToken;
   UserProfile? get currentUser => _currentUser;
@@ -155,6 +159,8 @@ class AuthService extends ChangeNotifier {
     String? refreshToken,
     UserProfile? user,
   }) async {
+    _isOfflineMode = false;
+    await _storage.delete(_keyOfflineMode);
     _accessToken = accessToken;
     if (refreshToken != null && refreshToken.isNotEmpty) {
       _refreshToken = refreshToken;
@@ -169,13 +175,36 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Enter standalone on-device workspace when no laptop/cloud backend is running.
+  Future<void> enterOfflineMode({String name = 'On-Device User'}) async {
+    _accessToken = null;
+    _refreshToken = null;
+    _isOfflineMode = true;
+    _currentUser = UserProfile(
+      id: 'local_device',
+      name: name.trim().isEmpty ? 'On-Device User' : name.trim(),
+      email: 'offline@device.local',
+      role: 'OFFLINE',
+      orgName: 'Standalone On-Device Mode',
+      orgPlan: 'ON-DEVICE',
+    );
+    await _storage.delete(_keyAccessToken);
+    await _storage.delete(_keyRefreshToken);
+    await _storage.write(_keyOfflineMode, 'true');
+    await _storage.write(_keyUserProfile, jsonEncode(_currentUser!.toJson()));
+    ConnectivityService.instance.markOffline('Standalone On-Device Mode');
+    notifyListeners();
+  }
+
   Future<void> _clearLocalSession() async {
     _accessToken = null;
     _refreshToken = null;
     _currentUser = null;
+    _isOfflineMode = false;
     await _storage.delete(_keyAccessToken);
     await _storage.delete(_keyRefreshToken);
     await _storage.delete(_keyUserProfile);
+    await _storage.delete(_keyOfflineMode);
     notifyListeners();
   }
 
@@ -197,9 +226,25 @@ class AuthService extends ChangeNotifier {
       await ApiConfig.init();
       _accessToken = await _storage.read(_keyAccessToken);
       _refreshToken = await _storage.read(_keyRefreshToken);
+      final offlineFlag = await _storage.read(_keyOfflineMode);
       final rawProfile = await _storage.read(_keyUserProfile);
       if (rawProfile != null && rawProfile.isNotEmpty) {
         _currentUser = UserProfile.fromJson(jsonDecode(rawProfile) as Map<String, dynamic>);
+      }
+
+      if (offlineFlag == 'true' && _accessToken == null) {
+        _isOfflineMode = true;
+        _currentUser ??= const UserProfile(
+          id: 'local_device',
+          name: 'On-Device User',
+          email: 'offline@device.local',
+          role: 'OFFLINE',
+          orgName: 'Standalone On-Device Mode',
+          orgPlan: 'ON-DEVICE',
+        );
+        ConnectivityService.instance.markOffline('Standalone On-Device Mode');
+        notifyListeners();
+        return true;
       }
 
       if (_accessToken == null && _refreshToken == null) {
@@ -729,6 +774,10 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> signOut({bool allSessions = false}) async {
+    if (_isOfflineMode && _accessToken == null) {
+      await _clearLocalSession();
+      return;
+    }
     try {
       await ApiConfig.init();
       final headers = <String, String>{'Content-Type': 'application/json'};

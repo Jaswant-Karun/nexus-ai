@@ -194,6 +194,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           : const Text('Create Account', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      onPressed: _loading
+                          ? null
+                          : () async {
+                              await AuthService.instance.enterOfflineMode(
+                                name: _nameController.text.trim(),
+                              );
+                              if (!context.mounted) return;
+                              Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.dashboard, (r) => false);
+                            },
+                      icon: const Icon(Icons.offline_bolt_outlined, size: 18),
+                      label: const Text(
+                        'Use On-Device Mode (No Laptop Needed)',
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     TextButton.icon(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(builder: (_) => const ApiSettingsScreen()),

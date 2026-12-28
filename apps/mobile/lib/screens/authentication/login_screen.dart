@@ -58,6 +58,15 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     setState(() => _serverUrlPreview = ApiConfig.webApiBaseUrl);
   }
 
+  Future<void> _enterOfflineMode() async {
+    final candidateName = _signupNameController.text.trim();
+    await AuthService.instance.enterOfflineMode(
+      name: candidateName.isNotEmpty ? candidateName : 'On-Device User',
+    );
+    if (!mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.dashboard, (route) => false);
+  }
+
   Future<void> _initBiometrics() async {
     final supported = await BiometricService.isDeviceSupported();
     final lastUser = await BiometricService.getLastUser();
@@ -427,6 +436,19 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           icon: const Icon(Icons.dns_outlined, size: 16),
           label: const Text('Server & Environment Settings', style: TextStyle(fontSize: 12)),
         ),
+        const SizedBox(height: 6),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          onPressed: (_isLoggingIn || _isSigningUp) ? null : _enterOfflineMode,
+          icon: const Icon(Icons.offline_bolt_outlined, size: 18),
+          label: const Text(
+            'Use On-Device Mode (No Laptop Needed)',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+          ),
+        ),
       ],
     );
   }
@@ -507,6 +529,19 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           onPressed: _openServerSettings,
           icon: const Icon(Icons.dns_outlined, size: 16),
           label: const Text('Server & Environment Settings', style: TextStyle(fontSize: 12)),
+        ),
+        const SizedBox(height: 6),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          onPressed: (_isLoggingIn || _isSigningUp) ? null : _enterOfflineMode,
+          icon: const Icon(Icons.offline_bolt_outlined, size: 18),
+          label: const Text(
+            'Use On-Device Mode (No Laptop Needed)',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );

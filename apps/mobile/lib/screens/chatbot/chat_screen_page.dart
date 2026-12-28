@@ -102,6 +102,17 @@ Ask questions, attach files or snippets, and choose **Nexus Auto** or any config
         _useRetrieval = prefRetrieval;
       });
     }
+    if (AuthService.instance.isOfflineMode) {
+      if (mounted) {
+        setState(() {
+          _forceOfflineMode = true;
+          _selectedModel = 'NEXUS ML-Core';
+          _serverOnline = false;
+          _serverStatusText = 'On-Device Reference (Standalone Mode)';
+        });
+      }
+      return;
+    }
     await _checkServerStatus();
     if (widget.initialConversationId != null && widget.initialConversationId!.isNotEmpty) {
       await _selectConversation(widget.initialConversationId!);
